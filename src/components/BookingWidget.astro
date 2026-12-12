@@ -534,5 +534,11 @@ import { SERVICES } from '../data/catalog';
     renderTimeSlots();
   });
 
+  window.addEventListener('pepa:select-service', (e) => {
+    const serviceId = (e as CustomEvent<string>).detail;
+    const targetBtn = document.querySelector(`.service-btn[data-service-id="${serviceId}"]`) as HTMLElement | null;
+    targetBtn?.click();
+  });
+
   populateDates();
 </script>

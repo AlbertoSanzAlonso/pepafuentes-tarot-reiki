@@ -27,9 +27,9 @@ const {
       rel="stylesheet"
     />
   </head>
-  <body class="min-h-screen flex flex-col bg-crema text-verde antialiased selection:bg-dorado/30 selection:text-verde">
+  <body class="min-h-screen flex flex-col bg-crema paper-texture text-verde antialiased selection:bg-dorado/30 selection:text-verde">
     <!-- Header -->
-    <header class="sticky top-0 z-40 bg-verde/95 backdrop-blur-md border-b border-dorado/25 shadow-sm">
+    <header id="main-header" class="sticky top-0 z-40 bg-verde/95 backdrop-blur-md border-b border-dorado/25 shadow-sm transition-all duration-300">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 h-18 sm:h-20 flex items-center justify-between gap-2">
         <a href="#inicio" class="flex items-center gap-2 sm:gap-3 group min-w-0">
           <img
@@ -120,17 +120,38 @@ const {
                 href="https://www.instagram.com/pepafuentes_tarotyreiki/"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 text-xs font-semibold text-dorado hover:text-dorado-light transition-colors"
+                aria-label="Instagram"
+                title="Instagram: @pepafuentes_tarotyreiki"
+                class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-dorado/30 text-dorado hover:text-dorado-light hover:border-dorado transition-colors"
               >
-                <span>Instagram: @pepafuentes_tarotyreiki</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
               </a>
               <a
                 href="https://www.facebook.com/p/Pepa-Fuentes-Tarot-y-Reiki-61591848389953/"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 text-xs font-semibold text-dorado hover:text-dorado-light transition-colors"
+                aria-label="Facebook"
+                title="Facebook"
+                class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-dorado/30 text-dorado hover:text-dorado-light hover:border-dorado transition-colors"
               >
-                <span>Facebook</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                </svg>
+              </a>
+              <a
+                href="mailto:hola@pepafuentes.es"
+                aria-label="Email"
+                title="Email: hola@pepafuentes.es"
+                class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-dorado/30 text-dorado hover:text-dorado-light hover:border-dorado transition-colors"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
               </a>
             </div>
           </div>
@@ -232,6 +253,57 @@ const {
         localStorage.setItem('pepa_cookies_consent', 'rejected');
         cookieBanner?.classList.add('hidden');
       });
+
+      // Mindful scroll reveal choreography
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // Gold foil shimmer on service cards
+      document.querySelectorAll<HTMLElement>('.foil-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+          card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+        });
+      });
+
+      // Warm candlelight halo on dark sections
+      document.querySelectorAll<HTMLElement>('.candle-glow').forEach((section) => {
+        section.addEventListener('mousemove', (e) => {
+          const rect = section.getBoundingClientRect();
+          section.style.setProperty('--glow-x', `${e.clientX - rect.left}px`);
+          section.style.setProperty('--glow-y', `${e.clientY - rect.top}px`);
+        });
+      });
+
+      // Subtle header elevation on scroll
+      const header = document.getElementById('main-header');
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (window.scrollY > 36) {
+            header?.classList.add('shadow-lg', 'bg-verde');
+          } else {
+            header?.classList.remove('shadow-lg', 'bg-verde');
+          }
+        },
+        { passive: true }
+      );
     </script>
   </body>
 </html>

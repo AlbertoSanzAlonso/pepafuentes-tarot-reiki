@@ -1,0 +1,199 @@
+---
+---
+
+<section class="relative py-20 bg-crema-dark/40 border-b border-cobre/15 overflow-hidden">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
+    <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+      <span class="text-xs font-semibold tracking-[0.24em] uppercase text-cobre">
+        Un instante de pausa
+      </span>
+      <h2 class="font-serif text-4xl sm:text-5xl font-semibold text-verde mt-2 mb-3">
+        Escucha tu mensaje de hoy
+      </h2>
+      <p class="text-sm sm:text-base text-verde/80">
+        Respira hondo, piensa en lo que necesitas aclarar y elige una de las tres cartas. El tarot no se domina: se escucha.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 max-w-4xl mx-auto reveal" id="oracle-cards">
+      {[0, 1, 2].map((index) => (
+        <div class="tarot-scene h-80 sm:h-96">
+          <button
+            type="button"
+            data-card-index={index}
+            aria-label={`Elegir carta ${index + 1}`}
+            class="oracle-card-btn tarot-card-inner w-full h-full text-left cursor-pointer group focus:outline-none"
+          >
+            <!-- Front (Back of Tarot Card) -->
+            <div class="tarot-face rounded-2xl bg-verde border-2 border-dorado/70 p-3 shadow-xl transition-transform duration-500 group-hover:-translate-y-2 group-hover:shadow-2xl flex flex-col">
+              <div class="w-full h-full rounded-xl border border-dorado/40 relative flex flex-col items-center justify-between py-6 px-4 bg-gradient-to-b from-verde-light/40 via-verde to-verde-dark/80">
+                <!-- Corner ornaments -->
+                <span class="absolute top-2 left-2 w-3 h-3 border-t border-l border-dorado/70"></span>
+                <span class="absolute top-2 right-2 w-3 h-3 border-t border-r border-dorado/70"></span>
+                <span class="absolute bottom-2 left-2 w-3 h-3 border-b border-l border-dorado/70"></span>
+                <span class="absolute bottom-2 right-2 w-3 h-3 border-b border-r border-dorado/70"></span>
+
+                <span class="text-[10px] tracking-[0.3em] uppercase text-dorado/80 font-semibold">
+                  {index === 0 ? 'I' : index === 1 ? 'II' : 'III'}
+                </span>
+
+                <div class="flex flex-col items-center gap-4">
+                  <img
+                    src="/images/logo-pepa-fuentes.png"
+                    alt=""
+                    aria-hidden="true"
+                    class="w-24 h-24 rounded-full object-contain opacity-90 group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span class="font-serif italic text-crema/85 text-sm">Pulsa para revelar</span>
+                </div>
+
+                <span class="text-dorado/70 text-xs">✦</span>
+              </div>
+            </div>
+
+            <!-- Back (Revealed Message) -->
+            <div class="tarot-face tarot-face-back rounded-2xl bg-crema border-2 border-dorado p-3 shadow-2xl flex flex-col">
+              <div class="w-full h-full rounded-xl border border-cobre/30 relative flex flex-col items-center justify-between py-6 px-5 text-center bg-crema">
+                <span class="absolute top-2 left-2 w-3 h-3 border-t border-l border-cobre/60"></span>
+                <span class="absolute top-2 right-2 w-3 h-3 border-t border-r border-cobre/60"></span>
+                <span class="absolute bottom-2 left-2 w-3 h-3 border-b border-l border-cobre/60"></span>
+                <span class="absolute bottom-2 right-2 w-3 h-3 border-b border-r border-cobre/60"></span>
+
+                <span class="oracle-roman text-[11px] font-bold tracking-[0.25em] uppercase text-cobre">
+                  XVII
+                </span>
+
+                <div class="space-y-3 my-auto">
+                  <h3 class="oracle-title font-serif text-2xl sm:text-3xl font-semibold text-verde">
+                    La Estrella
+                  </h3>
+                  <div class="w-10 h-px bg-dorado mx-auto"></div>
+                  <p class="oracle-message text-xs sm:text-sm text-verde/85 leading-relaxed">
+                    Mensaje de la carta.
+                  </p>
+                </div>
+
+                <span class="oracle-keyword text-[10px] tracking-[0.22em] uppercase text-cobre font-semibold">
+                  Claridad · Calma
+                </span>
+              </div>
+            </div>
+          </button>
+        </div>
+      ))}
+    </div>
+
+    <!-- Action Bar after revealing -->
+    <div id="oracle-actions" class="hidden mt-10 text-center space-y-4">
+      <p class="font-serif italic text-lg text-verde/90">
+        ¿Resuena contigo este mensaje? Podemos profundizar juntas en tu momento actual.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a
+          href="#reservar"
+          class="inline-flex items-center gap-2 bg-verde hover:bg-verde-light text-crema text-sm font-semibold px-7 py-3 rounded-full transition-all shadow-md hover:shadow-lg"
+        >
+          Reservar lectura de Tarot
+        </a>
+        <button
+          id="oracle-reset"
+          type="button"
+          class="inline-flex items-center gap-2 border border-cobre/40 hover:border-verde text-verde text-sm font-semibold px-6 py-3 rounded-full transition-colors cursor-pointer"
+        >
+          Barajar de nuevo
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const DECK = [
+    {
+      roman: 'XVII',
+      title: 'La Estrella',
+      message: 'Incluso en mitad del ruido, tu brújula interior sigue intacta. Confía en lo que ya sientes en silencio.',
+      keyword: 'Claridad · Protección',
+    },
+    {
+      roman: 'II',
+      title: 'La Papisa',
+      message: 'No hace falta correr ni forzar respuestas. Lo que hoy parece oculto se revelará cuando bajes el ritmo.',
+      keyword: 'Intuición · Escucha',
+    },
+    {
+      roman: 'I',
+      title: 'El Mago',
+      message: 'Ya tienes en tus manos los recursos que necesitas para dar el siguiente paso. El momento empieza al elegirte.',
+      keyword: 'Impulso · Creatividad',
+    },
+    {
+      roman: 'XIV',
+      title: 'La Templanza',
+      message: 'Tu cuerpo y tu mente piden armonía, no perfección. Permítete soltar lo que ya cumplió su ciclo.',
+      keyword: 'Equilibrio · Sanación',
+    },
+    {
+      roman: 'XIX',
+      title: 'El Sol',
+      message: 'Después de atravesar el miedo llega la luz limpia. Abre espacio para recibir con gratitud y sin culpa.',
+      keyword: 'Verdad · Vitalidad',
+    },
+    {
+      roman: 'III',
+      title: 'La Emperatriz',
+      message: 'Nutre lo que quieres ver florecer. Cuidarte a ti misma no es un lujo: es la raíz de todo lo demás.',
+      keyword: 'Abundancia · Cuidado',
+    },
+  ];
+
+  const cards = document.querySelectorAll('.oracle-card-btn');
+  const actionsBox = document.getElementById('oracle-actions');
+  const resetBtn = document.getElementById('oracle-reset');
+  let hasPicked = false;
+
+  function shuffleDeck() {
+    const copy = [...DECK];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy.slice(0, 3);
+  }
+
+  let currentDraw = shuffleDeck();
+
+  function assignCards() {
+    cards.forEach((card, idx) => {
+      const data = currentDraw[idx];
+      card.querySelector('.oracle-roman')!.textContent = data.roman;
+      card.querySelector('.oracle-title')!.textContent = data.title;
+      card.querySelector('.oracle-message')!.textContent = data.message;
+      card.querySelector('.oracle-keyword')!.textContent = data.keyword;
+      card.classList.remove('is-flipped', 'opacity-45', 'scale-95');
+    });
+    hasPicked = false;
+    actionsBox?.classList.add('hidden');
+  }
+
+  cards.forEach((card) => {
+    card.addEventListener('click', () => {
+      if (hasPicked) return;
+      hasPicked = true;
+      card.classList.add('is-flipped');
+      cards.forEach((other) => {
+        if (other !== card) {
+          other.classList.add('opacity-45', 'scale-95');
+        }
+      });
+      actionsBox?.classList.remove('hidden');
+    });
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    currentDraw = shuffleDeck();
+    assignCards();
+  });
+
+  assignCards();
+</script>

@@ -1,12 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import TarotOracle from '../components/TarotOracle.astro';
 import BookingWidget from '../components/BookingWidget.astro';
 import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog';
+
+const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 ---
 
 <Layout>
   <!-- Hero Section -->
-  <section id="inicio" class="relative overflow-hidden bg-verde text-crema py-16 sm:py-24">
+  <section id="inicio" class="candle-glow relative overflow-hidden bg-verde text-crema py-16 sm:py-24">
     <img
       src="/images/watermarks/watermark-1.jpeg"
       alt=""
@@ -24,7 +27,7 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
           <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-crema/10 border border-dorado/30 text-dorado text-xs font-semibold tracking-[0.18em] uppercase">
             Alhaurín de la Torre · Online y Presencial
           </span>
-          <h1 class="font-serif text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.05] text-crema">
+          <h1 class="font-serif text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.03] text-crema">
             Pepa Fuentes
             <span class="block text-2xl sm:text-3xl font-normal tracking-[0.22em] uppercase text-dorado mt-3">
               Tarot y Reiki
@@ -36,7 +39,7 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
           <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
             <a
               href="#reservar"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-dorado hover:bg-dorado-light text-verde font-bold px-8 py-4 rounded-full transition-all shadow-lg hover:shadow-xl"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-dorado hover:bg-dorado-light text-verde font-bold px-8 py-4 rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
             >
               Reservar sesión ahora
             </a>
@@ -50,21 +53,26 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
         </div>
 
         <div class="lg:col-span-5 flex justify-center">
-          <div class="relative">
-            <div class="absolute inset-0 rounded-full bg-dorado/20 blur-2xl scale-105"></div>
-            <img
-              src="/images/logo-pepa-fuentes.png"
-              alt="Pepa Fuentes - Tarot y Reiki"
-              class="relative z-10 w-64 h-64 sm:w-80 sm:h-80 object-contain drop-shadow-2xl rounded-full"
-            />
+          <div class="relative group">
+            <div class="absolute inset-0 rounded-full bg-dorado/20 blur-2xl scale-105 group-hover:scale-110 transition-transform duration-700"></div>
+            <div class="relative z-10 p-2 rounded-full border border-dorado/30">
+              <img
+                src="/images/logo-pepa-fuentes.png"
+                alt="Pepa Fuentes - Tarot y Reiki"
+                class="w-64 h-64 sm:w-80 sm:h-80 object-contain drop-shadow-2xl rounded-full"
+              />
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Services & Pricing -->
-  <section id="servicios" class="relative overflow-hidden py-20 bg-crema">
+  <!-- Interactive 3D Tarot Oracle -->
+  <TarotOracle />
+
+  <!-- Services & Pricing (Arcana Style Cards) -->
+  <section id="servicios" class="relative overflow-hidden py-24 bg-crema">
     <img
       src="/images/watermarks/watermark-2.jpeg"
       alt=""
@@ -72,8 +80,8 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
       class="absolute inset-0 w-full h-full object-cover opacity-[0.16] mix-blend-multiply pointer-events-none select-none"
     />
     <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
-      <div class="text-center max-w-2xl mx-auto mb-14">
-        <span class="text-xs font-semibold tracking-[0.22em] uppercase text-cobre">Consultas y Sesiones</span>
+      <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+        <span class="text-xs font-semibold tracking-[0.24em] uppercase text-cobre">Consultas y Sesiones</span>
         <h2 class="font-serif text-4xl sm:text-5xl font-semibold text-verde mt-2 mb-4">
           Servicios y Precios
         </h2>
@@ -83,53 +91,63 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {SERVICES.map((service) => (
-          <article class="flex flex-col justify-between bg-white/75 rounded-3xl p-8 border border-cobre/20 shadow-sm hover:shadow-xl hover:border-dorado transition-all">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-4">
-                <span class="text-xs font-bold uppercase tracking-wider text-cobre">
-                  {service.durationMinutes} minutos
-                </span>
-                {service.badge && (
-                  <span class="px-3 py-1 rounded-full bg-verde/10 text-verde text-xs font-semibold">
-                    {service.badge}
+        {SERVICES.map((service, idx) => (
+          <article class="foil-card reveal group flex flex-col justify-between bg-crema/95 rounded-3xl p-2.5 border border-dorado/40 shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-500">
+            <div class="relative z-10 h-full flex flex-col justify-between rounded-[20px] border border-cobre/25 p-6 sm:p-7 bg-white/70">
+              <!-- Ornate golden corners -->
+              <span class="absolute top-2.5 left-2.5 w-3.5 h-3.5 border-t border-l border-dorado/80 pointer-events-none"></span>
+              <span class="absolute top-2.5 right-2.5 w-3.5 h-3.5 border-t border-r border-dorado/80 pointer-events-none"></span>
+              <span class="absolute bottom-2.5 left-2.5 w-3.5 h-3.5 border-b border-l border-dorado/80 pointer-events-none"></span>
+              <span class="absolute bottom-2.5 right-2.5 w-3.5 h-3.5 border-b border-r border-dorado/80 pointer-events-none"></span>
+
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span class="text-xs font-bold uppercase tracking-wider text-cobre">
+                    {ROMAN_NUMERALS[idx]} · {service.durationMinutes} min
                   </span>
-                )}
+                  {service.badge && (
+                    <span class="px-3 py-1 rounded-full bg-verde text-dorado text-[11px] font-semibold whitespace-nowrap">
+                      {service.badge}
+                    </span>
+                  )}
+                </div>
+
+                <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-verde mb-1">{service.name}</h3>
+                <p class="text-sm text-cobre font-medium mb-5">{service.subtitle}</p>
+
+                <div class="flex items-baseline gap-2 mb-6 pb-5 border-b border-cobre/15">
+                  <span class="font-serif text-5xl font-semibold text-verde">{service.price} €</span>
+                  <span class="text-xs text-verde/60">sesión completa</span>
+                </div>
+
+                <p class="text-sm text-verde/80 leading-relaxed mb-6">{service.description}</p>
+
+                <ul class="space-y-2.5 mb-8">
+                  {service.highlights.map((item) => (
+                    <li class="flex items-start gap-2.5 text-xs text-verde/85">
+                      <span class="text-dorado font-bold mt-0.5">✦</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              <h3 class="font-serif text-2xl font-semibold text-verde mb-1">{service.name}</h3>
-              <p class="text-sm text-cobre font-medium mb-5">{service.subtitle}</p>
-
-              <div class="flex items-baseline gap-1 mb-6 pb-6 border-b border-cobre/15">
-                <span class="font-serif text-5xl font-semibold text-verde">{service.price} €</span>
-              </div>
-
-              <p class="text-sm text-verde/80 leading-relaxed mb-6">{service.description}</p>
-
-              <ul class="space-y-2.5 mb-8">
-                {service.highlights.map((item) => (
-                  <li class="flex items-start gap-2.5 text-xs text-verde/85">
-                    <span class="text-dorado font-bold mt-0.5">✦</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
+              <a
+                href="#reservar"
+                data-select-service={service.id}
+                class="service-select-trigger block w-full text-center bg-verde hover:bg-verde-light text-crema font-semibold py-3.5 rounded-full transition-all shadow-sm hover:shadow-md border border-dorado/30"
+              >
+                Reservar {service.name.split('·')[0].trim()}
+              </a>
             </div>
-
-            <a
-              href="#reservar"
-              class="block w-full text-center bg-verde hover:bg-verde-light text-crema font-semibold py-3.5 rounded-full transition-colors"
-            >
-              Reservar {service.name.split('·')[0].trim()}
-            </a>
           </article>
         ))}
       </div>
 
       <!-- How it works -->
-      <div class="mt-14 grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div class="bg-crema-dark/60 rounded-2xl p-6 border border-cobre/20">
-          <div class="flex items-center gap-2.5 mb-2">
+      <div class="mt-16 grid grid-cols-1 md:grid-cols-2 gap-6 reveal">
+        <div class="bg-crema-dark/70 backdrop-blur-sm rounded-2xl p-7 border border-cobre/25">
+          <div class="flex items-center gap-3 mb-3">
             <svg class="w-10 h-10 sm:w-12 sm:h-12 text-cobre shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
               <path d="M4 16 Q16 7 28 16 Q16 25 4 16 Z" />
               <circle cx="16" cy="16" r="4" />
@@ -151,8 +169,8 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
             Elige en el calendario el día y la hora que te vengan bien, deja tu nombre y tu fecha de nacimiento, y paga en el mismo paso. La consulta puede ser online, por sala Zoom o videollamada, o presencial en Alhaurín de la Torre.
           </p>
         </div>
-        <div class="bg-crema-dark/60 rounded-2xl p-6 border border-cobre/20">
-          <div class="flex items-center gap-2.5 mb-2">
+        <div class="bg-crema-dark/70 backdrop-blur-sm rounded-2xl p-7 border border-cobre/25">
+          <div class="flex items-center gap-3 mb-3">
             <svg class="w-10 h-10 sm:w-12 sm:h-12 text-cobre shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
               <path d="M4 16 Q16 7 28 16 Q16 25 4 16 Z" />
               <circle cx="16" cy="16" r="4" />
@@ -181,16 +199,16 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
   <!-- Interactive Booking Widget -->
   <BookingWidget />
 
-  <!-- Talleres Mensuales 2027 -->
-  <section id="talleres" class="relative overflow-hidden py-20 bg-crema">
+  <!-- Talleres Mensuales 2027: El Viaje de los 6 Arcanos -->
+  <section id="talleres" class="relative overflow-hidden py-24 bg-crema">
     <img
       src="/images/watermarks/watermark-3.jpeg"
       alt=""
       aria-hidden="true"
       class="absolute inset-0 w-full h-full object-cover opacity-[0.16] mix-blend-multiply pointer-events-none select-none"
     />
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
-      <div class="text-center max-w-3xl mx-auto mb-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
+      <div class="text-center max-w-3xl mx-auto mb-16 reveal">
         <div class="flex justify-center mb-3">
           <div
             class="w-28 h-28 sm:w-36 sm:h-36 bg-dorado"
@@ -198,128 +216,172 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
             aria-hidden="true"
           ></div>
         </div>
-        <span class="text-xs font-semibold tracking-[0.22em] uppercase text-cobre">Ciclo Presencial · Alhaurín de la Torre</span>
+        <span class="text-xs font-semibold tracking-[0.24em] uppercase text-cobre">
+          El Viaje de los 6 Arcanos · Alhaurín de la Torre
+        </span>
         <h2 class="font-serif text-4xl sm:text-5xl font-semibold text-verde mt-2 mb-4">
           Talleres Mensuales 2027
         </h2>
-        <p class="text-verde/80 text-base mb-4">
+        <p class="text-verde/80 text-base mb-5">
           {WORKSHOP_VENUE.cycleNote}
         </p>
-        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-verde/5 border border-verde/15 text-xs font-medium text-verde">
-          <span>📍 {WORKSHOP_VENUE.name} · {WORKSHOP_VENUE.address}</span>
+        <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-verde text-crema text-xs font-medium shadow-sm">
+          <span class="text-dorado">✦</span>
+          <span>{WORKSHOP_VENUE.name} · {WORKSHOP_VENUE.address}</span>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {WORKSHOPS_2027.map((w) => (
-          <article class="bg-white/80 rounded-3xl p-7 border border-cobre/20 shadow-sm hover:shadow-lg hover:border-dorado transition-all flex flex-col justify-between">
-            <div>
-              <div class="flex items-start justify-between gap-3 mb-4">
-                <span class="text-xs font-bold uppercase tracking-wider text-cobre leading-snug">{w.dateDisplay}</span>
-                <span class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full bg-dorado/25 text-verde text-[11px] font-semibold text-center leading-none">
-                  {w.earlySpotsLeft} plazas promo
-                </span>
-              </div>
+      <!-- Lunar Timeline -->
+      <div class="relative">
+        <!-- Vertical golden line -->
+        <div class="hidden md:block absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-dorado/20 via-dorado to-dorado/20 -translate-x-1/2"></div>
 
-              <h3 class="font-serif text-3xl font-semibold text-verde mb-1">{w.title}</h3>
-              <p class="text-xs text-verde/70 font-medium mb-4">{w.timeDisplay}</p>
-
-              <div class="space-y-2 text-sm text-verde/85 mb-6">
-                <p><strong class="text-verde">Arcano y energía:</strong> {w.arcana}</p>
-                <p><strong class="text-verde">Práctica:</strong> {w.focus}</p>
-                <p><strong class="text-verde">Incluye:</strong> {w.includes}</p>
-                {w.capacityNote && (
-                  <p class="text-xs text-granate font-semibold pt-1">✦ {w.capacityNote}</p>
-                )}
-              </div>
-            </div>
-
-            <div class="pt-4 border-t border-cobre/15">
-              <div class="flex items-baseline justify-between mb-4">
-                <div>
-                  <span class="text-xs text-verde/65 block">Primeras 5 plazas</span>
-                  <span class="font-serif text-3xl font-semibold text-cobre">{w.priceEarly} €</span>
+        <div class="space-y-8 md:space-y-10">
+          {WORKSHOPS_2027.map((w, idx) => {
+            const isLeft = idx % 2 === 0;
+            const waText = encodeURIComponent(
+              `Hola Pepa, quiero reservar plaza en el taller ${w.title} (${w.dateDisplay}). ¿Quedan plazas promocionales?`
+            );
+            return (
+              <div class={`reveal relative md:grid md:grid-cols-2 md:gap-10 items-center`}>
+                <!-- Center Lunar Node -->
+                <div class="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-verde border-2 border-dorado text-dorado font-serif font-bold text-sm items-center justify-center shadow-md">
+                  {ROMAN_NUMERALS[idx]}
                 </div>
-                <div class="text-right">
-                  <span class="text-xs text-verde/65 block">Precio general</span>
-                  <span class="font-serif text-xl font-medium text-verde/75 line-through">{w.priceRegular} €</span>
+
+                <div class={isLeft ? 'md:pr-6' : 'md:col-start-2 md:pl-6'}>
+                  <article class="bg-white/90 backdrop-blur-sm rounded-3xl p-7 border border-cobre/25 shadow-sm hover:shadow-xl hover:border-dorado transition-all duration-300">
+                    <div class="flex items-start justify-between gap-3 mb-4">
+                      <span class="text-xs font-bold uppercase tracking-wider text-cobre leading-snug">
+                        <span class="md:hidden text-verde mr-1">{ROMAN_NUMERALS[idx]} ·</span>
+                        {w.dateDisplay}
+                      </span>
+                      <span class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full bg-dorado/25 text-verde text-[11px] font-semibold text-center leading-none">
+                        {w.earlySpotsLeft} plazas promo
+                      </span>
+                    </div>
+
+                    <h3 class="font-serif text-3xl font-semibold text-verde mb-1">{w.title}</h3>
+                    <p class="text-xs text-verde/70 font-medium mb-4">{w.timeDisplay}</p>
+
+                    <div class="space-y-1.5 text-sm text-verde/85 mb-6">
+                      <p><strong class="text-verde">Arcano y energía:</strong> {w.arcana}</p>
+                      <p><strong class="text-verde">Práctica:</strong> {w.focus}</p>
+                      <p><strong class="text-verde">Incluye:</strong> {w.includes}</p>
+                      {w.capacityNote && (
+                        <p class="text-xs text-granate font-semibold pt-1">✦ {w.capacityNote}</p>
+                      )}
+                    </div>
+
+                    <div class="pt-4 border-t border-cobre/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div class="flex items-baseline gap-4">
+                        <div>
+                          <span class="text-[11px] text-verde/65 block">Primeras 5 plazas</span>
+                          <span class="font-serif text-3xl font-semibold text-cobre">{w.priceEarly} €</span>
+                        </div>
+                        <div>
+                          <span class="text-[11px] text-verde/65 block">General</span>
+                          <span class="font-serif text-xl font-medium text-verde/60 line-through">{w.priceRegular} €</span>
+                        </div>
+                      </div>
+                      <a
+                        href={`https://wa.me/34663885683?text=${waText}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-xs sm:text-sm font-semibold px-6 py-3 rounded-full transition-colors whitespace-nowrap"
+                      >
+                        Reservar plaza
+                      </a>
+                    </div>
+                  </article>
                 </div>
               </div>
-              <a
-                href={`mailto:hola@pepafuentes.es?subject=Reserva%20Taller%20${encodeURIComponent(w.title)}%202027`}
-                class="block w-full text-center bg-verde hover:bg-verde-light text-crema text-sm font-semibold py-3 rounded-full transition-colors"
-              >
-                Reservar plaza en {w.title}
-              </a>
-            </div>
-          </article>
-        ))}
+            );
+          })}
+        </div>
+
+        <!-- Cycle completion reward badge -->
+        <div class="reveal mt-12 text-center">
+          <div class="inline-flex flex-col sm:flex-row items-center gap-3 bg-verde text-crema px-7 py-4 rounded-2xl border border-dorado/50 shadow-lg">
+            <span class="text-dorado text-xl">✦</span>
+            <p class="text-xs sm:text-sm text-crema/90">
+              <strong class="text-dorado">Ciclo completo:</strong> Quien complete los 6 talleres de 2027 recibe un <strong class="text-crema">regalo especial</strong> al finalizar el recorrido.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- Sobre mí -->
-  <section id="sobre-mi" class="py-20 bg-verde text-crema">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6">
-      <div class="text-center mb-10">
-        <div class="flex justify-center mb-3">
-          <div
-            class="w-24 h-24 sm:w-28 sm:h-28 bg-dorado"
-            style="-webkit-mask-image: url('/images/arbol-vida.png'); mask-image: url('/images/arbol-vida.png'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
-            aria-hidden="true"
-          ></div>
+  <!-- Sobre mí (Editorial Asymmetric Layout) -->
+  <section id="sobre-mi" class="candle-glow relative overflow-hidden py-24 bg-verde text-crema">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        <!-- Sticky Left Column -->
+        <div class="lg:col-span-5 lg:sticky lg:top-28 text-center lg:text-left reveal">
+          <div class="flex justify-center lg:justify-start mb-4">
+            <div
+              class="w-24 h-24 sm:w-28 sm:h-28 bg-dorado"
+              style="-webkit-mask-image: url('/images/arbol-vida.png'); mask-image: url('/images/arbol-vida.png'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
+              aria-hidden="true"
+            ></div>
+          </div>
+          <span class="text-xs font-semibold tracking-[0.24em] uppercase text-dorado">Mi Historia</span>
+          <h2 class="font-serif text-4xl sm:text-5xl font-semibold text-crema mt-2 mb-6">
+            Sobre mí
+          </h2>
+          <blockquote class="font-serif text-2xl sm:text-3xl text-dorado italic leading-snug border-l-2 border-dorado/50 pl-5 text-left">
+            “Hay personas que buscan su camino. El mío me estaba esperando en casa.”
+          </blockquote>
+          <p class="mt-6 text-xs tracking-[0.18em] uppercase text-crema/60">
+            Tarot · Reiki · Acompañamiento consciente
+          </p>
         </div>
-        <span class="text-xs font-semibold tracking-[0.22em] uppercase text-dorado">Mi Historia</span>
-        <h2 class="font-serif text-4xl sm:text-5xl font-semibold text-crema mt-2">
-          Sobre mí
-        </h2>
-      </div>
 
-      <div class="space-y-5 text-crema/90 text-base sm:text-lg leading-relaxed font-light">
-        <p class="font-serif text-2xl text-dorado italic text-center mb-8">
-          “Hay personas que buscan su camino. El mío me estaba esperando en casa.”
-        </p>
-        <p>
-          Mi madre es tarotista y metafísica, así que crecí entre cartas, símbolos y conversaciones que en otras casas no existían. Aquella magia me llamaba desde niña, pero no corrí a usarla con nadie. Primero quise entenderla, vivirla, hacerme amiga de las cartas. Las brujitas que fui encontrando en el camino me enseñaron que el tarot no se domina: se escucha.
-        </p>
-        <p>
-          El Reiki llegó después, casi por causalidad, escondido en un libro de Conny Méndez. Hice la maestría hace muchos años y, aun así, lo guardé para mí. No era todavía el momento de darlo; era el momento de aprender. Y aprendí de todo lo que la vida me puso delante: biodescodificación, PNL, chamanismo cubano, budismo, la biología del cuerpo y la forma en que el cuerpo guarda lo que la boca calla.
-        </p>
-        <p>
-          Entonces llegó la prueba que lo cambió todo. Una mala praxis médica me provocó una hemorragia interna de cuatro litros y medio y me dejó en estado crítico, con el hígado dañado. En aquella cama, con el cuerpo roto, mi mente solo repetía dos palabras: Reiki y Ho'oponopono. Sin darme cuenta empecé a aplicarme las manos, a entrar en el dolor en vez de huir de él. Hoy estoy viva. Y sin secuelas.
-        </p>
-        <p>
-          No cuento esto para impresionar a nadie. Lo cuento porque es mi verdad: lo que hoy ofrezco no lo aprendí solo en cursos, lo viví en mi propio cuerpo.
-        </p>
-        <p class="font-medium text-crema">
-          La vida me ha ido acercando siempre a este camino, y ahora lo recorro de otra manera: más consciente, más sabia, desde mi experiencia. Si vienes a mi espacio, no encontrarás a alguien que te diga tu futuro como quien lee un parte meteorológico. Encontrarás a una mujer que ha estado al otro lado del miedo y que sabe acompañar.
-        </p>
-        <p class="font-serif text-2xl text-dorado text-center pt-4">
-          Porque hay algo aquí dentro de mí que ayuda. Y por fin, es el momento de compartirlo.
-        </p>
+        <!-- Editorial Right Column -->
+        <div class="lg:col-span-7 space-y-6 text-crema/90 text-base sm:text-lg leading-relaxed font-light reveal">
+          <p class="drop-cap">
+            Mi madre es tarotista y metafísica, así que crecí entre cartas, símbolos y conversaciones que en otras casas no existían. Aquella magia me llamaba desde niña, pero no corrí a usarla con nadie. Primero quise entenderla, vivirla, hacerme amiga de las cartas. Las brujitas que fui encontrando en el camino me enseñaron que el tarot no se domina: se escucha.
+          </p>
+          <p>
+            El Reiki llegó después, casi por causalidad, escondido en un libro de Conny Méndez. Hice la maestría hace muchos años y, aun así, lo guardé para mí. No era todavía el momento de darlo; era el momento de aprender. Y aprendí de todo lo que la vida me puso delante: biodescodificación, PNL, chamanismo cubano, budismo, la biología del cuerpo y la forma en que el cuerpo guarda lo que la boca calla.
+          </p>
+          <p>
+            Entonces llegó la prueba que lo cambió todo. Una mala praxis médica me provocó una hemorragia interna de cuatro litros y medio y me dejó en estado crítico, con el hígado dañado. En aquella cama, con el cuerpo roto, mi mente solo repetía dos palabras: Reiki y Ho'oponopono. Sin darme cuenta empecé a aplicarme las manos, a entrar en el dolor en vez de huir de él. Hoy estoy viva. Y sin secuelas.
+          </p>
+          <p>
+            No cuento esto para impresionar a nadie. Lo cuento porque es mi verdad: lo que hoy ofrezco no lo aprendí solo en cursos, lo viví en mi propio cuerpo.
+          </p>
+          <p class="font-medium text-crema">
+            La vida me ha ido acercando siempre a este camino, y ahora lo recorro de otra manera: más consciente, más sabia, desde mi experiencia. Si vienes a mi espacio, no encontrarás a alguien que te diga tu futuro como quien lee un parte meteorológico. Encontrarás a una mujer que ha estado al otro lado del miedo y que sabe acompañar.
+          </p>
+          <p class="font-serif text-2xl sm:text-3xl text-dorado pt-4">
+            Porque hay algo aquí dentro de mí que ayuda. Y por fin, es el momento de compartirlo.
+          </p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- FAQ -->
-  <section id="faq" class="py-20 bg-crema">
+  <section id="faq" class="py-24 bg-crema">
     <div class="max-w-3xl mx-auto px-4 sm:px-6">
-      <div class="text-center mb-12">
-        <div class="flex justify-center mb-3 text-cobre/80">
+      <div class="text-center mb-12 reveal">
+        <div class="flex justify-center mb-3 text-cobre/85">
           <svg class="w-14 h-14 sm:w-16 sm:h-16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
             <path d="M16 2 L17.8 12.2 L26 6 L19.8 14.2 L30 16 L19.8 17.8 L26 26 L17.8 19.8 L16 30 L14.2 19.8 L6 26 L12.2 17.8 L2 16 L12.2 14.2 L6 6 L14.2 12.2 Z" />
           </svg>
         </div>
-        <span class="text-xs font-semibold tracking-[0.22em] uppercase text-cobre">Dudas habituales</span>
+        <span class="text-xs font-semibold tracking-[0.24em] uppercase text-cobre">Dudas habituales</span>
         <h2 class="font-serif text-4xl font-semibold text-verde mt-2">Preguntas Frecuentes</h2>
       </div>
 
-      <div class="space-y-4">
+      <div class="space-y-4 reveal">
         {FAQS.map((faq) => (
-          <details class="group bg-white/75 rounded-2xl border border-cobre/20 p-6 open:border-dorado transition-all">
-            <summary class="flex items-center justify-between cursor-pointer font-serif text-xl font-semibold text-verde list-none">
+          <details class="group bg-white/80 rounded-2xl border border-cobre/20 p-6 open:border-dorado open:shadow-md transition-all">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer font-serif text-xl font-semibold text-verde list-none">
               <span>{faq.q}</span>
-              <span class="text-cobre text-2xl transition-transform group-open:rotate-45">+</span>
+              <span class="text-cobre text-2xl transition-transform duration-300 group-open:rotate-45 shrink-0">+</span>
             </summary>
             <p class="mt-3 text-sm text-verde/80 leading-relaxed">{faq.a}</p>
           </details>
@@ -328,3 +390,15 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
     </div>
   </section>
 </Layout>
+
+<script>
+  // Connect service card CTA buttons directly to BookingWidget pre-selection
+  document.querySelectorAll<HTMLAnchorElement>('.service-select-trigger').forEach((link) => {
+    link.addEventListener('click', () => {
+      const serviceId = link.dataset.selectService;
+      if (serviceId) {
+        window.dispatchEvent(new CustomEvent('pepa:select-service', { detail: serviceId }));
+      }
+    });
+  });
+</script>
