@@ -93,7 +93,7 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         {SERVICES.map((service, idx) => (
           <article class="foil-card reveal group flex flex-col justify-between bg-crema/95 rounded-3xl p-2.5 border border-dorado/40 shadow-md hover:border-dorado hover:-translate-y-2.5 hover:shadow-[0_24px_48px_-12px_rgba(15,53,33,0.28)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
-            <div class="relative z-10 h-full flex flex-col justify-between rounded-[20px] border border-cobre/25 group-hover:border-dorado/50 p-6 sm:p-7 bg-white/75 group-hover:bg-white/95 transition-colors duration-500">
+            <div class="relative z-10 h-full flex flex-col justify-between rounded-[20px] border border-cobre/25 group-hover:border-dorado/50 p-6 sm:p-7 card-texture transition-colors duration-500">
               <!-- Ornate golden corners -->
               <span class="absolute top-2.5 left-2.5 w-3.5 h-3.5 border-t border-l border-dorado/80 pointer-events-none transition-transform duration-500 group-hover:scale-110"></span>
               <span class="absolute top-2.5 right-2.5 w-3.5 h-3.5 border-t border-r border-dorado/80 pointer-events-none transition-transform duration-500 group-hover:scale-110"></span>
@@ -379,7 +379,7 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
       <div class="reveal pt-2" id="faq-list">
         {FAQS.map((faq, idx) => (
           <div class="faq-card group bg-crema rounded-2xl p-1.5 border border-dorado/50 shadow-[0_-8px_22px_-8px_rgba(15,53,33,0.16)]">
-            <div class="rounded-xl border border-cobre/25 bg-white/95 relative overflow-hidden">
+            <div class="rounded-xl border border-cobre/25 card-texture relative overflow-hidden">
               <!-- Subtle top corners -->
               <span class="absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-dorado/70 pointer-events-none"></span>
               <span class="absolute top-2 right-2 w-2.5 h-2.5 border-t border-r border-dorado/70 pointer-events-none"></span>
@@ -415,7 +415,7 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
     class="faq-modal fixed inset-0 z-50 bg-verde-dark/70 backdrop-blur-sm flex items-center justify-center p-4"
   >
     <div class="faq-modal-card w-full max-w-lg bg-crema rounded-3xl p-2.5 border-2 border-dorado shadow-2xl">
-      <div class="rounded-[20px] border border-cobre/30 bg-white/95 p-7 sm:p-9 relative">
+      <div class="rounded-[20px] border border-cobre/30 card-texture p-7 sm:p-9 relative">
         <span class="absolute top-3 left-3 w-3.5 h-3.5 border-t border-l border-dorado/80 pointer-events-none"></span>
         <span class="absolute top-3 right-3 w-3.5 h-3.5 border-t border-r border-dorado/80 pointer-events-none"></span>
         <span class="absolute bottom-3 left-3 w-3.5 h-3.5 border-b border-l border-dorado/80 pointer-events-none"></span>
@@ -435,17 +435,7 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
         <h3 id="faq-modal-question" class="font-serif text-2xl sm:text-3xl font-semibold text-verde mb-4"></h3>
         <div class="w-12 h-px bg-dorado mb-5"></div>
-        <p id="faq-modal-answer" class="text-sm sm:text-base text-verde/85 leading-relaxed mb-6"></p>
-
-        <div class="text-right">
-          <button
-            id="faq-modal-back"
-            type="button"
-            class="text-xs font-semibold tracking-wider uppercase text-cobre hover:text-verde transition-colors cursor-pointer"
-          >
-            Devolver carta al mazo →
-          </button>
-        </div>
+        <p id="faq-modal-answer" class="text-sm sm:text-base text-verde/85 leading-relaxed"></p>
       </div>
     </div>
   </div>
@@ -482,7 +472,6 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
   });
 
   document.getElementById('faq-modal-close')?.addEventListener('click', closeFaqModal);
-  document.getElementById('faq-modal-back')?.addEventListener('click', closeFaqModal);
   faqModal?.addEventListener('click', (e) => {
     if (e.target === faqModal) closeFaqModal();
   });
