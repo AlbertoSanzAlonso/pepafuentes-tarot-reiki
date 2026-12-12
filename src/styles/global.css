@@ -161,7 +161,6 @@
 /* Smooth FAQ stacked cards accordion */
 .faq-card {
   position: relative;
-  z-index: 1;
   margin-top: -14px;
   transition: margin 0.45s cubic-bezier(0.22, 1, 0.36, 1),
               transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
@@ -174,17 +173,15 @@
 }
 
 .faq-card:hover {
-  transform: translateY(-8px) scale(1.012);
-  z-index: 40;
+  transform: translateY(-6px);
   border-color: var(--color-dorado);
-  box-shadow: 0 20px 40px -10px rgba(15, 53, 33, 0.28);
 }
 
 .faq-card.is-open {
   margin-top: 16px;
   margin-bottom: 24px;
   transform: translateY(-4px);
-  z-index: 50;
+  z-index: 30;
   box-shadow: 0 20px 40px -10px rgba(15, 53, 33, 0.25);
 }
 
