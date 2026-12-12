@@ -1,6 +1,6 @@
 import { renderers } from './renderers.mjs';
 import { c as createExports, s as serverEntrypointModule } from './chunks/_@astrojs-ssr-adapter_DmroGS2F.mjs';
-import { manifest } from './manifest_9aWMX3QD.mjs';
+import { manifest } from './manifest_C2ngNqiQ.mjs';
 
 const serverIslandMap = new Map();;
 
@@ -21,7 +21,7 @@ const _manifest = Object.assign(manifest, {
     middleware: () => import('./_noop-middleware.mjs')
 });
 const _args = {
-    "middlewareSecret": "ee825acc-285b-4254-8332-0754f320b670",
+    "middlewareSecret": "80c40852-b0f5-4032-b214-323d06401f42",
     "skewProtection": false
 };
 const _exports = createExports(_manifest, _args);

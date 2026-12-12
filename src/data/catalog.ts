@@ -201,7 +201,7 @@ export const FAQS = [
   },
   {
     q: '¿Dónde son las sesiones presenciales y los talleres?',
-    a: 'Las sesiones presenciales son en Alhaurín de la Torre (Málaga). Los talleres mensuales 2027 se celebran en Viveros de Empresas, Sala 9, C. Isaac Albéniz, 1, 29130 Alhaurín de la Torre.',
+    a: 'Las sesiones presenciales son en Cuesta del Palmar, Sol Andalusí, 29130 Alhaurín de la Torre (Málaga). Los talleres mensuales 2027 se celebran en Viveros de Empresas, Sala 9, C. Isaac Albéniz, 1, 29130 Alhaurín de la Torre.',
   },
 ];
 

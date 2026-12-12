@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { S as SERVICES } from '../../chunks/catalog_7tFnMRqz.mjs';
+import { S as SERVICES } from '../../chunks/catalog_C_ialJju.mjs';
 export { renderers } from '../../renderers.mjs';
 
 const prerender = false;
