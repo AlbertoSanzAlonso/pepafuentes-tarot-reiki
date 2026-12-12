@@ -29,8 +29,14 @@ const {
   </head>
   <body class="min-h-screen flex flex-col bg-crema paper-texture text-verde antialiased selection:bg-dorado/30 selection:text-verde">
     <!-- Header -->
-    <header id="main-header" class="sticky top-0 z-40 bg-verde/95 backdrop-blur-md border-b border-dorado/25 shadow-sm transition-all duration-300">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-18 sm:h-20 flex items-center justify-between gap-2">
+    <header id="main-header" class="sticky top-0 z-40 overflow-hidden bg-verde/95 backdrop-blur-md border-b border-dorado/25 shadow-sm transition-all duration-300">
+      <img
+        src="/images/watermarks/watermark-4.jpeg"
+        alt=""
+        aria-hidden="true"
+        class="absolute inset-0 w-full h-full object-cover opacity-[0.12] mix-blend-luminosity pointer-events-none select-none"
+      />
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 relative z-10">
         <a href="#inicio" class="flex items-center gap-2 sm:gap-3 group min-w-0">
           <img
             src="/images/logo-pepa-fuentes.png"
@@ -40,7 +46,7 @@ const {
           <img
             src="/images/letras-pepa-fuentes.png"
             alt="Pepa Fuentes - Tarot y Reiki"
-            class="h-8 sm:h-10 w-auto object-contain"
+            class="h-8 sm:h-9 w-auto object-contain block"
           />
         </a>
 
@@ -78,7 +84,7 @@ const {
       <!-- Mobile Navigation Drawer -->
       <nav
         id="mobile-menu"
-        class="mobile-drawer md:hidden bg-verde-dark border-t border-dorado/20"
+        class="mobile-drawer md:hidden bg-verde-dark/95 border-t border-dorado/20 relative z-10"
       >
         <div class="mobile-drawer-inner px-4 py-3 space-y-1 text-sm font-medium text-crema/90">
           <a href="#servicios" class="mobile-nav-link block py-2.5 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado hover:translate-x-1.5 transition-all duration-300">Servicios</a>
