@@ -45,17 +45,17 @@ const {
         </a>
 
         <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-crema/90">
-          <a href="#servicios" class="hover:text-dorado transition-colors">Servicios</a>
-          <a href="#reservar" class="hover:text-dorado transition-colors">Reservar</a>
-          <a href="#talleres" class="hover:text-dorado transition-colors">Talleres 2027</a>
-          <a href="#sobre-mi" class="hover:text-dorado transition-colors">Sobre mí</a>
-          <a href="#faq" class="hover:text-dorado transition-colors">Preguntas</a>
+          <a href="#servicios" class="nav-link-glow hover:text-dorado transition-colors duration-300">Servicios</a>
+          <a href="#reservar" class="nav-link-glow hover:text-dorado transition-colors duration-300">Reservar</a>
+          <a href="#talleres" class="nav-link-glow hover:text-dorado transition-colors duration-300">Talleres 2027</a>
+          <a href="#sobre-mi" class="nav-link-glow hover:text-dorado transition-colors duration-300">Sobre mí</a>
+          <a href="#faq" class="nav-link-glow hover:text-dorado transition-colors duration-300">Preguntas</a>
         </nav>
 
         <div class="flex items-center gap-2 shrink-0">
           <a
             href="#reservar"
-            class="inline-flex items-center gap-2 bg-dorado hover:bg-dorado-light text-verde text-xs sm:text-sm font-bold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full transition-all shadow-sm hover:shadow"
+            class="inline-flex items-center gap-2 bg-dorado hover:bg-dorado-light text-verde text-xs sm:text-sm font-bold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full transition-all duration-300 ease-out shadow-sm hover:shadow-md hover:-translate-y-0.5"
           >
             Reservar<span class="hidden sm:inline"> cita</span>
           </a>
@@ -64,11 +64,13 @@ const {
             type="button"
             aria-label="Abrir menú"
             aria-expanded="false"
-            class="md:hidden p-2 rounded-lg text-crema hover:bg-crema/10 transition-colors cursor-pointer"
+            class="md:hidden p-2 rounded-lg text-crema hover:bg-crema/10 transition-colors duration-300 cursor-pointer"
           >
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+            <span class="w-6 h-5 flex flex-col justify-between items-center py-0.5">
+              <span id="burger-top" class="block w-6 h-0.5 bg-current rounded-full transition-all duration-300 ease-out origin-center"></span>
+              <span id="burger-mid" class="block w-6 h-0.5 bg-current rounded-full transition-all duration-200 ease-out"></span>
+              <span id="burger-bot" class="block w-6 h-0.5 bg-current rounded-full transition-all duration-300 ease-out origin-center"></span>
+            </span>
           </button>
         </div>
       </div>
@@ -76,13 +78,15 @@ const {
       <!-- Mobile Navigation Drawer -->
       <nav
         id="mobile-menu"
-        class="hidden md:hidden bg-verde-dark border-t border-dorado/20 px-4 py-4 space-y-2 text-sm font-medium text-crema/90"
+        class="mobile-drawer md:hidden bg-verde-dark border-t border-dorado/20"
       >
-        <a href="#servicios" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado">Servicios</a>
-        <a href="#reservar" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado">Reservar</a>
-        <a href="#talleres" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado">Talleres 2027</a>
-        <a href="#sobre-mi" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado">Sobre mí</a>
-        <a href="#faq" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado">Preguntas frecuentes</a>
+        <div class="mobile-drawer-inner px-4 py-3 space-y-1 text-sm font-medium text-crema/90">
+          <a href="#servicios" class="mobile-nav-link block py-2.5 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado hover:translate-x-1.5 transition-all duration-300">Servicios</a>
+          <a href="#reservar" class="mobile-nav-link block py-2.5 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado hover:translate-x-1.5 transition-all duration-300">Reservar</a>
+          <a href="#talleres" class="mobile-nav-link block py-2.5 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado hover:translate-x-1.5 transition-all duration-300">Talleres 2027</a>
+          <a href="#sobre-mi" class="mobile-nav-link block py-2.5 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado hover:translate-x-1.5 transition-all duration-300">Sobre mí</a>
+          <a href="#faq" class="mobile-nav-link block py-2.5 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado hover:translate-x-1.5 transition-all duration-300">Preguntas frecuentes</a>
+        </div>
       </nav>
     </header>
 
@@ -229,15 +233,31 @@ const {
     <script>
       const menuBtn = document.getElementById('mobile-menu-btn');
       const mobileMenu = document.getElementById('mobile-menu');
+      const burgerTop = document.getElementById('burger-top');
+      const burgerMid = document.getElementById('burger-mid');
+      const burgerBot = document.getElementById('burger-bot');
+
+      function setMenuState(open: boolean) {
+        mobileMenu?.classList.toggle('is-open', open);
+        menuBtn?.setAttribute('aria-expanded', String(open));
+        if (open) {
+          burgerTop?.classList.add('translate-y-[7px]', 'rotate-45');
+          burgerMid?.classList.add('opacity-0', 'scale-x-0');
+          burgerBot?.classList.add('-translate-y-[7px]', '-rotate-45');
+        } else {
+          burgerTop?.classList.remove('translate-y-[7px]', 'rotate-45');
+          burgerMid?.classList.remove('opacity-0', 'scale-x-0');
+          burgerBot?.classList.remove('-translate-y-[7px]', '-rotate-45');
+        }
+      }
+
       menuBtn?.addEventListener('click', () => {
-        const isHidden = mobileMenu?.classList.toggle('hidden');
-        menuBtn.setAttribute('aria-expanded', String(!isHidden));
+        const isOpen = mobileMenu?.classList.contains('is-open');
+        setMenuState(!isOpen);
       });
+
       document.querySelectorAll('.mobile-nav-link').forEach((link) => {
-        link.addEventListener('click', () => {
-          mobileMenu?.classList.add('hidden');
-          menuBtn?.setAttribute('aria-expanded', 'false');
-        });
+        link.addEventListener('click', () => setMenuState(false));
       });
 
       // Cookie Banner

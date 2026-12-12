@@ -39,13 +39,13 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
           <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
             <a
               href="#reservar"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-dorado hover:bg-dorado-light text-verde font-bold px-8 py-4 rounded-full transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-dorado hover:bg-dorado-light text-verde font-bold px-8 py-4 rounded-full transition-all duration-300 ease-out shadow-lg hover:shadow-xl hover:-translate-y-0.5"
             >
               Reservar sesión ahora
             </a>
             <a
               href="#talleres"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-transparent hover:bg-crema/10 text-crema border border-crema/35 font-semibold px-8 py-4 rounded-full transition-all"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-transparent hover:bg-crema/10 text-crema border border-crema/35 hover:border-dorado/70 font-semibold px-8 py-4 rounded-full transition-all duration-300 ease-out hover:-translate-y-0.5"
             >
               Talleres Mensuales 2027
             </a>
@@ -250,7 +250,7 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
                 </div>
 
                 <div class={isLeft ? 'md:pr-6' : 'md:col-start-2 md:pl-6'}>
-                  <article class="bg-white/90 backdrop-blur-sm rounded-3xl p-7 border border-cobre/25 shadow-sm hover:shadow-xl hover:border-dorado transition-all duration-300">
+                  <article class="bg-white/90 backdrop-blur-sm rounded-3xl p-7 border border-cobre/25 shadow-sm hover:shadow-xl hover:border-dorado hover:-translate-y-1 transition-all duration-400 ease-out">
                     <div class="flex items-start justify-between gap-3 mb-4">
                       <span class="text-xs font-bold uppercase tracking-wider text-cobre leading-snug">
                         <span class="md:hidden text-verde mr-1">{ROMAN_NUMERALS[idx]} ·</span>
@@ -288,7 +288,7 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
                         href={`https://wa.me/34663885683?text=${waText}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-xs sm:text-sm font-semibold px-6 py-3 rounded-full transition-colors whitespace-nowrap"
+                        class="inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-xs sm:text-sm font-semibold px-6 py-3 rounded-full transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md whitespace-nowrap"
                       >
                         Reservar plaza
                       </a>
@@ -378,8 +378,8 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
       <div class="space-y-4 reveal">
         {FAQS.map((faq) => (
-          <details class="group bg-white/80 rounded-2xl border border-cobre/20 p-6 open:border-dorado open:shadow-md transition-all">
-            <summary class="flex items-center justify-between gap-4 cursor-pointer font-serif text-xl font-semibold text-verde list-none">
+          <details class="group bg-white/80 rounded-2xl border border-cobre/20 p-6 hover:border-dorado/70 hover:-translate-y-0.5 open:border-dorado open:shadow-md transition-all duration-300 ease-out">
+            <summary class="flex items-center justify-between gap-4 cursor-pointer font-serif text-xl font-semibold text-verde group-hover:text-cobre transition-colors duration-300 list-none">
               <span>{faq.q}</span>
               <span class="text-cobre text-2xl transition-transform duration-300 group-open:rotate-45 shrink-0">+</span>
             </summary>

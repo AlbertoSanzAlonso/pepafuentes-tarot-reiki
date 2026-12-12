@@ -140,6 +140,46 @@
   font-weight: 600;
 }
 
+/* Mobile menu smooth drawer */
+.mobile-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.3s ease;
+}
+
+.mobile-drawer.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.mobile-drawer-inner {
+  overflow: hidden;
+}
+
+/* Subtle golden underline animation on desktop nav links */
+.nav-link-glow {
+  position: relative;
+}
+
+.nav-link-glow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1.5px;
+  background-color: var(--color-dorado);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link-glow:hover::after {
+  transform: scaleX(1);
+}
+
 /* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
