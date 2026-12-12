@@ -156,9 +156,9 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
         {WORKSHOPS_2027.map((w) => (
           <article class="bg-white/80 rounded-3xl p-7 border border-cobre/20 shadow-sm hover:shadow-lg hover:border-dorado transition-all flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-3">
-                <span class="text-xs font-bold uppercase tracking-wider text-cobre">{w.dateDisplay}</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-dorado/20 text-verde text-[11px] font-semibold">
+              <div class="flex items-start justify-between gap-3 mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-cobre leading-snug">{w.dateDisplay}</span>
+                <span class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full bg-dorado/25 text-verde text-[11px] font-semibold text-center leading-none">
                   {w.earlySpotsLeft} plazas promo
                 </span>
               </div>
