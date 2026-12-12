@@ -35,17 +35,17 @@ const {
 
     <!-- Header -->
     <header class="sticky top-0 z-40 bg-verde/95 backdrop-blur-md border-b border-dorado/25 shadow-sm">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-        <a href="#inicio" class="flex items-center gap-3 group">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-18 sm:h-20 flex items-center justify-between gap-2">
+        <a href="#inicio" class="flex items-center gap-2 sm:gap-3 group min-w-0">
           <img
             src="/images/logo-pepa-fuentes.png"
             alt="Pepa Fuentes Tarot y Reiki"
-            class="w-12 h-12 rounded-full object-contain transition-transform duration-300 group-hover:scale-105"
+            class="w-10 h-10 sm:w-12 sm:h-12 rounded-full object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
           />
           <img
             src="/images/letras-pepa-fuentes.png"
             alt="Pepa Fuentes - Tarot y Reiki"
-            class="h-10 w-auto object-contain"
+            class="h-8 sm:h-10 w-auto object-contain"
           />
         </a>
 
@@ -57,13 +57,38 @@ const {
           <a href="#faq" class="hover:text-dorado transition-colors">Preguntas</a>
         </nav>
 
-        <a
-          href="#reservar"
-          class="inline-flex items-center gap-2 bg-dorado hover:bg-dorado-light text-verde text-sm font-bold px-5 py-2.5 rounded-full transition-all shadow-sm hover:shadow"
-        >
-          Reservar cita
-        </a>
+        <div class="flex items-center gap-2 shrink-0">
+          <a
+            href="#reservar"
+            class="inline-flex items-center gap-2 bg-dorado hover:bg-dorado-light text-verde text-xs sm:text-sm font-bold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full transition-all shadow-sm hover:shadow"
+          >
+            Reservar<span class="hidden sm:inline"> cita</span>
+          </a>
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            aria-label="Abrir menú"
+            aria-expanded="false"
+            class="md:hidden p-2 rounded-lg text-crema hover:bg-crema/10 transition-colors cursor-pointer"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+        </div>
       </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav
+        id="mobile-menu"
+        class="hidden md:hidden bg-verde-dark border-t border-dorado/20 px-4 py-4 space-y-2 text-sm font-medium text-crema/90"
+      >
+        <a href="#servicios" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado">Servicios</a>
+        <a href="#reservar" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado">Reservar</a>
+        <a href="#talleres" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado">Talleres 2027</a>
+        <a href="#sobre-mi" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado">Sobre mí</a>
+        <a href="#faq" class="mobile-nav-link block py-2 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado">Preguntas frecuentes</a>
+      </nav>
     </header>
 
     <main class="flex-1">
@@ -135,5 +160,19 @@ const {
         <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.141-.203-1.219-1.625-1.219-3.094 0-1.469.766-2.188 1.047-2.484.266-.297.594-.375.797-.375h.578c.188 0 .438-.063.688.531.25.609.859 2.094.938 2.25.078.156.125.344.016.547-.094.203-.156.328-.313.5-.156.172-.328.391-.469.516-.156.156-.313.328-.141.641.188.313.813 1.344 1.75 2.172 1.203 1.078 2.219 1.406 2.531 1.563.313.156.5.125.688-.078.188-.219.797-.938 1.016-1.25.203-.313.422-.266.703-.156.281.094 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/>
       </svg>
     </a>
+    <script>
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      menuBtn?.addEventListener('click', () => {
+        const isHidden = mobileMenu?.classList.toggle('hidden');
+        menuBtn.setAttribute('aria-expanded', String(!isHidden));
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => {
+          mobileMenu?.classList.add('hidden');
+          menuBtn?.setAttribute('aria-expanded', 'false');
+        });
+      });
+    </script>
   </body>
 </html>
