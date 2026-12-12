@@ -158,13 +158,11 @@
   overflow: hidden;
 }
 
-/* Smooth FAQ stacked cards accordion */
+/* Smooth FAQ stacked cards deck */
 .faq-card {
   position: relative;
   margin-top: -14px;
-  transition: margin 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.4s ease,
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
               border-color 0.35s ease;
 }
 
@@ -177,37 +175,25 @@
   border-color: var(--color-dorado);
 }
 
-.faq-card.is-open {
-  margin-top: 16px;
-  margin-bottom: 24px;
-  transform: translateY(-4px);
-  z-index: 30;
-  box-shadow: 0 20px 40px -10px rgba(15, 53, 33, 0.25);
-}
-
-.faq-card:first-child.is-open {
-  margin-top: 0;
-}
-
-.faq-drawer {
-  display: grid;
-  grid-template-rows: 0fr;
+/* Extracted FAQ card overlay */
+.faq-modal {
   opacity: 0;
-  transition: grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.35s ease;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
 }
 
-.faq-item.is-open .faq-drawer {
-  grid-template-rows: 1fr;
+.faq-modal.is-open {
   opacity: 1;
+  pointer-events: auto;
 }
 
-.faq-drawer-inner {
-  overflow: hidden;
+.faq-modal-card {
+  transform: translateY(28px) scale(0.92);
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.faq-item.is-open .faq-icon {
-  transform: rotate(45deg);
+.faq-modal.is-open .faq-modal-card {
+  transform: translateY(0) scale(1);
 }
 
 /* Subtle golden underline animation on desktop nav links */

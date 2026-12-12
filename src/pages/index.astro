@@ -378,7 +378,7 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
       <div class="reveal pt-2" id="faq-list">
         {FAQS.map((faq, idx) => (
-          <div class="faq-item faq-card group bg-crema rounded-2xl p-1.5 border border-dorado/50 shadow-[0_-8px_22px_-8px_rgba(15,53,33,0.16)] hover:border-dorado transition-all">
+          <div class="faq-card group bg-crema rounded-2xl p-1.5 border border-dorado/50 shadow-[0_-8px_22px_-8px_rgba(15,53,33,0.16)]">
             <div class="rounded-xl border border-cobre/25 bg-white/95 relative overflow-hidden">
               <!-- Subtle top corners -->
               <span class="absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-dorado/70 pointer-events-none"></span>
@@ -386,7 +386,9 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 
               <button
                 type="button"
-                aria-expanded="false"
+                data-faq-roman={ROMAN_NUMERALS[idx]}
+                data-faq-q={faq.q}
+                data-faq-a={faq.a}
                 class="faq-trigger w-full flex items-center justify-between gap-4 px-6 pt-5 pb-7 text-left cursor-pointer font-serif text-xl sm:text-2xl font-semibold text-verde group-hover:text-cobre transition-colors duration-300"
               >
                 <span class="flex items-center gap-3">
@@ -395,21 +397,58 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
                   </span>
                   <span>{faq.q}</span>
                 </span>
-                <span class="faq-icon text-cobre text-2xl transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0">+</span>
+                <span class="text-cobre text-xl shrink-0 transition-transform duration-300 group-hover:translate-x-0.5">✦</span>
               </button>
-              <div class="faq-drawer">
-                <div class="faq-drawer-inner">
-                  <div class="px-6 pb-6 pt-1 border-t border-cobre/15">
-                    <p class="pt-3 text-sm text-verde/85 leading-relaxed">{faq.a}</p>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         ))}
       </div>
     </div>
   </section>
+
+  <!-- Extracted FAQ Card Modal -->
+  <div
+    id="faq-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="faq-modal-question"
+    class="faq-modal fixed inset-0 z-50 bg-verde-dark/70 backdrop-blur-sm flex items-center justify-center p-4"
+  >
+    <div class="faq-modal-card w-full max-w-lg bg-crema rounded-3xl p-2.5 border-2 border-dorado shadow-2xl">
+      <div class="rounded-[20px] border border-cobre/30 bg-white/95 p-7 sm:p-9 relative">
+        <span class="absolute top-3 left-3 w-3.5 h-3.5 border-t border-l border-dorado/80 pointer-events-none"></span>
+        <span class="absolute top-3 right-3 w-3.5 h-3.5 border-t border-r border-dorado/80 pointer-events-none"></span>
+        <span class="absolute bottom-3 left-3 w-3.5 h-3.5 border-b border-l border-dorado/80 pointer-events-none"></span>
+        <span class="absolute bottom-3 right-3 w-3.5 h-3.5 border-b border-r border-dorado/80 pointer-events-none"></span>
+
+        <div class="flex items-center justify-between mb-5">
+          <span id="faq-modal-roman" class="text-xs font-bold tracking-[0.25em] uppercase text-cobre">I</span>
+          <button
+            id="faq-modal-close"
+            type="button"
+            aria-label="Cerrar pregunta"
+            class="w-8 h-8 rounded-full border border-cobre/25 hover:border-verde text-verde/70 hover:text-verde flex items-center justify-center transition-colors cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+
+        <h3 id="faq-modal-question" class="font-serif text-2xl sm:text-3xl font-semibold text-verde mb-4"></h3>
+        <div class="w-12 h-px bg-dorado mb-5"></div>
+        <p id="faq-modal-answer" class="text-sm sm:text-base text-verde/85 leading-relaxed mb-6"></p>
+
+        <div class="text-right">
+          <button
+            id="faq-modal-back"
+            type="button"
+            class="text-xs font-semibold tracking-wider uppercase text-cobre hover:text-verde transition-colors cursor-pointer"
+          >
+            Devolver carta al mazo →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </Layout>
 
 <script>
@@ -423,17 +462,31 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
     });
   });
 
-  // Smooth FAQ accordion
+  // Extracted FAQ card modal (keeps deck completely still)
+  const faqModal = document.getElementById('faq-modal');
+  const faqRoman = document.getElementById('faq-modal-roman');
+  const faqQuestion = document.getElementById('faq-modal-question');
+  const faqAnswer = document.getElementById('faq-modal-answer');
+
+  function closeFaqModal() {
+    faqModal?.classList.remove('is-open');
+  }
+
   document.querySelectorAll<HTMLButtonElement>('.faq-trigger').forEach((trigger) => {
     trigger.addEventListener('click', () => {
-      const item = trigger.closest('.faq-item');
-      const isOpen = item?.classList.toggle('is-open');
-      trigger.setAttribute('aria-expanded', String(Boolean(isOpen)));
-      if (isOpen) {
-        item?.classList.add('border-dorado', 'shadow-md');
-      } else {
-        item?.classList.remove('border-dorado', 'shadow-md');
-      }
+      if (faqRoman) faqRoman.textContent = trigger.dataset.faqRoman || '';
+      if (faqQuestion) faqQuestion.textContent = trigger.dataset.faqQ || '';
+      if (faqAnswer) faqAnswer.textContent = trigger.dataset.faqA || '';
+      faqModal?.classList.add('is-open');
     });
+  });
+
+  document.getElementById('faq-modal-close')?.addEventListener('click', closeFaqModal);
+  document.getElementById('faq-modal-back')?.addEventListener('click', closeFaqModal);
+  faqModal?.addEventListener('click', (e) => {
+    if (e.target === faqModal) closeFaqModal();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeFaqModal();
   });
 </script>
