@@ -376,15 +376,23 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
         <h2 class="font-serif text-4xl font-semibold text-verde mt-2">Preguntas Frecuentes</h2>
       </div>
 
-      <div class="space-y-4 reveal">
+      <div class="space-y-4 reveal" id="faq-list">
         {FAQS.map((faq) => (
-          <details class="group bg-white/80 rounded-2xl border border-cobre/20 p-6 hover:border-dorado/70 hover:-translate-y-0.5 open:border-dorado open:shadow-md transition-all duration-300 ease-out">
-            <summary class="flex items-center justify-between gap-4 cursor-pointer font-serif text-xl font-semibold text-verde group-hover:text-cobre transition-colors duration-300 list-none">
+          <div class="faq-item group bg-white/80 rounded-2xl border border-cobre/20 hover:border-dorado/70 hover:-translate-y-0.5 transition-all duration-300 ease-out">
+            <button
+              type="button"
+              aria-expanded="false"
+              class="faq-trigger w-full flex items-center justify-between gap-4 p-6 text-left cursor-pointer font-serif text-xl font-semibold text-verde group-hover:text-cobre transition-colors duration-300"
+            >
               <span>{faq.q}</span>
-              <span class="text-cobre text-2xl transition-transform duration-300 group-open:rotate-45 shrink-0">+</span>
-            </summary>
-            <p class="mt-3 text-sm text-verde/80 leading-relaxed">{faq.a}</p>
-          </details>
+              <span class="faq-icon text-cobre text-2xl transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] shrink-0">+</span>
+            </button>
+            <div class="faq-drawer">
+              <div class="faq-drawer-inner">
+                <p class="px-6 pb-6 text-sm text-verde/80 leading-relaxed">{faq.a}</p>
+              </div>
+            </div>
+          </div>
         ))}
       </div>
     </div>
@@ -398,6 +406,20 @@ const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
       const serviceId = link.dataset.selectService;
       if (serviceId) {
         window.dispatchEvent(new CustomEvent('pepa:select-service', { detail: serviceId }));
+      }
+    });
+  });
+
+  // Smooth FAQ accordion
+  document.querySelectorAll<HTMLButtonElement>('.faq-trigger').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const item = trigger.closest('.faq-item');
+      const isOpen = item?.classList.toggle('is-open');
+      trigger.setAttribute('aria-expanded', String(Boolean(isOpen)));
+      if (isOpen) {
+        item?.classList.add('border-dorado', 'shadow-md');
+      } else {
+        item?.classList.remove('border-dorado', 'shadow-md');
       }
     });
   });
