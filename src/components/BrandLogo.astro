@@ -1,0 +1,132 @@
+---
+interface Props {
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const { size = 'md', class: className = '' } = Astro.props;
+
+const dimensions = {
+  sm: 'w-12 h-12',
+  md: 'w-24 h-24',
+  lg: 'w-56 h-56 sm:w-64 sm:h-64',
+}[size];
+---
+
+<svg
+  viewBox="0 0 300 300"
+  class={`${dimensions} ${className}`}
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-label="Logo Pepa Fuentes - Tarot y Reiki"
+>
+  <!-- Outer dark green circle & gold border -->
+  <circle cx="150" cy="150" r="144" fill="#0F3521" stroke="#E4A933" stroke-width="5" />
+  <circle cx="150" cy="150" r="136" stroke="#E4A933" stroke-width="1.2" stroke-opacity="0.6" />
+
+  <!-- Top 8-point Star -->
+  <path
+    d="M150 22 L153 34 L164 28 L156 38 L168 41 L156 44 L164 54 L153 48 L150 60 L147 48 L136 54 L144 44 L132 41 L144 38 L136 28 L147 34 Z"
+    fill="#FBF5E8"
+  />
+
+  <!-- Dotted arc around top -->
+  <path
+    d="M72 130 A 84 84 0 0 1 130 46"
+    stroke="#FBF5E8"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-dasharray="1 9"
+  />
+  <path
+    d="M170 46 A 84 84 0 0 1 228 130"
+    stroke="#FBF5E8"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-dasharray="1 9"
+  />
+
+  <!-- Tarot Card Frame -->
+  <rect x="108" y="66" width="84" height="106" rx="8" fill="#0F3521" stroke="#FBF5E8" stroke-width="2" />
+  <rect x="113" y="71" width="74" height="96" rx="5" stroke="#E4A933" stroke-width="1" stroke-opacity="0.7" />
+
+  <!-- Lunar Cycles inside card -->
+  <path d="M132 82 A 8 8 0 1 0 132 96 A 6 6 0 1 1 132 82 Z" fill="#E4A933" />
+  <circle cx="150" cy="89" r="7" fill="#E4A933" />
+  <path d="M168 82 A 8 8 0 1 1 168 96 A 6 6 0 1 0 168 82 Z" fill="#E4A933" />
+
+  <!-- Tree of Life inside card -->
+  <g stroke="#E4A933" stroke-width="2" stroke-linecap="round">
+    <line x1="150" y1="146" x2="150" y2="112" stroke-width="3" />
+    <!-- Branches -->
+    <path d="M150 132 Q136 124 130 112" />
+    <path d="M150 132 Q164 124 170 112" />
+    <path d="M150 124 Q140 115 138 104" />
+    <path d="M150 124 Q160 115 162 104" />
+    <!-- Roots -->
+    <path d="M150 146 Q142 154 134 158" stroke-width="1.5" />
+    <path d="M150 146 Q158 154 166 158" stroke-width="1.5" />
+    <path d="M150 146 L150 160" stroke-width="1.5" />
+  </g>
+  <!-- Leaves -->
+  <circle cx="150" cy="105" r="3" fill="#E4A933" />
+  <circle cx="137" cy="104" r="2.5" fill="#E4A933" />
+  <circle cx="163" cy="104" r="2.5" fill="#E4A933" />
+  <circle cx="129" cy="112" r="2.5" fill="#E4A933" />
+  <circle cx="171" cy="112" r="2.5" fill="#E4A933" />
+  <circle cx="143" cy="113" r="2" fill="#E4A933" />
+  <circle cx="157" cy="113" r="2" fill="#E4A933" />
+
+  <!-- Hands holding the card -->
+  <path
+    d="M96 172 C86 154, 86 132, 95 114 C97 110, 102 112, 101 118 C99 128, 101 140, 106 150 L106 172 Z"
+    fill="#FBF5E8"
+  />
+  <path
+    d="M204 172 C214 154, 214 132, 205 114 C203 110, 198 112, 199 118 C201 128, 199 140, 194 150 L194 172 Z"
+    fill="#FBF5E8"
+  />
+
+  <!-- Brand Name -->
+  <text
+    x="150"
+    y="206"
+    text-anchor="middle"
+    fill="#FBF5E8"
+    font-family="Cormorant Garamond, Georgia, serif"
+    font-size="31"
+    font-weight="600"
+    letter-spacing="0.5"
+  >
+    Pepa Fuentes
+  </text>
+
+  <!-- Subtitle with lines -->
+  <line x1="56" y1="223" x2="86" y2="223" stroke="#E4A933" stroke-width="1.2" />
+  <text
+    x="150"
+    y="227"
+    text-anchor="middle"
+    fill="#E4A933"
+    font-family="Plus Jakarta Sans, sans-serif"
+    font-size="11"
+    font-weight="600"
+    letter-spacing="3"
+  >
+    TAROT Y REIKI
+  </text>
+  <line x1="214" y1="223" x2="244" y2="223" stroke="#E4A933" stroke-width="1.2" />
+
+  <!-- Bottom Eye -->
+  <g transform="translate(150, 256)" stroke="#E4A933" stroke-width="1.6" stroke-linecap="round">
+    <path d="M-22 0 Q0 -14 22 0 Q0 14 -22 0 Z" fill="none" />
+    <circle cx="0" cy="0" r="5" fill="none" />
+    <circle cx="0" cy="0" r="2" fill="#E4A933" />
+    <line x1="0" y1="-12" x2="0" y2="-17" />
+    <line x1="-10" y1="-10" x2="-13" y2="-14" />
+    <line x1="10" y1="-10" x2="13" y2="-14" />
+    <line x1="0" y1="12" x2="0" y2="17" />
+    <line x1="-10" y1="10" x2="-13" y2="14" />
+    <line x1="10" y1="10" x2="13" y2="14" />
+  </g>
+</svg>

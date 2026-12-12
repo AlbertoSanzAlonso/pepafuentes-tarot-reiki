@@ -1,0 +1,117 @@
+---
+import '../styles/global.css';
+import BrandLogo from '../components/BrandLogo.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Pepa Fuentes · Tarot y Reiki | Consultas Online, Presenciales y Talleres',
+  description = 'Una identidad que une la sabiduría del Tarot con la energía sanadora del Reiki. Reserva tu consulta online o presencial en Alhaurín de la Torre y descubre los talleres 2027.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen flex flex-col bg-crema text-verde antialiased selection:bg-dorado/30 selection:text-verde">
+    <!-- Top Bar -->
+    <div class="bg-verde text-crema/90 text-xs py-2 px-4 text-center border-b border-dorado/20">
+      <span>Alhaurín de la Torre (Málaga) &amp; Online · Reserva y pago en un solo paso · Bizum, PayPal y Redsys</span>
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-crema/95 backdrop-blur-md border-b border-cobre/15">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+        <a href="#inicio" class="flex items-center gap-3 group">
+          <BrandLogo size="sm" class="transition-transform duration-300 group-hover:scale-105" />
+          <div>
+            <span class="font-serif text-2xl font-semibold text-verde block leading-none">Pepa Fuentes</span>
+            <span class="text-[10px] tracking-[0.22em] uppercase text-cobre font-semibold">Tarot y Reiki</span>
+          </div>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-verde/85">
+          <a href="#servicios" class="hover:text-cobre transition-colors">Servicios</a>
+          <a href="#reservar" class="hover:text-cobre transition-colors">Reservar</a>
+          <a href="#talleres" class="hover:text-cobre transition-colors">Talleres 2027</a>
+          <a href="#sobre-mi" class="hover:text-cobre transition-colors">Sobre mí</a>
+          <a href="#faq" class="hover:text-cobre transition-colors">Preguntas</a>
+        </nav>
+
+        <a
+          href="#reservar"
+          class="inline-flex items-center gap-2 bg-verde hover:bg-verde-light text-crema text-sm font-semibold px-5 py-2.5 rounded-full transition-all shadow-sm hover:shadow border border-dorado/40"
+        >
+          Reservar cita
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-verde text-crema pt-16 pb-10 border-t-4 border-dorado">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12 border-b border-crema/15">
+          <div class="flex flex-col items-start gap-4">
+            <div class="flex items-center gap-3">
+              <BrandLogo size="sm" />
+              <div>
+                <p class="font-serif text-2xl font-semibold text-crema leading-none">Pepa Fuentes</p>
+                <p class="text-[11px] tracking-[0.2em] uppercase text-dorado mt-1">Tarot y Reiki</p>
+              </div>
+            </div>
+            <p class="text-sm text-crema/75 leading-relaxed max-w-sm">
+              Una identidad que une la sabiduría del Tarot con la energía sanadora del Reiki, transmitiendo confianza, equilibrio y bienestar.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="font-serif text-xl font-semibold text-dorado mb-4">Horario y Ubicación</h3>
+            <ul class="space-y-2 text-sm text-crema/80">
+              <li><strong class="text-crema">Lunes a Viernes:</strong> 9:00 – 14:00 y 17:00 – 21:00</li>
+              <li><strong class="text-crema">Sábados:</strong> 10:00 – 14:00</li>
+              <li class="pt-2"><strong class="text-crema">Sesiones presenciales:</strong> Alhaurín de la Torre, Málaga</li>
+              <li><strong class="text-crema">Talleres 2027:</strong> Viveros de Empresas, Sala 9 · C. Isaac Albéniz, 1</li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="font-serif text-xl font-semibold text-dorado mb-4">Pagos y Cancelaciones</h3>
+            <p class="text-sm text-crema/80 mb-3">
+              Pagos seguros en el mismo paso de la reserva mediante <strong class="text-crema">Bizum</strong>, <strong class="text-crema">PayPal</strong> y <strong class="text-crema">Tarjeta (Redsys TPV)</strong>.
+            </p>
+            <p class="text-xs text-crema/65 leading-relaxed">
+              Cambio de día gratuito hasta 24 horas antes. Con menos de 24 horas, o si no te presentas, no se devuelve el importe.
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-crema/60">
+          <p>© {new Date().getFullYear()} Pepa Fuentes · Tarot y Reiki. Todos los derechos reservados.</p>
+          <div class="flex items-center gap-4">
+            <a href="#servicios" class="hover:text-dorado transition-colors">Servicios</a>
+            <a href="#talleres" class="hover:text-dorado transition-colors">Talleres 2027</a>
+            <a href="#faq" class="hover:text-dorado transition-colors">FAQ</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

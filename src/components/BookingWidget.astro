@@ -1,0 +1,521 @@
+---
+import { SERVICES } from '../data/catalog';
+---
+
+<section id="reservar" class="py-20 bg-crema-dark/45 border-y border-cobre/15">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <span class="inline-block text-xs font-semibold tracking-[0.22em] uppercase text-cobre mb-2">
+        Reserva y Pago Directo
+      </span>
+      <h2 class="font-serif text-4xl sm:text-5xl font-semibold text-verde mb-4">
+        Elige tu día, hora y reserva en un paso
+      </h2>
+      <p class="text-verde/80 text-base">
+        Selecciona tu sesión, consulta los huecos disponibles en tiempo real y completa tu reserva con Bizum, PayPal o tarjeta.
+      </p>
+    </div>
+
+    <div class="bg-crema rounded-3xl shadow-xl border border-cobre/20 overflow-hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12">
+        <!-- Left: Interactive Form -->
+        <div class="lg:col-span-8 p-6 sm:p-10">
+          <form id="booking-form" class="space-y-8">
+            <!-- 1. Service Selection -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-3">
+                1. Elige tu servicio
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="service-options">
+                {SERVICES.map((service, idx) => (
+                  <button
+                    type="button"
+                    data-service-id={service.id}
+                    data-duration={service.durationMinutes}
+                    data-price={service.price}
+                    data-modalities={JSON.stringify(service.modalities)}
+                    data-requires-birth={service.requiresBirthDate ? 'true' : 'false'}
+                    data-name={service.name}
+                    class={`service-btn text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
+                      idx === 0
+                        ? 'border-verde bg-verde text-crema shadow-md'
+                        : 'border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre'
+                    }`}
+                  >
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <span class="font-serif text-lg font-semibold leading-tight">{service.name.split('·')[0]}</span>
+                      <span class="font-bold text-dorado text-lg">{service.price} €</span>
+                    </div>
+                    <p class={`text-xs ${idx === 0 ? 'text-crema/80' : 'text-verde/70'}`}>
+                      {service.durationMinutes} min · {service.modalities.length === 2 ? 'Online / Presencial' : 'Solo Presencial'}
+                    </p>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <!-- 2. Modality -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-3">
+                2. Modalidad
+              </label>
+              <div class="grid grid-cols-2 gap-3" id="modality-options">
+                <button
+                  type="button"
+                  data-modality="online"
+                  class="modality-btn py-3 px-4 rounded-xl border-2 border-verde bg-verde text-crema font-medium text-sm transition-all cursor-pointer"
+                >
+                  Online (Zoom / Videollamada)
+                </button>
+                <button
+                  type="button"
+                  data-modality="presencial"
+                  class="modality-btn py-3 px-4 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde font-medium text-sm hover:border-cobre transition-all cursor-pointer"
+                >
+                  Presencial (Alhaurín de la Torre)
+                </button>
+              </div>
+              <p id="advance-notice" class="text-xs text-cobre mt-2 font-medium">
+                Antelación mínima: 4 horas para Tarot online.
+              </p>
+            </div>
+
+            <!-- 3. Date & Time -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label for="booking-date" class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2">
+                  3. Elige el día
+                </label>
+                <select
+                  id="booking-date"
+                  class="w-full rounded-xl border-2 border-cobre/25 bg-crema-dark/30 px-4 py-3 text-sm text-verde font-medium focus:border-verde focus:outline-none"
+                ></select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2">
+                  4. Elige la hora
+                </label>
+                <div id="time-slots" class="grid grid-cols-3 gap-2 max-h-44 overflow-y-auto pr-1">
+                  <!-- Populated by JS -->
+                </div>
+                <p id="no-slots-msg" class="hidden text-xs text-granate mt-2">
+                  No quedan huecos disponibles para este día con la antelación mínima requerida. Prueba otro día.
+                </p>
+              </div>
+            </div>
+
+            <!-- 4. Client Details -->
+            <div class="space-y-4 pt-2 border-t border-cobre/15">
+              <label class="block text-xs font-bold uppercase tracking-wider text-cobre">
+                5. Tus datos
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="client-name" class="block text-xs font-medium text-verde/80 mb-1">Nombre completo *</label>
+                  <input
+                    id="client-name"
+                    type="text"
+                    required
+                    placeholder="Tu nombre y apellidos"
+                    class="w-full rounded-xl border border-cobre/30 bg-white/80 px-4 py-2.5 text-sm text-verde focus:border-verde focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label for="client-email" class="block text-xs font-medium text-verde/80 mb-1">Email *</label>
+                  <input
+                    id="client-email"
+                    type="email"
+                    required
+                    placeholder="tu@email.com"
+                    class="w-full rounded-xl border border-cobre/30 bg-white/80 px-4 py-2.5 text-sm text-verde focus:border-verde focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label for="client-phone" class="block text-xs font-medium text-verde/80 mb-1">Teléfono / WhatsApp *</label>
+                  <input
+                    id="client-phone"
+                    type="tel"
+                    required
+                    placeholder="600 000 000"
+                    class="w-full rounded-xl border border-cobre/30 bg-white/80 px-4 py-2.5 text-sm text-verde focus:border-verde focus:outline-none"
+                  />
+                </div>
+                <div id="birthdate-wrapper">
+                  <label for="client-birthdate" class="block text-xs font-medium text-verde/80 mb-1">
+                    Fecha de nacimiento * <span class="text-cobre">(requerida para Tarot)</span>
+                  </label>
+                  <input
+                    id="client-birthdate"
+                    type="date"
+                    required
+                    class="w-full rounded-xl border border-cobre/30 bg-white/80 px-4 py-2.5 text-sm text-verde focus:border-verde focus:outline-none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Payment Method -->
+            <div class="space-y-3 pt-2 border-t border-cobre/15">
+              <label class="block text-xs font-bold uppercase tracking-wider text-cobre">
+                6. Método de pago
+              </label>
+              <div class="grid grid-cols-3 gap-3" id="payment-options">
+                <button
+                  type="button"
+                  data-payment="bizum"
+                  class="payment-btn py-3 px-3 rounded-xl border-2 border-verde bg-verde text-crema text-sm font-semibold transition-all cursor-pointer"
+                >
+                  Bizum
+                </button>
+                <button
+                  type="button"
+                  data-payment="paypal"
+                  class="payment-btn py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde text-sm font-semibold hover:border-cobre transition-all cursor-pointer"
+                >
+                  PayPal
+                </button>
+                <button
+                  type="button"
+                  data-payment="redsys"
+                  class="payment-btn py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde text-sm font-semibold hover:border-cobre transition-all cursor-pointer"
+                >
+                  Tarjeta (Redsys)
+                </button>
+              </div>
+            </div>
+
+            <!-- Policy -->
+            <label class="flex items-start gap-3 text-xs text-verde/80 cursor-pointer">
+              <input id="policy-check" type="checkbox" required class="mt-0.5 accent-verde w-4 h-4 rounded" />
+              <span>
+                Acepto la política de cancelación: cambio de día gratuito hasta 24 horas antes. Con menos de 24 horas, o si no me presento, no se devuelve el importe.
+              </span>
+            </label>
+
+            <button
+              type="submit"
+              class="w-full bg-cobre hover:bg-cobre-light text-crema font-semibold py-4 rounded-full text-base shadow-lg hover:shadow-xl transition-all cursor-pointer"
+            >
+              Confirmar y pagar reserva · <span id="btn-price">50</span> €
+            </button>
+          </form>
+
+          <!-- Confirmation State -->
+          <div id="booking-confirmation" class="hidden text-center py-10 space-y-4">
+            <div class="w-16 h-16 mx-auto rounded-full bg-verde/10 text-verde flex items-center justify-center">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h3 class="font-serif text-3xl font-semibold text-verde">¡Reserva confirmada!</h3>
+            <p class="text-sm text-verde/80 max-w-md mx-auto" id="confirmation-details"></p>
+            <p class="text-xs text-cobre font-semibold" id="confirmation-ref"></p>
+            <button
+              type="button"
+              id="new-booking-btn"
+              class="mt-4 inline-flex items-center px-6 py-2.5 rounded-full border border-verde text-verde text-sm font-semibold hover:bg-verde hover:text-crema transition-colors cursor-pointer"
+            >
+              Hacer otra reserva
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Summary Card -->
+        <div class="lg:col-span-4 bg-verde text-crema p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <span class="text-[11px] uppercase tracking-[0.2em] text-dorado font-semibold">Resumen de tu cita</span>
+            <h3 class="font-serif text-2xl font-semibold mt-2 mb-6" id="summary-service">Tarot · Consulta de 1 hora</h3>
+
+            <dl class="space-y-4 text-sm border-t border-crema/15 pt-5">
+              <div class="flex justify-between">
+                <dt class="text-crema/70">Modalidad</dt>
+                <dd class="font-medium" id="summary-modality">Online (Zoom / Videollamada)</dd>
+              </div>
+              <div class="flex justify-between">
+                <dt class="text-crema/70">Duración</dt>
+                <dd class="font-medium" id="summary-duration">60 minutos</dd>
+              </div>
+              <div class="flex justify-between">
+                <dt class="text-crema/70">Fecha</dt>
+                <dd class="font-medium" id="summary-date">—</dd>
+              </div>
+              <div class="flex justify-between">
+                <dt class="text-crema/70">Hora</dt>
+                <dd class="font-medium" id="summary-time">—</dd>
+              </div>
+              <div class="flex justify-between">
+                <dt class="text-crema/70">Pago</dt>
+                <dd class="font-medium" id="summary-payment">Bizum</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-crema/15">
+            <div class="flex items-baseline justify-between mb-3">
+              <span class="text-crema/80 text-sm">Total a pagar</span>
+              <span class="font-serif text-4xl font-semibold text-dorado"><span id="summary-price">50</span> €</span>
+            </div>
+            <p class="text-xs text-crema/65 leading-relaxed">
+              Descanso de 15 min entre sesiones garantizado. Recibirás confirmación inmediata por email y WhatsApp.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // State
+  let selectedService = {
+    id: 'tarot-60',
+    name: 'Tarot · Consulta de 1 hora',
+    duration: 60,
+    price: 50,
+    modalities: ['online', 'presencial'],
+    requiresBirth: true,
+  };
+  let selectedModality = 'online';
+  let selectedTime = '';
+  let selectedPayment = 'bizum';
+
+  const serviceBtns = document.querySelectorAll('.service-btn');
+  const modalityBtns = document.querySelectorAll('.modality-btn');
+  const paymentBtns = document.querySelectorAll('.payment-btn');
+  const dateSelect = document.getElementById('booking-date') as HTMLSelectElement;
+  const timeSlotsContainer = document.getElementById('time-slots')!;
+  const noSlotsMsg = document.getElementById('no-slots-msg')!;
+  const birthdateWrapper = document.getElementById('birthdate-wrapper')!;
+  const birthdateInput = document.getElementById('client-birthdate') as HTMLInputElement;
+  const advanceNotice = document.getElementById('advance-notice')!;
+  const bookingForm = document.getElementById('booking-form') as HTMLFormElement;
+  const confirmationBox = document.getElementById('booking-confirmation')!;
+
+  // Populate next 14 days (excluding Sundays)
+  function populateDates() {
+    dateSelect.innerHTML = '';
+    const today = new Date();
+    let added = 0;
+    let offset = 0;
+    while (added < 14) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + offset);
+      offset++;
+      if (d.getDay() === 0) continue; // Sunday closed
+
+      const iso = d.toISOString().split('T')[0];
+      const label = d.toLocaleDateString('es-ES', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+      });
+      const opt = document.createElement('option');
+      opt.value = iso;
+      opt.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+      dateSelect.appendChild(opt);
+      added++;
+    }
+    updateSummary();
+    renderTimeSlots();
+  }
+
+  function formatMinutes(mins: number) {
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
+  function renderTimeSlots() {
+    timeSlotsContainer.innerHTML = '';
+    selectedTime = '';
+    const dateStr = dateSelect.value;
+    if (!dateStr) return;
+
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const selectedDate = new Date(y, m - 1, d);
+    const dayOfWeek = selectedDate.getDay(); // 6 = Saturday
+
+    const blocks =
+      dayOfWeek === 6
+        ? [{ start: 10 * 60, end: 14 * 60 }]
+        : [
+            { start: 9 * 60, end: 14 * 60 },
+            { start: 17 * 60, end: 21 * 60 },
+          ];
+
+    const step = selectedService.duration + 15; // 15 min break between sessions
+    const minAdvanceHours = selectedModality === 'online' ? 4 : 24;
+    const now = new Date();
+    const minAllowedTime = new Date(now.getTime() + minAdvanceHours * 60 * 60 * 1000);
+
+    const slots: string[] = [];
+    for (const block of blocks) {
+      let current = block.start;
+      while (current + selectedService.duration <= block.end) {
+        const slotDate = new Date(y, m - 1, d, Math.floor(current / 60), current % 60);
+        if (slotDate >= minAllowedTime) {
+          slots.push(formatMinutes(current));
+        }
+        current += step;
+      }
+    }
+
+    if (slots.length === 0) {
+      noSlotsMsg.classList.remove('hidden');
+      updateSummary();
+      return;
+    }
+
+    noSlotsMsg.classList.add('hidden');
+    slots.forEach((slot, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.textContent = slot;
+      btn.className = `py-2 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+        idx === 0
+          ? 'bg-verde text-crema border-verde'
+          : 'bg-crema-dark/40 text-verde border-cobre/25 hover:border-verde'
+      }`;
+      if (idx === 0) selectedTime = slot;
+
+      btn.addEventListener('click', () => {
+        timeSlotsContainer.querySelectorAll('button').forEach((b) => {
+          b.className = 'py-2 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-crema-dark/40 text-verde border-cobre/25 hover:border-verde';
+        });
+        btn.className = 'py-2 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-verde text-crema border-verde';
+        selectedTime = slot;
+        updateSummary();
+      });
+
+      timeSlotsContainer.appendChild(btn);
+    });
+
+    updateSummary();
+  }
+
+  function updateSummary() {
+    document.getElementById('summary-service')!.textContent = selectedService.name;
+    document.getElementById('summary-modality')!.textContent =
+      selectedModality === 'online' ? 'Online (Zoom / Videollamada)' : 'Presencial (Alhaurín de la Torre)';
+    document.getElementById('summary-duration')!.textContent = `${selectedService.duration} minutos`;
+    document.getElementById('summary-date')!.textContent =
+      dateSelect.options[dateSelect.selectedIndex]?.textContent || '—';
+    document.getElementById('summary-time')!.textContent = selectedTime || '—';
+    document.getElementById('summary-payment')!.textContent =
+      selectedPayment === 'bizum' ? 'Bizum' : selectedPayment === 'paypal' ? 'PayPal' : 'Tarjeta (Redsys)';
+    document.getElementById('summary-price')!.textContent = String(selectedService.price);
+    document.getElementById('btn-price')!.textContent = String(selectedService.price);
+  }
+
+  // Service click
+  serviceBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const el = btn as HTMLElement;
+      serviceBtns.forEach((b) => {
+        b.className = 'service-btn text-left p-4 rounded-2xl border-2 transition-all cursor-pointer border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre';
+      });
+      el.className = 'service-btn text-left p-4 rounded-2xl border-2 transition-all cursor-pointer border-verde bg-verde text-crema shadow-md';
+
+      const modalities = JSON.parse(el.dataset.modalities || '["online","presencial"]');
+      selectedService = {
+        id: el.dataset.serviceId!,
+        name: el.dataset.name!,
+        duration: Number(el.dataset.duration),
+        price: Number(el.dataset.price),
+        modalities,
+        requiresBirth: el.dataset.requiresBirth === 'true',
+      };
+
+      // Handle modality availability
+      const onlineBtn = document.querySelector('[data-modality="online"]') as HTMLButtonElement;
+      if (!modalities.includes('online')) {
+        onlineBtn.disabled = true;
+        onlineBtn.classList.add('opacity-40', 'cursor-not-allowed');
+        selectModality('presencial');
+      } else {
+        onlineBtn.disabled = false;
+        onlineBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+      }
+
+      // Birthdate field
+      if (selectedService.requiresBirth) {
+        birthdateWrapper.classList.remove('hidden');
+        birthdateInput.required = true;
+      } else {
+        birthdateWrapper.classList.add('hidden');
+        birthdateInput.required = false;
+      }
+
+      renderTimeSlots();
+      updateSummary();
+    });
+  });
+
+  function selectModality(mod: string) {
+    selectedModality = mod;
+    modalityBtns.forEach((b) => {
+      const el = b as HTMLElement;
+      if (el.dataset.modality === mod) {
+        el.className = 'modality-btn py-3 px-4 rounded-xl border-2 border-verde bg-verde text-crema font-medium text-sm transition-all cursor-pointer';
+      } else {
+        el.className = 'modality-btn py-3 px-4 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde font-medium text-sm hover:border-cobre transition-all cursor-pointer';
+      }
+    });
+    advanceNotice.textContent =
+      mod === 'online'
+        ? 'Antelación mínima: 4 horas para Tarot online.'
+        : 'Antelación mínima: 24 horas para sesiones presenciales y Reiki.';
+    renderTimeSlots();
+    updateSummary();
+  }
+
+  modalityBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const el = btn as HTMLButtonElement;
+      if (el.disabled) return;
+      selectModality(el.dataset.modality!);
+    });
+  });
+
+  paymentBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const el = btn as HTMLElement;
+      selectedPayment = el.dataset.payment!;
+      paymentBtns.forEach((b) => {
+        b.className = 'payment-btn py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde text-sm font-semibold hover:border-cobre transition-all cursor-pointer';
+      });
+      el.className = 'payment-btn py-3 px-3 rounded-xl border-2 border-verde bg-verde text-crema text-sm font-semibold transition-all cursor-pointer';
+      updateSummary();
+    });
+  });
+
+  dateSelect.addEventListener('change', renderTimeSlots);
+
+  bookingForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!selectedTime) {
+      alert('Por favor, selecciona una hora disponible.');
+      return;
+    }
+    const name = (document.getElementById('client-name') as HTMLInputElement).value;
+    const dateLabel = dateSelect.options[dateSelect.selectedIndex]?.textContent;
+    const ref = 'PF-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+    document.getElementById('confirmation-details')!.textContent =
+      `Gracias, ${name}. Tu cita de ${selectedService.name} (${selectedModality}) para el ${dateLabel} a las ${selectedTime} ha quedado registrada con pago vía ${selectedPayment.toUpperCase()}.`;
+    document.getElementById('confirmation-ref')!.textContent = `Referencia de reserva: ${ref}`;
+
+    bookingForm.classList.add('hidden');
+    confirmationBox.classList.remove('hidden');
+  });
+
+  document.getElementById('new-booking-btn')?.addEventListener('click', () => {
+    bookingForm.reset();
+    confirmationBox.classList.add('hidden');
+    bookingForm.classList.remove('hidden');
+    renderTimeSlots();
+  });
+
+  populateDates();
+</script>

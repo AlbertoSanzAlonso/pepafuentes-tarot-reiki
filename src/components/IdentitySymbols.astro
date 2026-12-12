@@ -1,0 +1,57 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+<div class={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 ${className}`}>
+  <div class="bg-crema-dark/60 border border-cobre/20 rounded-2xl p-6 text-center hover:border-dorado transition-colors">
+    <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-verde/10 flex items-center justify-center text-cobre">
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M12 20V10" />
+        <path d="M12 14C9 12 7 10 7 7" />
+        <path d="M12 14C15 12 17 10 17 7" />
+        <path d="M12 10C10 8 9 6 9 4" />
+        <path d="M12 10C14 8 15 6 15 4" />
+        <path d="M12 20C10 21 8 22 6 22" />
+        <path d="M12 20C14 21 16 22 18 22" />
+      </svg>
+    </div>
+    <h3 class="font-serif text-xl font-semibold text-verde mb-1">Árbol de la Vida</h3>
+    <p class="text-sm text-verde/75">Conexión, crecimiento y equilibrio.</p>
+  </div>
+
+  <div class="bg-crema-dark/60 border border-cobre/20 rounded-2xl p-6 text-center hover:border-dorado transition-colors">
+    <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-verde/10 flex items-center justify-center text-cobre">
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M6 7a5 5 0 1 0 0 10 4 4 0 1 1 0-10Z" />
+        <circle cx="12" cy="12" r="3.5" />
+        <path d="M18 7a5 5 0 1 1 0 10 4 4 0 1 0 0-10Z" />
+      </svg>
+    </div>
+    <h3 class="font-serif text-xl font-semibold text-verde mb-1">Ciclos Lunares</h3>
+    <p class="text-sm text-verde/75">Intuición, guía y transformación.</p>
+  </div>
+
+  <div class="bg-crema-dark/60 border border-cobre/20 rounded-2xl p-6 text-center hover:border-dorado transition-colors">
+    <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-verde/10 flex items-center justify-center text-cobre">
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2l2.1 6.4L20.5 6l-4 5.2L22 12l-5.5.8 4 5.2-6.4-2.4L12 22l-2.1-6.4L3.5 18l4-5.2L2 12l5.5-.8-4-5.2 6.4 2.4L12 2Z" />
+      </svg>
+    </div>
+    <h3 class="font-serif text-xl font-semibold text-verde mb-1">Estrella</h3>
+    <p class="text-sm text-verde/75">Claridad, orientación y protección.</p>
+  </div>
+
+  <div class="bg-crema-dark/60 border border-cobre/20 rounded-2xl p-6 text-center hover:border-dorado transition-colors">
+    <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-verde/10 flex items-center justify-center text-cobre">
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+        <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" />
+        <circle cx="12" cy="12" r="2.5" />
+      </svg>
+    </div>
+    <h3 class="font-serif text-xl font-semibold text-verde mb-1">Ojo</h3>
+    <p class="text-sm text-verde/75">Intuición, conciencia y visión interior.</p>
+  </div>
+</div>
