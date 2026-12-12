@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import IdentitySymbols from '../components/IdentitySymbols.astro';
 import BookingWidget from '../components/BookingWidget.astro';
 import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog';
 ---
@@ -130,7 +129,13 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
       <!-- How it works -->
       <div class="mt-14 grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-crema-dark/60 rounded-2xl p-6 border border-cobre/20">
-          <h3 class="font-serif text-2xl font-semibold text-verde mb-2">Cómo funciona el Tarot</h3>
+          <div class="flex items-center gap-2.5 mb-2">
+            <svg class="w-5 h-5 text-cobre shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" />
+              <circle cx="12" cy="12" r="2.5" />
+            </svg>
+            <h3 class="font-serif text-2xl font-semibold text-verde">Cómo funciona el Tarot</h3>
+          </div>
           <p class="text-sm text-verde/80 leading-relaxed">
             Elige en el calendario el día y la hora que te vengan bien, deja tu nombre y tu fecha de nacimiento, y paga en el mismo paso. La consulta puede ser online, por sala Zoom o videollamada, o presencial en Alhaurín de la Torre.
           </p>
@@ -158,6 +163,13 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
     />
     <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
       <div class="text-center max-w-3xl mx-auto mb-12">
+        <div class="flex justify-center mb-3 text-cobre/80">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M6 7a5 5 0 1 0 0 10 4 4 0 1 1 0-10Z" />
+            <circle cx="12" cy="12" r="3.5" />
+            <path d="M18 7a5 5 0 1 1 0 10 4 4 0 1 0 0-10Z" />
+          </svg>
+        </div>
         <span class="text-xs font-semibold tracking-[0.22em] uppercase text-cobre">Ciclo Presencial · Alhaurín de la Torre</span>
         <h2 class="font-serif text-4xl sm:text-5xl font-semibold text-verde mt-2 mb-4">
           Talleres Mensuales 2027
@@ -222,6 +234,17 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
   <section id="sobre-mi" class="py-20 bg-verde text-crema">
     <div class="max-w-4xl mx-auto px-4 sm:px-6">
       <div class="text-center mb-10">
+        <div class="flex justify-center mb-3 text-dorado/85">
+          <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 20V10" />
+            <path d="M12 14C9 12 7 10 7 7" />
+            <path d="M12 14C15 12 17 10 17 7" />
+            <path d="M12 10C10 8 9 6 9 4" />
+            <path d="M12 10C14 8 15 6 15 4" />
+            <path d="M12 20C10 21 8 22 6 22" />
+            <path d="M12 20C14 21 16 22 18 22" />
+          </svg>
+        </div>
         <span class="text-xs font-semibold tracking-[0.22em] uppercase text-dorado">Mi Historia</span>
         <h2 class="font-serif text-4xl sm:text-5xl font-semibold text-crema mt-2">
           Sobre mí
@@ -254,23 +277,15 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
     </div>
   </section>
 
-  <!-- Identity Symbols -->
-  <section class="py-16 bg-crema border-b border-cobre/15">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
-      <div class="text-center max-w-2xl mx-auto mb-10">
-        <span class="text-xs font-semibold tracking-[0.22em] uppercase text-cobre">Identidad Visual</span>
-        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-verde mt-2">
-          Nuestros Símbolos
-        </h2>
-      </div>
-      <IdentitySymbols />
-    </div>
-  </section>
-
   <!-- FAQ -->
   <section id="faq" class="py-20 bg-crema">
     <div class="max-w-3xl mx-auto px-4 sm:px-6">
       <div class="text-center mb-12">
+        <div class="flex justify-center mb-3 text-cobre/80">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2l2.1 6.4L20.5 6l-4 5.2L22 12l-5.5.8 4 5.2-6.4-2.4L12 22l-2.1-6.4L3.5 18l4-5.2L2 12l5.5-.8-4-5.2 6.4 2.4L12 2Z" />
+          </svg>
+        </div>
         <span class="text-xs font-semibold tracking-[0.22em] uppercase text-cobre">Dudas habituales</span>
         <h2 class="font-serif text-4xl font-semibold text-verde mt-2">Preguntas Frecuentes</h2>
       </div>
