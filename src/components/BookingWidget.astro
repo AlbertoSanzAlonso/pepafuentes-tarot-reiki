@@ -177,10 +177,10 @@ import { SERVICES } from '../data/catalog';
                 </button>
                 <button
                   type="button"
-                  data-payment="redsys"
+                  data-payment="stripe"
                   class="payment-btn py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde text-sm font-semibold hover:border-cobre transition-all cursor-pointer"
                 >
-                  Tarjeta (Redsys)
+                  Tarjeta (Stripe)
                 </button>
               </div>
             </div>
@@ -403,7 +403,7 @@ import { SERVICES } from '../data/catalog';
       dateSelect.options[dateSelect.selectedIndex]?.textContent || '—';
     document.getElementById('summary-time')!.textContent = selectedTime || '—';
     document.getElementById('summary-payment')!.textContent =
-      selectedPayment === 'bizum' ? 'Bizum' : selectedPayment === 'paypal' ? 'PayPal' : 'Tarjeta (Redsys)';
+      selectedPayment === 'bizum' ? 'Bizum' : selectedPayment === 'paypal' ? 'PayPal' : 'Tarjeta (Stripe)';
     document.getElementById('summary-price')!.textContent = String(selectedService.price);
     document.getElementById('btn-price')!.textContent = String(selectedService.price);
   }
@@ -492,14 +492,54 @@ import { SERVICES } from '../data/catalog';
 
   dateSelect.addEventListener('change', renderTimeSlots);
 
-  bookingForm.addEventListener('submit', (e) => {
+  bookingForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!selectedTime) {
       alert('Por favor, selecciona una hora disponible.');
       return;
     }
     const name = (document.getElementById('client-name') as HTMLInputElement).value;
+    const email = (document.getElementById('client-email') as HTMLInputElement).value;
+    const phone = (document.getElementById('client-phone') as HTMLInputElement).value;
+    const birthDate = birthdateInput.value;
     const dateLabel = dateSelect.options[dateSelect.selectedIndex]?.textContent;
+
+    if (selectedPayment === 'stripe') {
+      const submitBtn = bookingForm.querySelector('button[type="submit"]') as HTMLButtonElement;
+      const originalText = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Redirigiendo a Stripe...';
+
+      try {
+        const res = await fetch('/api/create-checkout-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            serviceId: selectedService.id,
+            modality: selectedModality,
+            date: dateSelect.value,
+            time: selectedTime,
+            name,
+            email,
+            phone,
+            birthDate,
+          }),
+        });
+        const data = await res.json();
+        if (data.url) {
+          window.location.href = data.url;
+          return;
+        }
+        alert(data.error || 'No se pudo iniciar el pago con Stripe.');
+      } catch {
+        alert('Error de conexión con la pasarela de pago.');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+      }
+      return;
+    }
+
     const ref = 'PF-' + Math.random().toString(36).substring(2, 8).toUpperCase();
 
     document.getElementById('confirmation-details')!.textContent =
@@ -509,6 +549,17 @@ import { SERVICES } from '../data/catalog';
     bookingForm.classList.add('hidden');
     confirmationBox.classList.remove('hidden');
   });
+
+  // Check if returning from Stripe Checkout
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('pago') === 'exito') {
+    document.getElementById('confirmation-details')!.textContent =
+      '¡Pago completado con éxito a través de Stripe! Tu reserva está confirmada y recibirás los detalles por correo.';
+    document.getElementById('confirmation-ref')!.textContent =
+      `Sesión Stripe: ${urlParams.get('session_id')?.slice(0, 18) || 'Confirmada'}...`;
+    bookingForm.classList.add('hidden');
+    confirmationBox.classList.remove('hidden');
+  }
 
   document.getElementById('new-booking-btn')?.addEventListener('click', () => {
     bookingForm.reset();
