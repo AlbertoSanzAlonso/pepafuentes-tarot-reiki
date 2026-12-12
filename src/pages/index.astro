@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import BrandLogo from '../components/BrandLogo.astro';
 import IdentitySymbols from '../components/IdentitySymbols.astro';
 import BookingWidget from '../components/BookingWidget.astro';
 import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog';
@@ -48,7 +47,11 @@ import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog'
         <div class="lg:col-span-5 flex justify-center">
           <div class="relative">
             <div class="absolute inset-0 rounded-full bg-dorado/20 blur-2xl scale-105"></div>
-            <BrandLogo size="lg" class="relative z-10 drop-shadow-2xl" />
+            <img
+              src="/images/logo-pepa-fuentes.png"
+              alt="Pepa Fuentes - Tarot y Reiki"
+              class="relative z-10 w-64 h-64 sm:w-80 sm:h-80 object-contain drop-shadow-2xl rounded-full"
+            />
           </div>
         </div>
       </div>
