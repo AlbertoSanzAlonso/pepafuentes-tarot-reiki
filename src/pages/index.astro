@@ -82,7 +82,7 @@ const pricingContext = {
     fetchpriority="high"
   />
   <!-- Hero Section -->
-  <section id="inicio" class="candle-glow relative overflow-hidden bg-verde text-crema py-24 sm:py-32 lg:py-56">
+  <section id="inicio" class="candle-glow relative overflow-hidden bg-verde text-crema pt-28 pb-44 sm:pt-36 sm:pb-52 lg:pt-60 lg:pb-72">
     <img
       id="hero-watermark"
       src="/images/watermarks/watermark-1.webp"
@@ -159,6 +159,12 @@ const pricingContext = {
         </div>
       </div>
     </div>
+
+    <div
+      class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-36 sm:h-48 lg:h-64"
+      style="background: linear-gradient(to bottom, rgba(247, 239, 220, 0) 0%, rgba(247, 239, 220, 0.16) 30%, rgba(247, 239, 220, 0.56) 64%, rgba(247, 239, 220, 0.9) 88%, #F7EFDC 100%);"
+      aria-hidden="true"
+    ></div>
   </section>
 
   <!-- Interactive 3D Tarot Oracle -->
@@ -594,6 +600,26 @@ const pricingContext = {
       </defs>
       <rect width="100%" height="100%" fill="url(#flower-of-life)" />
     </svg>
+    <div
+      class="absolute -top-24 -left-24 sm:-top-32 sm:-left-32 lg:-top-40 lg:-left-40 z-[1] w-80 sm:w-[420px] lg:w-[560px] pointer-events-none select-none"
+      aria-hidden="true"
+    >
+      <div
+        class="absolute inset-0 bg-verde"
+        style="-webkit-mask-image: url('/images/watermarks/geometria-sagrada.webp'); mask-image: url('/images/watermarks/geometria-sagrada.webp'); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;"
+      ></div>
+      <img
+        src="/images/watermarks/geometria-sagrada.webp"
+        srcset="/images/watermarks/geometria-sagrada-800w.webp 800w, /images/watermarks/geometria-sagrada.webp 1200w"
+        sizes="(max-width: 768px) 320px, 560px"
+        width="1200"
+        height="1233"
+        loading="lazy"
+        decoding="async"
+        alt=""
+        class="relative w-full h-auto opacity-[0.18]"
+      />
+    </div>
     <div
       class="absolute -bottom-36 -right-24 sm:-bottom-48 sm:-right-32 lg:-bottom-56 lg:-right-40 z-[1] w-80 sm:w-[440px] lg:w-[620px] -scale-x-100 pointer-events-none select-none"
       aria-hidden="true"
