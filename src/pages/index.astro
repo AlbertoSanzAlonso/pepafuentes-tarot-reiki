@@ -71,20 +71,38 @@ const pricingContext = {
 ---
 
 <Layout isInternational={countryPricing.isInternational}>
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href="/images/watermarks/watermark-1.webp"
+    imagesrcset="/images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
+    imagesizes="100vw"
+    fetchpriority="high"
+  />
   <!-- Hero Section -->
   <section id="inicio" class="candle-glow relative overflow-hidden bg-verde text-crema py-16 sm:py-24 lg:py-48">
     <img
+      id="hero-watermark"
       src="/images/watermarks/watermark-1.webp"
       srcset="/images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
       sizes="100vw"
       width="1600"
       height="1200"
       fetchpriority="high"
-      decoding="async"
+      decoding="sync"
       alt=""
       aria-hidden="true"
-      class="absolute inset-0 w-full h-full object-cover opacity-[0.12] mix-blend-luminosity pointer-events-none select-none"
+      style="opacity: 0; transition: opacity 350ms ease-out;"
+      onload="this.style.opacity='0.12'"
+      class="absolute inset-0 w-full h-full object-cover mix-blend-luminosity pointer-events-none select-none"
     />
+    <script is:inline>
+      (function () {
+        var img = document.getElementById('hero-watermark');
+        if (img && img.complete) img.style.opacity = '0.12';
+      })();
+    </script>
     <div class="absolute inset-0 opacity-10 pointer-events-none">
       <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-dorado blur-3xl"></div>
       <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-cobre blur-3xl"></div>

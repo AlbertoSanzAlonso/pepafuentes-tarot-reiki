@@ -65,10 +65,11 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
       }
     </script>
     <style is:inline>
-      html[data-cookie-consent="1"] #cookie-banner {
+      html[data-cookie-consent="1"] #pepa-privacy-notice {
         display: none !important;
       }
     </style>
+    <slot name="head" />
   </head>
   <body class="min-h-screen flex flex-col bg-crema paper-texture text-verde antialiased selection:bg-dorado/30 selection:text-verde">
     <!-- Header -->
@@ -330,9 +331,9 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
     </div>
     <!-- Cookie Notice Banner -->
     <div
-      id="cookie-banner"
+      id="pepa-privacy-notice"
       hidden
-      class="hidden fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-50 bg-verde-dark/95 backdrop-blur-md text-crema border border-dorado/40 rounded-2xl p-5 shadow-2xl overflow-hidden"
+      class="hidden opacity-0 transition-opacity duration-300 fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-50 bg-verde-dark/95 backdrop-blur-md text-crema border border-dorado/40 rounded-2xl p-5 shadow-2xl overflow-hidden"
     >
       <div class="absolute inset-0 overflow-hidden pointer-events-none">
         <img
@@ -403,7 +404,7 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
       });
 
       // Cookie Banner
-      const cookieBanner = document.getElementById('cookie-banner') as HTMLElement | null;
+      const cookieBanner = document.getElementById('pepa-privacy-notice') as HTMLElement | null;
       function hasCookieConsent() {
         try {
           if (localStorage.getItem('pepa_cookies_consent')) return true;
@@ -414,12 +415,16 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
         if (!cookieBanner) return;
         if (hasCookieConsent()) {
           document.documentElement.dataset.cookieConsent = '1';
+          cookieBanner.classList.add('opacity-0');
           cookieBanner.hidden = true;
           cookieBanner.classList.add('hidden');
         } else {
           delete document.documentElement.dataset.cookieConsent;
           cookieBanner.hidden = false;
           cookieBanner.classList.remove('hidden');
+          requestAnimationFrame(() => {
+            cookieBanner.classList.remove('opacity-0');
+          });
         }
       }
       function saveCookieConsent(value: 'accepted' | 'rejected') {

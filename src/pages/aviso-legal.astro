@@ -315,7 +315,7 @@ import Layout from '../layouts/Layout.astro';
   <script>
     const statusText = document.getElementById('cookie-status-text');
     const resetBtn = document.getElementById('reset-cookie-consent');
-    const cookieBanner = document.getElementById('cookie-banner');
+    const cookieBanner = document.getElementById('pepa-privacy-notice');
 
     function updateCookieStatus() {
       const value = localStorage.getItem('pepa_cookies_consent');
@@ -332,8 +332,16 @@ import Layout from '../layouts/Layout.astro';
     updateCookieStatus();
 
     resetBtn?.addEventListener('click', () => {
-      localStorage.removeItem('pepa_cookies_consent');
-      cookieBanner?.classList.remove('hidden');
+      try {
+        localStorage.removeItem('pepa_cookies_consent');
+      } catch {}
+      document.cookie = 'pepa_cookies_consent=; path=/; max-age=0; SameSite=Lax';
+      delete document.documentElement.dataset.cookieConsent;
+      if (cookieBanner) {
+        cookieBanner.hidden = false;
+        cookieBanner.classList.remove('hidden');
+        requestAnimationFrame(() => cookieBanner.classList.remove('opacity-0'));
+      }
       updateCookieStatus();
     });
 
