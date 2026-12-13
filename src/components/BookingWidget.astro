@@ -75,7 +75,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           ? 'Selecciona tu sesión, consulta los horarios en tu hora local y completa tu reserva con PayPal o tarjeta (cobro en euros).'
           : 'Selecciona tu sesión, consulta los huecos disponibles en tiempo real y completa tu reserva con Bizum, tarjeta, PayPal o transferencia.'}
       </p>
-      <PaymentBadges variant="light" class="justify-center mt-5" />
+      <PaymentBadges variant="light" isInternational={pricingContext.isInternational} class="justify-center mt-5" />
     </div>
 
     <div class="bg-crema rounded-3xl shadow-xl border border-cobre/20 overflow-hidden">
@@ -400,12 +400,14 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                       type="button"
                       data-payment="transferencia"
                       aria-label="Pagar por transferencia bancaria"
-                      title="Transferencia bancaria (SEPA)"
+                      title="Transferencia bancaria (España)"
                       class="payment-btn inline-flex items-center justify-center py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre transition-all cursor-pointer"
                     >
-                      <svg class="w-14 h-5" viewBox="0 0 48 18" fill="none" aria-hidden="true">
-                        <path d="M3 7.5h14M5 7.5v6M8.5 7.5v6M11.5 7.5v6M15 7.5v6M2 15h16M10 2.5 2 6v1.5h16V6L10 2.5Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
-                        <text x="21.5" y="12" fill="currentColor" font-family="system-ui, -apple-system, sans-serif" font-size="7.2" font-weight="700" letter-spacing="0.4">SEPA</text>
+                      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 10h18" />
+                        <path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8" />
+                        <path d="M2 20h20" />
+                        <path d="M12 3 2 8v2h20V8L12 3Z" />
                       </svg>
                     </button>
                   )}

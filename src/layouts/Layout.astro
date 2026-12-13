@@ -5,11 +5,13 @@ import PaymentBadges from '../components/PaymentBadges.astro';
 interface Props {
   title?: string;
   description?: string;
+  isInternational?: boolean;
 }
 
 const {
   title = 'Pepa Fuentes · Tarot y Reiki | Consultas Online, Presenciales y Talleres',
   description = 'Una identidad que une la sabiduría del Tarot con la energía sanadora del Reiki. Reserva tu consulta online o presencial en Alhaurín de la Torre y descubre los talleres 2027.',
+  isInternational = false,
 } = Astro.props;
 
 const siteOrigin = Astro.site ?? new URL('https://pepafuentes-tarot-reiki.vercel.app');
@@ -273,7 +275,7 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
 
           <div>
             <h3 class="font-serif text-xl font-semibold text-dorado mb-4">Pagos y Cancelaciones</h3>
-            <PaymentBadges variant="dark" class="mb-3.5" />
+            <PaymentBadges variant="dark" isInternational={isInternational} class="mb-3.5" />
             <p class="text-sm text-crema/80 mb-3">
               Pagos seguros en el mismo paso de la reserva mediante <strong class="text-crema">Bizum</strong>, <strong class="text-crema">PayPal</strong>, <strong class="text-crema">Tarjeta (Redsys TPV)</strong> y <strong class="text-crema">Transferencia</strong>.
             </p>
