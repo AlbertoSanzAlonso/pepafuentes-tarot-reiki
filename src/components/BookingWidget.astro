@@ -1,8 +1,53 @@
 ---
 import { SERVICES } from '../data/catalog';
+import {
+  getEffectivePriceEur,
+  formatApproxLocalCurrency,
+  type CurrencyConfig,
+} from '../lib/geoPricing';
+
+interface PricingContext {
+  countryCode: string;
+  countryName: string;
+  isSpain: boolean;
+  isInternational: boolean;
+  currency: CurrencyConfig | null;
+  liveRate?: number;
+  taxNotice?: string;
+}
+
+interface Props {
+  pricingContext?: PricingContext;
+}
+
+const {
+  pricingContext = {
+    countryCode: 'ES',
+    countryName: 'España',
+    isSpain: true,
+    isInternational: false,
+    currency: null,
+  },
+} = Astro.props;
+
+const initialService = SERVICES[0];
+const initialPriceEur = getEffectivePriceEur(
+  initialService.id,
+  initialService.price,
+  pricingContext.isInternational,
+  'online'
+);
+const initialApproxLocal =
+  pricingContext.isInternational && pricingContext.currency
+    ? formatApproxLocalCurrency(initialPriceEur, pricingContext.currency, pricingContext.liveRate)
+    : null;
 ---
 
-<section id="reservar" class="relative overflow-hidden py-20 bg-crema-dark/45 border-y border-cobre/15">
+<section
+  id="reservar"
+  data-pricing-context={JSON.stringify(pricingContext)}
+  class="relative overflow-hidden py-20 bg-crema-dark/45 border-y border-cobre/15"
+>
   <img
     src="/images/watermarks/watermark-4.jpeg"
     alt=""
@@ -18,7 +63,9 @@ import { SERVICES } from '../data/catalog';
         Elige tu día, hora y reserva en un paso
       </h2>
       <p class="text-verde/80 text-base">
-        Selecciona tu sesión, consulta los huecos disponibles en tiempo real y completa tu reserva con Bizum, PayPal o tarjeta.
+        {pricingContext.isInternational
+          ? 'Selecciona tu sesión, consulta los horarios en tu hora local y completa tu reserva con PayPal o tarjeta (cobro en euros).'
+          : 'Selecciona tu sesión, consulta los huecos disponibles en tiempo real y completa tu reserva con Bizum, tarjeta, PayPal o transferencia.'}
       </p>
     </div>
 
@@ -33,30 +80,43 @@ import { SERVICES } from '../data/catalog';
                 1. Elige tu servicio
               </label>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="service-options">
-                {SERVICES.map((service, idx) => (
-                  <button
-                    type="button"
-                    data-service-id={service.id}
-                    data-duration={service.durationMinutes}
-                    data-price={service.price}
-                    data-modalities={JSON.stringify(service.modalities)}
-                    data-requires-birth={service.requiresBirthDate ? 'true' : 'false'}
-                    data-name={service.name}
-                    class={`service-btn text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
-                      idx === 0
-                        ? 'border-verde bg-verde text-crema shadow-md'
-                        : 'border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre'
-                    }`}
-                  >
-                    <div class="flex items-center justify-between gap-2 mb-1">
-                      <span class="font-serif text-lg font-semibold leading-tight">{service.name.split('·')[0]}</span>
-                      <span class="font-bold text-dorado text-lg">{service.price} €</span>
-                    </div>
-                    <p class={`text-xs ${idx === 0 ? 'text-crema/80' : 'text-verde/70'}`}>
-                      {service.durationMinutes} min · {service.modalities.length === 2 ? 'Online / Presencial' : 'Solo Presencial'}
-                    </p>
-                  </button>
-                ))}
+                {SERVICES.map((service, idx) => {
+                  const defaultMod = service.modalities.includes('online') ? 'online' : 'presencial';
+                  const onlineEur = getEffectivePriceEur(
+                    service.id,
+                    service.price,
+                    pricingContext.isInternational,
+                    defaultMod
+                  );
+                  const presencialEur = service.price;
+
+                  return (
+                    <button
+                      type="button"
+                      data-service-id={service.id}
+                      data-duration={service.durationMinutes}
+                      data-price={onlineEur}
+                      data-price-online={onlineEur}
+                      data-price-presencial={presencialEur}
+                      data-modalities={JSON.stringify(service.modalities)}
+                      data-requires-birth={service.requiresBirthDate ? 'true' : 'false'}
+                      data-name={service.name}
+                      class={`service-btn text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
+                        idx === 0
+                          ? 'border-verde bg-verde text-crema shadow-md'
+                          : 'border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre'
+                      }`}
+                    >
+                      <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-serif text-lg font-semibold leading-tight">{service.name.split('·')[0]}</span>
+                        <span class="font-bold text-dorado text-lg service-card-price">{onlineEur} €</span>
+                      </div>
+                      <p class={`text-xs ${idx === 0 ? 'text-crema/80' : 'text-verde/70'}`}>
+                        {service.durationMinutes} min · {service.modalities.length === 2 ? 'Online / Presencial' : 'Solo Presencial'}
+                      </p>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -108,6 +168,7 @@ import { SERVICES } from '../data/catalog';
                 <p id="no-slots-msg" class="hidden text-xs text-granate mt-2">
                   No quedan huecos disponibles para este día con la antelación mínima requerida. Prueba otro día.
                 </p>
+                <p id="timezone-notice" class="text-[11px] text-verde/70 mt-1.5"></p>
               </div>
             </div>
 
@@ -164,22 +225,31 @@ import { SERVICES } from '../data/catalog';
             <!-- 5. Payment Method -->
             <div class="space-y-3 pt-2 border-t border-cobre/15">
               <label class="block text-xs font-bold uppercase tracking-wider text-cobre">
-                6. Método de pago
+                6. Método de pago {pricingContext.isInternational ? '(cobro en euros)' : ''}
               </label>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="payment-options">
+              <div
+                class={`grid grid-cols-1 gap-3 ${pricingContext.isInternational ? 'sm:grid-cols-2' : 'sm:grid-cols-4'}`}
+                id="payment-options"
+              >
+                {!pricingContext.isInternational && (
+                  <button
+                    type="button"
+                    data-payment="bizum"
+                    class="payment-btn py-3 px-3 rounded-xl border-2 border-verde bg-verde text-crema text-sm font-semibold transition-all cursor-pointer"
+                  >
+                    Bizum
+                  </button>
+                )}
                 <button
                   type="button"
-                  data-payment="bizum"
-                  class="payment-btn py-3 px-3 rounded-xl border-2 border-verde bg-verde text-crema text-sm font-semibold transition-all cursor-pointer"
+                  data-payment="tarjeta"
+                  class={`payment-btn py-3 px-3 rounded-xl border-2 text-sm font-semibold transition-all cursor-pointer ${
+                    pricingContext.isInternational
+                      ? 'border-verde bg-verde text-crema'
+                      : 'border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre'
+                  }`}
                 >
-                  Bizum
-                </button>
-                <button
-                  type="button"
-                  data-payment="transferencia"
-                  class="payment-btn py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde text-sm font-semibold hover:border-cobre transition-all cursor-pointer"
-                >
-                  Transferencia bancaria
+                  Tarjeta
                 </button>
                 <button
                   type="button"
@@ -188,7 +258,21 @@ import { SERVICES } from '../data/catalog';
                 >
                   PayPal
                 </button>
+                {!pricingContext.isInternational && (
+                  <button
+                    type="button"
+                    data-payment="transferencia"
+                    class="payment-btn py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde text-sm font-semibold hover:border-cobre transition-all cursor-pointer"
+                  >
+                    Transferencia
+                  </button>
+                )}
               </div>
+              {pricingContext.isInternational && (
+                <p class="text-[11px] text-verde/70">
+                  Bizum solo está disponible en España. El cobro se realiza en euros y tu banco o PayPal aplica el cambio del día.
+                </p>
+              )}
             </div>
 
             <!-- Policy -->
@@ -203,7 +287,7 @@ import { SERVICES } from '../data/catalog';
               type="submit"
               class="w-full bg-cobre hover:bg-cobre-light text-crema font-semibold py-4 rounded-full text-base shadow-lg hover:shadow-xl transition-all cursor-pointer"
             >
-              Confirmar y pagar reserva · <span id="btn-price">50</span> €
+              Confirmar y pagar reserva · <span id="btn-price">{initialPriceEur}</span> €
             </button>
           </form>
 
@@ -252,16 +336,24 @@ import { SERVICES } from '../data/catalog';
               </div>
               <div class="flex justify-between items-start gap-4">
                 <dt class="text-crema/70 shrink-0">Pago</dt>
-                <dd class="font-medium text-right" id="summary-payment">Bizum</dd>
+                <dd class="font-medium text-right" id="summary-payment">{pricingContext.isInternational ? 'Tarjeta' : 'Bizum'}</dd>
               </div>
             </dl>
           </div>
 
           <div class="mt-8 pt-6 border-t border-crema/15">
-            <div class="flex items-baseline justify-between mb-3">
+            <div class="flex items-baseline justify-between mb-1">
               <span class="text-crema/80 text-sm">Total a pagar</span>
-              <span class="font-serif text-4xl font-semibold text-dorado"><span id="summary-price">50</span> €</span>
+              <span class="font-serif text-4xl font-semibold text-dorado"><span id="summary-price">{initialPriceEur}</span> €</span>
             </div>
+            <p id="summary-approx-local" class={`text-xs text-dorado/90 text-right mb-2 ${initialApproxLocal ? '' : 'hidden'}`}>
+              {initialApproxLocal ? `${initialApproxLocal} (orientativo)` : ''}
+            </p>
+            {pricingContext.taxNotice && (
+              <p class="text-[11px] text-crema/75 leading-snug mb-2">
+                * {pricingContext.taxNotice}
+              </p>
+            )}
             <p class="text-xs text-crema/65 leading-relaxed">
               Descanso de 15 min entre sesiones garantizado. Recibirás confirmación inmediata por email y WhatsApp.
             </p>
@@ -273,18 +365,74 @@ import { SERVICES } from '../data/catalog';
 </section>
 
 <script>
-  // State
+  interface CurrencyConfig {
+    code: string;
+    fallbackRate: number;
+    roundStep: number;
+  }
+
+  interface PricingContext {
+    countryCode: string;
+    countryName: string;
+    isSpain: boolean;
+    isInternational: boolean;
+    currency: CurrencyConfig | null;
+    liveRate?: number;
+    taxNotice?: string;
+  }
+
+  const widgetEl = document.getElementById('reservar')!;
+  const pricingContext: PricingContext = JSON.parse(
+    widgetEl.dataset.pricingContext || '{"countryCode":"ES","countryName":"España","isSpain":true,"isInternational":false,"currency":null}'
+  );
+
+  const clientTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid';
+
+  function formatApproxLocal(eurAmount: number): string {
+    if (!pricingContext.isInternational || !pricingContext.currency) return '';
+    const { code, fallbackRate, roundStep } = pricingContext.currency;
+    const rate = pricingContext.liveRate && pricingContext.liveRate > 0 ? pricingContext.liveRate : fallbackRate;
+    const rounded = Math.round((eurAmount * rate) / roundStep) * roundStep;
+    const formatted = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(rounded);
+    return `aprox. ${formatted} ${code} (orientativo)`;
+  }
+
+  function getMadridUtcOffsetMinutes(date: Date): number {
+    const madridStr = date.toLocaleString('en-US', { timeZone: 'Europe/Madrid' });
+    const utcStr = date.toLocaleString('en-US', { timeZone: 'UTC' });
+    return (new Date(madridStr).getTime() - new Date(utcStr).getTime()) / 60000;
+  }
+
+  function madridWallTimeToDate(y: number, m: number, d: number, hour: number, minute: number): Date {
+    const approxUtc = new Date(Date.UTC(y, m - 1, d, hour, minute));
+    const offsetMins = getMadridUtcOffsetMinutes(approxUtc);
+    return new Date(approxUtc.getTime() - offsetMins * 60000);
+  }
+
+  function formatTimeInZone(date: Date, timeZone: string): string {
+    return new Intl.DateTimeFormat('es-ES', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(date);
+  }
+
+  const firstBtn = document.querySelector('.service-btn') as HTMLElement;
   let selectedService = {
-    id: 'tarot-60',
-    name: 'Tarot · Consulta de 1 hora',
-    duration: 60,
-    price: 50,
-    modalities: ['online', 'presencial'],
-    requiresBirth: true,
+    id: firstBtn?.dataset.serviceId || 'tarot-60',
+    name: firstBtn?.dataset.name || 'Tarot · Consulta de 1 hora',
+    duration: Number(firstBtn?.dataset.duration || 60),
+    price: Number(firstBtn?.dataset.price || 50),
+    priceOnline: Number(firstBtn?.dataset.priceOnline || 50),
+    pricePresencial: Number(firstBtn?.dataset.pricePresencial || 50),
+    modalities: JSON.parse(firstBtn?.dataset.modalities || '["online","presencial"]') as string[],
+    requiresBirth: firstBtn?.dataset.requiresBirth !== 'false',
   };
   let selectedModality = 'online';
   let selectedTime = '';
-  let selectedPayment = 'bizum';
+  let selectedTimeLabel = '';
+  let selectedPayment = pricingContext.isInternational ? 'tarjeta' : 'bizum';
 
   const serviceBtns = document.querySelectorAll('.service-btn');
   const modalityBtns = document.querySelectorAll('.modality-btn');
@@ -292,11 +440,19 @@ import { SERVICES } from '../data/catalog';
   const dateSelect = document.getElementById('booking-date') as HTMLSelectElement;
   const timeSlotsContainer = document.getElementById('time-slots')!;
   const noSlotsMsg = document.getElementById('no-slots-msg')!;
+  const timezoneNotice = document.getElementById('timezone-notice')!;
   const birthdateWrapper = document.getElementById('birthdate-wrapper')!;
   const birthdateInput = document.getElementById('client-birthdate') as HTMLInputElement;
   const advanceNotice = document.getElementById('advance-notice')!;
   const bookingForm = document.getElementById('booking-form') as HTMLFormElement;
   const confirmationBox = document.getElementById('booking-confirmation')!;
+
+  function getPaymentLabel(code: string): string {
+    if (code === 'bizum') return 'Bizum';
+    if (code === 'tarjeta') return 'Tarjeta';
+    if (code === 'transferencia') return 'Transferencia bancaria';
+    return 'PayPal';
+  }
 
   // Populate next 14 days (excluding Sundays)
   function populateDates() {
@@ -335,6 +491,7 @@ import { SERVICES } from '../data/catalog';
   function renderTimeSlots() {
     timeSlotsContainer.innerHTML = '';
     selectedTime = '';
+    selectedTimeLabel = '';
     const dateStr = dateSelect.value;
     if (!dateStr) return;
 
@@ -342,8 +499,17 @@ import { SERVICES } from '../data/catalog';
     const selectedDate = new Date(y, m - 1, d);
     const dayOfWeek = selectedDate.getDay(); // 6 = Saturday
 
-    const blocks =
-      dayOfWeek === 6
+    const isIntlOnlineTarot =
+      pricingContext.isInternational &&
+      selectedModality === 'online' &&
+      selectedService.id.startsWith('tarot-');
+
+    // International special pricing applies to Spain afternoon (17:00-21:00 Europe/Madrid)
+    const blocks = isIntlOnlineTarot
+      ? dayOfWeek === 6
+        ? []
+        : [{ start: 17 * 60, end: 21 * 60 }]
+      : dayOfWeek === 6
         ? [{ start: 10 * 60, end: 14 * 60 }]
         : [
             { start: 9 * 60, end: 14 * 60 },
@@ -355,16 +521,29 @@ import { SERVICES } from '../data/catalog';
     const now = new Date();
     const minAllowedTime = new Date(now.getTime() + minAdvanceHours * 60 * 60 * 1000);
 
-    const slots: string[] = [];
+    const slots: { spainTime: string; localTime: string }[] = [];
     for (const block of blocks) {
       let current = block.start;
       while (current + selectedService.duration <= block.end) {
-        const slotDate = new Date(y, m - 1, d, Math.floor(current / 60), current % 60);
+        const slotDate = madridWallTimeToDate(y, m, d, Math.floor(current / 60), current % 60);
         if (slotDate >= minAllowedTime) {
-          slots.push(formatMinutes(current));
+          const spainTime = formatMinutes(current);
+          const localTime = pricingContext.isInternational
+            ? formatTimeInZone(slotDate, clientTimeZone)
+            : spainTime;
+          slots.push({ spainTime, localTime });
         }
         current += step;
       }
+    }
+
+    if (pricingContext.isInternational) {
+      timezoneNotice.textContent =
+        dayOfWeek === 6 && isIntlOnlineTarot
+          ? 'Los sábados no hay franja de tarde disponible para tarifa internacional.'
+          : `Horarios mostrados en tu zona horaria (${clientTimeZone}), correspondientes a la tarde de España (17:00–21:00).`;
+    } else {
+      timezoneNotice.textContent = '';
     }
 
     if (slots.length === 0) {
@@ -377,20 +556,33 @@ import { SERVICES } from '../data/catalog';
     slots.forEach((slot, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.textContent = slot;
+      btn.textContent = slot.localTime;
+      btn.title = pricingContext.isInternational
+        ? `${slot.localTime} tu hora (${slot.spainTime} hora España)`
+        : slot.spainTime;
       btn.className = `py-2 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
         idx === 0
           ? 'bg-verde text-crema border-verde'
           : 'bg-crema-dark/40 text-verde border-cobre/25 hover:border-verde'
       }`;
-      if (idx === 0) selectedTime = slot;
+      if (idx === 0) {
+        selectedTime = slot.spainTime;
+        selectedTimeLabel =
+          pricingContext.isInternational && slot.localTime !== slot.spainTime
+            ? `${slot.localTime} (${slot.spainTime} España)`
+            : slot.localTime;
+      }
 
       btn.addEventListener('click', () => {
         timeSlotsContainer.querySelectorAll('button').forEach((b) => {
           b.className = 'py-2 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-crema-dark/40 text-verde border-cobre/25 hover:border-verde';
         });
         btn.className = 'py-2 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-verde text-crema border-verde';
-        selectedTime = slot;
+        selectedTime = slot.spainTime;
+        selectedTimeLabel =
+          pricingContext.isInternational && slot.localTime !== slot.spainTime
+            ? `${slot.localTime} (${slot.spainTime} España)`
+            : slot.localTime;
         updateSummary();
       });
 
@@ -401,21 +593,35 @@ import { SERVICES } from '../data/catalog';
   }
 
   function updateSummary() {
+    const activePrice =
+      selectedModality === 'online' ? selectedService.priceOnline : selectedService.pricePresencial;
+    selectedService.price = activePrice;
+
     document.getElementById('summary-service')!.textContent = selectedService.name;
     document.getElementById('summary-modality')!.textContent =
       selectedModality === 'online' ? 'Online (Zoom / Videollamada)' : 'Presencial (Alhaurín de la Torre)';
     document.getElementById('summary-duration')!.textContent = `${selectedService.duration} minutos`;
     document.getElementById('summary-date')!.textContent =
       dateSelect.options[dateSelect.selectedIndex]?.textContent || '—';
-    document.getElementById('summary-time')!.textContent = selectedTime || '—';
-    document.getElementById('summary-payment')!.textContent =
-      selectedPayment === 'bizum'
-        ? 'Bizum'
-        : selectedPayment === 'transferencia'
-          ? 'Transferencia bancaria'
-          : 'PayPal';
-    document.getElementById('summary-price')!.textContent = String(selectedService.price);
-    document.getElementById('btn-price')!.textContent = String(selectedService.price);
+    document.getElementById('summary-time')!.textContent = selectedTimeLabel || selectedTime || '—';
+    document.getElementById('summary-payment')!.textContent = getPaymentLabel(selectedPayment);
+    document.getElementById('summary-price')!.textContent = String(activePrice);
+    document.getElementById('btn-price')!.textContent = String(activePrice);
+
+    const approxEl = document.getElementById('summary-approx-local');
+    if (approxEl) {
+      const approxText =
+        selectedModality === 'online' && selectedService.id.startsWith('tarot-')
+          ? formatApproxLocal(activePrice)
+          : '';
+      if (approxText) {
+        approxEl.textContent = approxText;
+        approxEl.classList.remove('hidden');
+      } else {
+        approxEl.textContent = '';
+        approxEl.classList.add('hidden');
+      }
+    }
   }
 
   // Service click
@@ -433,6 +639,8 @@ import { SERVICES } from '../data/catalog';
         name: el.dataset.name!,
         duration: Number(el.dataset.duration),
         price: Number(el.dataset.price),
+        priceOnline: Number(el.dataset.priceOnline || el.dataset.price),
+        pricePresencial: Number(el.dataset.pricePresencial || el.dataset.price),
         modalities,
         requiresBirth: el.dataset.requiresBirth === 'true',
       };
@@ -446,6 +654,9 @@ import { SERVICES } from '../data/catalog';
       } else {
         onlineBtn.disabled = false;
         onlineBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+        if (pricingContext.isInternational) {
+          selectModality('online');
+        }
       }
 
       // Birthdate field
@@ -510,17 +721,12 @@ import { SERVICES } from '../data/catalog';
     }
     const name = (document.getElementById('client-name') as HTMLInputElement).value;
     const dateLabel = dateSelect.options[dateSelect.selectedIndex]?.textContent;
-    const paymentLabel =
-      selectedPayment === 'bizum'
-        ? 'Bizum'
-        : selectedPayment === 'transferencia'
-          ? 'Transferencia bancaria'
-          : 'PayPal';
+    const paymentLabel = getPaymentLabel(selectedPayment);
 
     const ref = 'PF-' + Math.random().toString(36).substring(2, 8).toUpperCase();
 
     document.getElementById('confirmation-details')!.textContent =
-      `Gracias, ${name}. Tu cita de ${selectedService.name} (${selectedModality}) para el ${dateLabel} a las ${selectedTime} ha quedado registrada. Método de pago seleccionado: ${paymentLabel}.`;
+      `Gracias, ${name}. Tu cita de ${selectedService.name} (${selectedModality}) para el ${dateLabel} a las ${selectedTimeLabel || selectedTime} ha quedado registrada. Importe: ${selectedService.price} €. Método de pago seleccionado: ${paymentLabel}.`;
     document.getElementById('confirmation-ref')!.textContent = `Referencia de reserva: ${ref}`;
 
     bookingForm.classList.add('hidden');

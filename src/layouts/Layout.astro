@@ -26,6 +26,14 @@ const {
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script is:inline>
+      if (!window.location.hash) {
+        if ('scrollRestoration' in history) {
+          history.scrollRestoration = 'manual';
+        }
+        window.scrollTo(0, 0);
+      }
+    </script>
   </head>
   <body class="min-h-screen flex flex-col bg-crema paper-texture text-verde antialiased selection:bg-dorado/30 selection:text-verde">
     <!-- Header -->
@@ -246,26 +254,36 @@ const {
     <!-- Cookie Notice Banner -->
     <div
       id="cookie-banner"
-      class="hidden fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-50 bg-verde-dark/95 backdrop-blur-md text-crema border border-dorado/40 rounded-2xl p-5 shadow-2xl"
+      class="hidden fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-50 bg-verde-dark/95 backdrop-blur-md text-crema border border-dorado/40 rounded-2xl p-5 shadow-2xl overflow-hidden"
     >
-      <p class="text-xs sm:text-sm text-crema/90 leading-relaxed mb-4">
-        Utilizamos cookies técnicas necesarias para el funcionamiento de la web y recordar tus preferencias de reserva.
-      </p>
-      <div class="flex items-center justify-end gap-3">
-        <button
-          id="cookie-reject"
-          type="button"
-          class="px-4 py-2 rounded-full text-xs font-semibold text-crema/80 hover:text-crema border border-crema/25 hover:border-crema/50 transition-colors cursor-pointer"
-        >
-          Rechazar
-        </button>
-        <button
-          id="cookie-accept"
-          type="button"
-          class="px-5 py-2 rounded-full text-xs font-bold bg-dorado hover:bg-dorado-light text-verde transition-colors cursor-pointer"
-        >
-          Aceptar
-        </button>
+      <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <img
+          src="/images/watermarks/watermark-4.jpeg"
+          alt=""
+          aria-hidden="true"
+          class="w-full h-full object-cover opacity-[0.12] mix-blend-luminosity select-none"
+        />
+      </div>
+      <div class="relative z-10">
+        <p class="text-xs sm:text-sm text-crema/90 leading-relaxed mb-4">
+          Utilizamos cookies técnicas necesarias para el funcionamiento de la web y recordar tus preferencias de reserva.
+        </p>
+        <div class="flex items-center justify-end gap-3">
+          <button
+            id="cookie-reject"
+            type="button"
+            class="px-4 py-2 rounded-full text-xs font-semibold text-crema/80 hover:text-crema border border-crema/25 hover:border-crema/50 transition-colors cursor-pointer"
+          >
+            Rechazar
+          </button>
+          <button
+            id="cookie-accept"
+            type="button"
+            class="px-5 py-2 rounded-full text-xs font-bold bg-dorado hover:bg-dorado-light text-verde transition-colors cursor-pointer"
+          >
+            Aceptar
+          </button>
+        </div>
       </div>
     </div>
 
