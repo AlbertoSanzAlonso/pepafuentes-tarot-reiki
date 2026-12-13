@@ -182,6 +182,31 @@ export const WORKSHOP_VENUE = {
     'Ciclo mensual con entrada libre cada mes: cada taller se puede hacer solo, sin haber venido al anterior, y quien complete el ciclo recibe un regalo especial.',
 };
 
+const WORKSHOP_ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'] as const;
+
+export interface UpcomingWorkshop extends Workshop {
+  roman: string;
+}
+
+/** Returns YYYY-MM-DD in Europe/Madrid timezone. */
+export function getMadridDateISO(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Madrid',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+}
+
+/** Filters out workshops whose scheduled date has already passed in Europe/Madrid. */
+export function getUpcomingWorkshops(now: Date = new Date()): UpcomingWorkshop[] {
+  const todayISO = getMadridDateISO(now);
+  return WORKSHOPS_2027.map((workshop, index) => ({
+    ...workshop,
+    roman: WORKSHOP_ROMAN_NUMERALS[index] ?? String(index + 1),
+  })).filter((workshop) => workshop.dateISO >= todayISO);
+}
+
 export const FAQS = [
   {
     q: '¿Puedo cambiar mi cita?',

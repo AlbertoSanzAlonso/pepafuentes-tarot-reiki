@@ -4,7 +4,7 @@ export const prerender = false;
 import Layout from '../layouts/Layout.astro';
 import TarotOracle from '../components/TarotOracle.astro';
 import BookingWidget from '../components/BookingWidget.astro';
-import { SERVICES, WORKSHOPS_2027, WORKSHOP_VENUE, FAQS } from '../data/catalog';
+import { SERVICES, WORKSHOP_VENUE, FAQS, getUpcomingWorkshops } from '../data/catalog';
 import {
   resolveCountryPricing,
   getEffectivePriceEur,
@@ -12,7 +12,7 @@ import {
 } from '../lib/geoPricing';
 import { getExchangeRates } from '../lib/exchangeRates';
 
-const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const upcomingWorkshops = getUpcomingWorkshops();
 
 const SOBRE_MI_PARAGRAPHS = [
   {
@@ -389,138 +389,159 @@ const pricingContext = {
         </div>
       </div>
 
-      <!-- Lunar Timeline (Desktop) -->
-      <div class="hidden md:block relative">
-        <!-- Vertical golden line -->
-        <div class="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-dorado/20 via-dorado to-dorado/20 -translate-x-1/2"></div>
+      {upcomingWorkshops.length > 0 ? (
+        <>
+          <!-- Lunar Timeline (Desktop) -->
+          <div class="hidden md:block relative">
+            <!-- Vertical golden line -->
+            <div class="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-dorado/20 via-dorado to-dorado/20 -translate-x-1/2"></div>
 
-        <div class="space-y-10">
-          {WORKSHOPS_2027.map((w, idx) => {
-            const isLeft = idx % 2 === 0;
-            const waText = encodeURIComponent(
-              `Hola Pepa, quiero reservar plaza en el taller ${w.title} (${w.dateDisplay}). ¿Quedan plazas promocionales?`
-            );
-            return (
-              <div class={`reveal relative md:grid md:grid-cols-2 md:gap-10 items-center`}>
-                <!-- Center Lunar Node -->
-                <div class="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-verde border-2 border-dorado text-dorado font-serif font-bold text-sm items-center justify-center shadow-md">
-                  {ROMAN_NUMERALS[idx]}
-                </div>
-
-                <div class={isLeft ? 'md:pr-6' : 'md:col-start-2 md:pl-6'}>
-                  <article class="bg-white/90 backdrop-blur-sm rounded-3xl p-7 border border-cobre/25 shadow-sm hover:shadow-xl hover:border-dorado hover:-translate-y-1 transition-all duration-400 ease-out">
-                    <div class="flex items-start justify-between gap-3 mb-4">
-                      <span class="text-xs font-bold uppercase tracking-wider text-cobre leading-snug">
-                        {w.dateDisplay}
-                      </span>
-                      <span class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full bg-dorado/25 text-verde text-[11px] font-semibold text-center leading-none">
-                        {w.earlySpotsLeft} plazas promo
-                      </span>
+            <div class="space-y-10">
+              {upcomingWorkshops.map((w, idx) => {
+                const isLeft = idx % 2 === 0;
+                const waText = encodeURIComponent(
+                  `Hola Pepa, quiero reservar plaza en el taller ${w.title} (${w.dateDisplay}). ¿Quedan plazas promocionales?`
+                );
+                return (
+                  <div class={`reveal relative md:grid md:grid-cols-2 md:gap-10 items-center`}>
+                    <!-- Center Lunar Node -->
+                    <div class="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-verde border-2 border-dorado text-dorado font-serif font-bold text-sm items-center justify-center shadow-md">
+                      {w.roman}
                     </div>
 
-                    <h3 class="font-serif text-3xl font-semibold text-verde mb-1">{w.title}</h3>
-                    <p class="text-xs text-verde/70 font-medium mb-4">{w.timeDisplay}</p>
-
-                    <div class="space-y-1.5 text-sm text-verde/85 mb-6">
-                      <p><strong class="text-verde">Arcano y energía:</strong> {w.arcana}</p>
-                      <p><strong class="text-verde">Práctica:</strong> {w.focus}</p>
-                      <p><strong class="text-verde">Incluye:</strong> {w.includes}</p>
-                      {w.capacityNote && (
-                        <p class="text-xs text-granate font-semibold pt-1">✦ {w.capacityNote}</p>
-                      )}
-                    </div>
-
-                    <div class="pt-4 border-t border-cobre/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div class="flex items-baseline gap-4">
-                        <div>
-                          <span class="text-[11px] text-verde/65 block">Primeras 5 plazas</span>
-                          <span class="font-serif text-3xl font-semibold text-cobre">{w.priceEarly} €</span>
+                    <div class={isLeft ? 'md:pr-6' : 'md:col-start-2 md:pl-6'}>
+                      <article class="bg-white/90 backdrop-blur-sm rounded-3xl p-7 border border-cobre/25 shadow-sm hover:shadow-xl hover:border-dorado hover:-translate-y-1 transition-all duration-400 ease-out">
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                          <span class="text-xs font-bold uppercase tracking-wider text-cobre leading-snug">
+                            {w.dateDisplay}
+                          </span>
+                          <span class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full bg-dorado/25 text-verde text-[11px] font-semibold text-center leading-none">
+                            {w.earlySpotsLeft} plazas promo
+                          </span>
                         </div>
-                        <div>
-                          <span class="text-[11px] text-verde/65 block">General</span>
-                          <span class="font-serif text-xl font-medium text-verde/60 line-through">{w.priceRegular} €</span>
+
+                        <h3 class="font-serif text-3xl font-semibold text-verde mb-1">{w.title}</h3>
+                        <p class="text-xs text-verde/70 font-medium mb-4">{w.timeDisplay}</p>
+
+                        <div class="space-y-1.5 text-sm text-verde/85 mb-6">
+                          <p><strong class="text-verde">Arcano y energía:</strong> {w.arcana}</p>
+                          <p><strong class="text-verde">Práctica:</strong> {w.focus}</p>
+                          <p><strong class="text-verde">Incluye:</strong> {w.includes}</p>
+                          {w.capacityNote && (
+                            <p class="text-xs text-granate font-semibold pt-1">✦ {w.capacityNote}</p>
+                          )}
                         </div>
-                      </div>
-                      <a
-                        href={`https://wa.me/34663885683?text=${waText}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-xs sm:text-sm font-semibold px-6 py-3 rounded-full transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md whitespace-nowrap"
-                      >
-                        Reservar plaza
-                      </a>
+
+                        <div class="pt-4 border-t border-cobre/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                          <div class="flex items-baseline gap-4">
+                            <div>
+                              <span class="text-[11px] text-verde/65 block">Primeras 5 plazas</span>
+                              <span class="font-serif text-3xl font-semibold text-cobre">{w.priceEarly} €</span>
+                            </div>
+                            <div>
+                              <span class="text-[11px] text-verde/65 block">General</span>
+                              <span class="font-serif text-xl font-medium text-verde/60 line-through">{w.priceRegular} €</span>
+                            </div>
+                          </div>
+                          <a
+                            href={`https://wa.me/34663885683?text=${waText}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-xs sm:text-sm font-semibold px-6 py-3 rounded-full transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md whitespace-nowrap"
+                          >
+                            Reservar plaza
+                          </a>
+                        </div>
+                      </article>
                     </div>
-                  </article>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <!-- Mobile Stacked Deck (FAQ-style) -->
-      <div class="md:hidden reveal pt-2" id="talleres-mobile-deck">
-        {WORKSHOPS_2027.map((w, idx) => {
-          const waText = encodeURIComponent(
-            `Hola Pepa, quiero reservar plaza en el taller ${w.title} (${w.dateDisplay}). ¿Quedan plazas promocionales?`
-          );
-          const payload = JSON.stringify({
-            roman: ROMAN_NUMERALS[idx],
-            dateDisplay: w.dateDisplay,
-            earlySpotsLeft: w.earlySpotsLeft,
-            title: w.title,
-            timeDisplay: w.timeDisplay,
-            arcana: w.arcana,
-            focus: w.focus,
-            includes: w.includes,
-            capacityNote: w.capacityNote || '',
-            priceEarly: w.priceEarly,
-            priceRegular: w.priceRegular,
-            waHref: `https://wa.me/34663885683?text=${waText}`,
-          });
-          const isLast = idx === WORKSHOPS_2027.length - 1;
-          return (
-            <div class="faq-card group bg-crema rounded-2xl p-1.5 border border-dorado/50 shadow-[0_-8px_22px_-8px_rgba(15,53,33,0.16)]">
-              <div class="rounded-xl border border-cobre/25 card-texture relative overflow-hidden">
-                <span class="absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-dorado/70 pointer-events-none"></span>
-                <span class="absolute top-2 right-2 w-2.5 h-2.5 border-t border-r border-dorado/70 pointer-events-none"></span>
-                {isLast && (
-                  <>
-                    <span class="absolute bottom-2 left-2 w-2.5 h-2.5 border-b border-l border-dorado/70 pointer-events-none"></span>
-                    <span class="absolute bottom-2 right-2 w-2.5 h-2.5 border-b border-r border-dorado/70 pointer-events-none"></span>
-                  </>
-                )}
-
-                <button
-                  type="button"
-                  data-workshop={payload}
-                  class={`workshop-trigger w-full flex items-center justify-between gap-4 px-5 text-left cursor-pointer ${isLast ? 'py-8 min-h-[144px]' : 'pt-5 pb-7'}`}
-                >
-                  <span class="flex items-start gap-3 min-w-0">
-                    <span class="text-xs font-sans font-bold tracking-[0.2em] text-cobre/85 mt-1.5 shrink-0">
-                      {ROMAN_NUMERALS[idx]}
-                    </span>
-                    <span class="min-w-0">
-                      <span class="block font-serif text-2xl font-semibold text-verde group-hover:text-cobre transition-colors duration-300 leading-tight">
-                        {w.title}
-                      </span>
-                      <span class="block text-xs font-medium text-cobre/85 mt-1">
-                        {w.dateDisplay} · {w.priceEarly} €
-                      </span>
-                      {isLast && (
-                        <span class="inline-block mt-2.5 text-[11px] font-semibold tracking-[0.16em] uppercase text-verde/65">
-                          Pulsa para ver el taller completo
-                        </span>
-                      )}
-                    </span>
-                  </span>
-                  <span class="text-cobre text-xl shrink-0 transition-transform duration-300 group-hover:translate-x-0.5">✦</span>
-                </button>
-              </div>
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
-      </div>
+          </div>
+
+          <!-- Mobile Stacked Deck (FAQ-style) -->
+          <div class="md:hidden reveal pt-2" id="talleres-mobile-deck">
+            {upcomingWorkshops.map((w, idx) => {
+              const waText = encodeURIComponent(
+                `Hola Pepa, quiero reservar plaza en el taller ${w.title} (${w.dateDisplay}). ¿Quedan plazas promocionales?`
+              );
+              const payload = JSON.stringify({
+                roman: w.roman,
+                dateDisplay: w.dateDisplay,
+                earlySpotsLeft: w.earlySpotsLeft,
+                title: w.title,
+                timeDisplay: w.timeDisplay,
+                arcana: w.arcana,
+                focus: w.focus,
+                includes: w.includes,
+                capacityNote: w.capacityNote || '',
+                priceEarly: w.priceEarly,
+                priceRegular: w.priceRegular,
+                waHref: `https://wa.me/34663885683?text=${waText}`,
+              });
+              const isLast = idx === upcomingWorkshops.length - 1;
+              return (
+                <div class="faq-card group bg-crema rounded-2xl p-1.5 border border-dorado/50 shadow-[0_-8px_22px_-8px_rgba(15,53,33,0.16)]">
+                  <div class="rounded-xl border border-cobre/25 card-texture relative overflow-hidden">
+                    <span class="absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-dorado/70 pointer-events-none"></span>
+                    <span class="absolute top-2 right-2 w-2.5 h-2.5 border-t border-r border-dorado/70 pointer-events-none"></span>
+                    {isLast && (
+                      <>
+                        <span class="absolute bottom-2 left-2 w-2.5 h-2.5 border-b border-l border-dorado/70 pointer-events-none"></span>
+                        <span class="absolute bottom-2 right-2 w-2.5 h-2.5 border-b border-r border-dorado/70 pointer-events-none"></span>
+                      </>
+                    )}
+
+                    <button
+                      type="button"
+                      data-workshop={payload}
+                      class={`workshop-trigger w-full flex items-center justify-between gap-4 px-5 text-left cursor-pointer ${isLast ? 'py-8 min-h-[144px]' : 'pt-5 pb-7'}`}
+                    >
+                      <span class="flex items-start gap-3 min-w-0">
+                        <span class="text-xs font-sans font-bold tracking-[0.2em] text-cobre/85 mt-1.5 shrink-0">
+                          {w.roman}
+                        </span>
+                        <span class="min-w-0">
+                          <span class="block font-serif text-2xl font-semibold text-verde group-hover:text-cobre transition-colors duration-300 leading-tight">
+                            {w.title}
+                          </span>
+                          <span class="block text-xs font-medium text-cobre/85 mt-1">
+                            {w.dateDisplay} · {w.priceEarly} €
+                          </span>
+                          {isLast && (
+                            <span class="inline-block mt-2.5 text-[11px] font-semibold tracking-[0.16em] uppercase text-verde/65">
+                              Pulsa para ver el taller completo
+                            </span>
+                          )}
+                        </span>
+                      </span>
+                      <span class="text-cobre text-xl shrink-0 transition-transform duration-300 group-hover:translate-x-0.5">✦</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      ) : (
+        <div class="reveal max-w-xl mx-auto text-center bg-white/90 backdrop-blur-sm rounded-3xl p-8 border border-cobre/25 shadow-sm">
+          <p class="font-serif text-2xl font-semibold text-verde mb-2">
+            Ciclo 2027 completado
+          </p>
+          <p class="text-sm text-verde/80 mb-6">
+            Todas las citas de este ciclo de talleres ya se han celebrado. Escríbeme por WhatsApp si quieres enterarte antes que nadie de las próximas fechas.
+          </p>
+          <a
+            href={`https://wa.me/34663885683?text=${encodeURIComponent('Hola Pepa, me gustaría recibir información sobre los próximos talleres mensuales.')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-sm font-semibold px-6 py-3 rounded-full transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md"
+          >
+            Consultar próximos talleres
+          </a>
+        </div>
+      )}
 
       <div class="relative">
 
