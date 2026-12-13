@@ -48,6 +48,9 @@ const SOBRE_MI_PARAGRAPHS = [
   },
 ];
 
+Astro.response.headers.set('Cache-Control', 'private, no-store, max-age=0');
+Astro.response.headers.set('Vary', 'x-vercel-ip-country');
+
 const queryCountry = Astro.url.searchParams.get('country');
 const vercelCountry = Astro.request.headers.get('x-vercel-ip-country');
 const countryPricing = resolveCountryPricing(queryCountry || vercelCountry || 'ES');
@@ -891,3 +894,42 @@ const pricingContext = {
     }
   });
 </script>
+
+{!queryCountry && countryPricing.isSpain && (
+  <script is:inline>
+    (function () {
+      try {
+        var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        var map = [
+          [/^America\/(Argentina|Buenos_Aires|Cordoba|Mendoza|Salta|Tucuman|Ushuaia|Catamarca|Jujuy|La_Rioja|Rio_Gallegos|San_Juan|San_Luis)/, 'AR'],
+          [/^America\/(Mexico_City|Monterrey|Cancun|Tijuana|Merida|Chihuahua|Hermosillo|Mazatlan|Bahia_Banderas|Matamoros|Ojinaga|Ciudad_Juarez)/, 'MX'],
+          [/^America\/Bogota/, 'CO'],
+          [/^America\/Lima/, 'PE'],
+          [/^America\/(Santiago|Punta_Arenas|Easter)/, 'CL'],
+          [/^America\/Montevideo/, 'UY'],
+          [/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Detroit|Indiana|Kentucky|Boise|Anchorage|Adak)/, 'US'],
+          [/^America\/Caracas/, 'VE'],
+          [/^America\/Guayaquil/, 'EC'],
+          [/^America\/La_Paz/, 'BO'],
+          [/^America\/Asuncion/, 'PY'],
+          [/^America\/Costa_Rica/, 'CR'],
+          [/^America\/Panama/, 'PA'],
+          [/^America\/Santo_Domingo/, 'DO'],
+          [/^America\/Guatemala/, 'GT'],
+          [/^America\/Tegucigalpa/, 'HN'],
+          [/^America\/El_Salvador/, 'SV'],
+          [/^America\/Managua/, 'NI'],
+          [/^America\/Puerto_Rico/, 'PR'],
+        ];
+        for (var i = 0; i < map.length; i++) {
+          if (map[i][0].test(tz)) {
+            var url = new URL(window.location.href);
+            url.searchParams.set('country', map[i][1]);
+            window.location.replace(url.toString());
+            break;
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
+)}
