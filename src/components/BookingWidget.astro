@@ -60,7 +60,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     decoding="async"
     alt=""
     aria-hidden="true"
-    class="absolute inset-0 w-full h-full object-cover opacity-[0.14] mix-blend-multiply pointer-events-none select-none"
+    class="absolute inset-0 w-full h-full min-h-[1000px] lg:min-h-full object-cover object-top opacity-[0.14] mix-blend-multiply pointer-events-none select-none"
   />
   <div class="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
     <div class="text-center max-w-2xl mx-auto mb-12">
@@ -68,12 +68,12 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         Reserva y Pago Directo
       </span>
       <h2 class="font-serif text-4xl sm:text-5xl font-semibold text-verde mb-4">
-        Elige tu día, hora y reserva en un paso
+        Elige tu sesión y reserva en un paso
       </h2>
       <p class="text-verde/80 text-base">
         {pricingContext.isInternational
-          ? 'Selecciona tu sesión, consulta los horarios en tu hora local y completa tu reserva con PayPal o tarjeta (cobro en euros).'
-          : 'Selecciona tu sesión, consulta los huecos disponibles en tiempo real y completa tu reserva con Bizum, tarjeta, PayPal o transferencia.'}
+          ? 'Selecciona tu sesión, completa tu reserva con PayPal o tarjeta (cobro en euros) y acordaremos el día y la hora por WhatsApp.'
+          : 'Selecciona tu sesión, completa tu reserva con Bizum, tarjeta, PayPal o transferencia y acordaremos el día y la hora por WhatsApp.'}
       </p>
       <PaymentBadges variant="light" isInternational={pricingContext.isInternational} class="justify-center mt-5" />
     </div>
@@ -86,12 +86,12 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           <div id="mobile-step-header" class="lg:hidden mb-5">
             <div class="flex items-center justify-between gap-2 mb-2.5">
               <span id="mobile-step-label" class="text-[11px] font-bold uppercase tracking-[0.2em] text-cobre">
-                Carta I de V · Servicio
+                Carta I de IV · Servicio
               </span>
               <span class="text-dorado text-sm" aria-hidden="true">✦</span>
             </div>
-            <div class="grid grid-cols-5 gap-1.5" aria-hidden="true">
-              {[1, 2, 3, 4, 5].map((n) => (
+            <div class="grid grid-cols-4 gap-1.5" aria-hidden="true">
+              {[1, 2, 3, 4].map((n) => (
                 <div
                   data-step-dot={n}
                   class={`h-1.5 rounded-full transition-all duration-300 ${n === 1 ? 'bg-verde' : 'bg-cobre/20'}`}
@@ -193,7 +193,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 )}
               </div>
               <p id="advance-notice" class="text-xs text-cobre mt-2 font-medium">
-                Antelación mínima: 4 horas para Tarot online.
+                El día y la hora se acordarán por WhatsApp (antelación mínima: 4 horas para Tarot online).
               </p>
               <div class="mt-5 flex items-center justify-between gap-3 lg:hidden">
                 <button
@@ -215,62 +215,13 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               </div>
             </div>
 
-            <!-- 3. Date & Time -->
+            <!-- 3. Client Details -->
             <div
               data-step="3"
-              class="booking-step hidden lg:block rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
-            >
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div>
-                  <label for="booking-date" class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2">
-                    3. Elige el día
-                  </label>
-                  <select
-                    id="booking-date"
-                    class="w-full rounded-xl border-2 border-cobre/25 bg-crema-dark/30 px-4 py-3 text-sm text-verde font-medium focus:border-verde focus:outline-none"
-                  ></select>
-                </div>
-
-                <div>
-                  <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2">
-                    4. Elige la hora
-                  </label>
-                  <div id="time-slots" class="grid grid-cols-3 gap-2 max-h-44 overflow-y-auto pr-1">
-                    <!-- Populated by JS -->
-                  </div>
-                  <p id="no-slots-msg" class="hidden text-xs text-granate mt-2">
-                    No quedan huecos disponibles para este día con la antelación mínima requerida. Prueba otro día.
-                  </p>
-                  <p id="timezone-notice" class="text-[11px] text-verde/70 mt-1.5"></p>
-                </div>
-              </div>
-              <div class="mt-5 flex items-center justify-between gap-3 lg:hidden">
-                <button
-                  type="button"
-                  data-prev-step="2"
-                  class="booking-prev-btn inline-flex items-center gap-1.5 border border-cobre/35 text-verde text-xs font-semibold px-4 py-2.5 rounded-full transition-colors cursor-pointer"
-                >
-                  <span aria-hidden="true">←</span>
-                  <span>Anterior</span>
-                </button>
-                <button
-                  type="button"
-                  data-next-step="4"
-                  class="booking-next-btn inline-flex items-center gap-2 bg-verde hover:bg-verde-light text-crema text-xs font-semibold px-5 py-2.5 rounded-full transition-colors cursor-pointer"
-                >
-                  <span>Siguiente</span>
-                  <span aria-hidden="true">→</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- 4. Client Details -->
-            <div
-              data-step="4"
               class="booking-step hidden lg:block space-y-4 rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:border-t lg:border-cobre/15 lg:bg-transparent lg:p-0 lg:pt-2 lg:shadow-none"
             >
               <label class="block text-xs font-bold uppercase tracking-wider text-cobre">
-                5. Tus datos
+                3. Tus datos
               </label>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -318,7 +269,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               <div class="pt-2 flex items-center justify-between gap-3 lg:hidden">
                 <button
                   type="button"
-                  data-prev-step="3"
+                  data-prev-step="2"
                   class="booking-prev-btn inline-flex items-center gap-1.5 border border-cobre/35 text-verde text-xs font-semibold px-4 py-2.5 rounded-full transition-colors cursor-pointer"
                 >
                   <span aria-hidden="true">←</span>
@@ -326,7 +277,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 </button>
                 <button
                   type="button"
-                  data-next-step="5"
+                  data-next-step="4"
                   class="booking-next-btn inline-flex items-center gap-2 bg-verde hover:bg-verde-light text-crema text-xs font-semibold px-5 py-2.5 rounded-full transition-colors cursor-pointer"
                 >
                   <span>Siguiente</span>
@@ -335,14 +286,14 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               </div>
             </div>
 
-            <!-- 5. Payment Method & Confirm -->
+            <!-- 4. Payment Method & Confirm -->
             <div
-              data-step="5"
+              data-step="4"
               class="booking-step hidden lg:block space-y-6 rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
             >
               <div class="space-y-3 lg:pt-2 lg:border-t lg:border-cobre/15">
                 <label class="block text-xs font-bold uppercase tracking-wider text-cobre">
-                  6. Método de pago {pricingContext.isInternational ? '(cobro en euros)' : ''}
+                  4. Método de pago {pricingContext.isInternational ? '(cobro en euros)' : ''}
                 </label>
                 <div
                   class={`grid grid-cols-1 gap-3 ${pricingContext.isInternational ? 'sm:grid-cols-2' : 'sm:grid-cols-4'}`}
@@ -437,7 +388,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 <div class="flex justify-start lg:hidden">
                   <button
                     type="button"
-                    data-prev-step="4"
+                    data-prev-step="3"
                     class="booking-prev-btn inline-flex items-center gap-1.5 border border-cobre/35 text-verde text-xs font-semibold px-4 py-2.5 rounded-full transition-colors cursor-pointer"
                   >
                     <span aria-hidden="true">←</span>
@@ -484,12 +435,8 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 <dd class="font-medium text-right" id="summary-duration">60 minutos</dd>
               </div>
               <div class="flex justify-between items-start gap-4">
-                <dt class="text-crema/70 shrink-0">Fecha</dt>
-                <dd class="font-medium text-right" id="summary-date">—</dd>
-              </div>
-              <div class="flex justify-between items-start gap-4">
-                <dt class="text-crema/70 shrink-0">Hora</dt>
-                <dd class="font-medium text-right" id="summary-time">—</dd>
+                <dt class="text-crema/70 shrink-0">Día y hora</dt>
+                <dd class="font-medium text-right">A convenir por WhatsApp</dd>
               </div>
               <div class="flex justify-between items-start gap-4">
                 <dt class="text-crema/70 shrink-0">Pago</dt>
@@ -512,7 +459,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               </p>
             )}
             <p class="text-xs text-crema/65 leading-relaxed">
-              Descanso de 15 min entre sesiones garantizado. Recibirás confirmación inmediata por email y WhatsApp.
+              Acordaremos el día y la hora de tu sesión por WhatsApp tras confirmar la reserva.
             </p>
           </div>
         </div>
@@ -543,8 +490,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     widgetEl.dataset.pricingContext || '{"countryCode":"ES","countryName":"España","isSpain":true,"isInternational":false,"currency":null}'
   );
 
-  const clientTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Madrid';
-
   function formatApproxLocal(eurAmount: number): string {
     if (!pricingContext.isInternational || !pricingContext.currency) return '';
     const { code, fallbackRate, roundStep } = pricingContext.currency;
@@ -552,27 +497,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     const rounded = Math.round((eurAmount * rate) / roundStep) * roundStep;
     const formatted = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(rounded);
     return `${formatted} ${code}`;
-  }
-
-  function getMadridUtcOffsetMinutes(date: Date): number {
-    const madridStr = date.toLocaleString('en-US', { timeZone: 'Europe/Madrid' });
-    const utcStr = date.toLocaleString('en-US', { timeZone: 'UTC' });
-    return (new Date(madridStr).getTime() - new Date(utcStr).getTime()) / 60000;
-  }
-
-  function madridWallTimeToDate(y: number, m: number, d: number, hour: number, minute: number): Date {
-    const approxUtc = new Date(Date.UTC(y, m - 1, d, hour, minute));
-    const offsetMins = getMadridUtcOffsetMinutes(approxUtc);
-    return new Date(approxUtc.getTime() - offsetMins * 60000);
-  }
-
-  function formatTimeInZone(date: Date, timeZone: string): string {
-    return new Intl.DateTimeFormat('es-ES', {
-      timeZone,
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    }).format(date);
   }
 
   const firstBtn = document.querySelector('.service-btn') as HTMLElement;
@@ -587,17 +511,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     requiresBirth: firstBtn?.dataset.requiresBirth !== 'false',
   };
   let selectedModality = 'online';
-  let selectedTime = '';
-  let selectedTimeLabel = '';
   let selectedPayment = pricingContext.isInternational ? 'tarjeta' : 'bizum';
 
   const serviceBtns = document.querySelectorAll('.service-btn');
   const modalityBtns = document.querySelectorAll('.modality-btn');
   const paymentBtns = document.querySelectorAll('.payment-btn');
-  const dateSelect = document.getElementById('booking-date') as HTMLSelectElement;
-  const timeSlotsContainer = document.getElementById('time-slots')!;
-  const noSlotsMsg = document.getElementById('no-slots-msg')!;
-  const timezoneNotice = document.getElementById('timezone-notice')!;
   const birthdateWrapper = document.getElementById('birthdate-wrapper')!;
   const birthdateInput = document.getElementById('client-birthdate') as HTMLInputElement;
   const advanceNotice = document.getElementById('advance-notice')!;
@@ -611,144 +529,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     return 'PayPal';
   }
 
-  // Populate next 14 days (excluding Sundays)
-  function populateDates() {
-    dateSelect.innerHTML = '';
-    const today = new Date();
-    let added = 0;
-    let offset = 0;
-    while (added < 14) {
-      const d = new Date(today);
-      d.setDate(today.getDate() + offset);
-      offset++;
-      if (d.getDay() === 0) continue; // Sunday closed
-
-      const iso = d.toISOString().split('T')[0];
-      const label = d.toLocaleDateString('es-ES', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-      });
-      const opt = document.createElement('option');
-      opt.value = iso;
-      opt.textContent = label.charAt(0).toUpperCase() + label.slice(1);
-      dateSelect.appendChild(opt);
-      added++;
-    }
-    updateSummary();
-    renderTimeSlots();
-  }
-
-  function formatMinutes(mins: number) {
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-  }
-
-  function renderTimeSlots() {
-    timeSlotsContainer.innerHTML = '';
-    selectedTime = '';
-    selectedTimeLabel = '';
-    const dateStr = dateSelect.value;
-    if (!dateStr) return;
-
-    const [y, m, d] = dateStr.split('-').map(Number);
-    const selectedDate = new Date(y, m - 1, d);
-    const dayOfWeek = selectedDate.getDay(); // 6 = Saturday
-
-    const isIntlOnlineTarot =
-      pricingContext.isInternational &&
-      selectedModality === 'online' &&
-      selectedService.id.startsWith('tarot-');
-
-    // International special pricing applies to Spain afternoon (17:00-21:00 Europe/Madrid)
-    const blocks = isIntlOnlineTarot
-      ? dayOfWeek === 6
-        ? []
-        : [{ start: 17 * 60, end: 21 * 60 }]
-      : dayOfWeek === 6
-        ? [{ start: 10 * 60, end: 14 * 60 }]
-        : [
-            { start: 9 * 60, end: 14 * 60 },
-            { start: 17 * 60, end: 21 * 60 },
-          ];
-
-    const step = selectedService.duration + 15; // 15 min break between sessions
-    const minAdvanceHours = selectedModality === 'online' ? 4 : 24;
-    const now = new Date();
-    const minAllowedTime = new Date(now.getTime() + minAdvanceHours * 60 * 60 * 1000);
-
-    const slots: { spainTime: string; localTime: string }[] = [];
-    for (const block of blocks) {
-      let current = block.start;
-      while (current + selectedService.duration <= block.end) {
-        const slotDate = madridWallTimeToDate(y, m, d, Math.floor(current / 60), current % 60);
-        if (slotDate >= minAllowedTime) {
-          const spainTime = formatMinutes(current);
-          const localTime = pricingContext.isInternational
-            ? formatTimeInZone(slotDate, clientTimeZone)
-            : spainTime;
-          slots.push({ spainTime, localTime });
-        }
-        current += step;
-      }
-    }
-
-    if (pricingContext.isInternational) {
-      timezoneNotice.textContent =
-        dayOfWeek === 6 && isIntlOnlineTarot
-          ? 'Los sábados no hay franja de tarde disponible para tarifa internacional.'
-          : `Horarios mostrados en tu zona horaria (${clientTimeZone}), correspondientes a la tarde de España (17:00–21:00).`;
-    } else {
-      timezoneNotice.textContent = '';
-    }
-
-    if (slots.length === 0) {
-      noSlotsMsg.classList.remove('hidden');
-      updateSummary();
-      return;
-    }
-
-    noSlotsMsg.classList.add('hidden');
-    slots.forEach((slot, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = slot.localTime;
-      btn.title = pricingContext.isInternational
-        ? `${slot.localTime} tu hora (${slot.spainTime} hora España)`
-        : slot.spainTime;
-      btn.className = `py-2 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
-        idx === 0
-          ? 'bg-verde text-crema border-verde'
-          : 'bg-crema-dark/40 text-verde border-cobre/25 hover:border-verde'
-      }`;
-      if (idx === 0) {
-        selectedTime = slot.spainTime;
-        selectedTimeLabel =
-          pricingContext.isInternational && slot.localTime !== slot.spainTime
-            ? `${slot.localTime} (${slot.spainTime} España)`
-            : slot.localTime;
-      }
-
-      btn.addEventListener('click', () => {
-        timeSlotsContainer.querySelectorAll('button').forEach((b) => {
-          b.className = 'py-2 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-crema-dark/40 text-verde border-cobre/25 hover:border-verde';
-        });
-        btn.className = 'py-2 px-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-verde text-crema border-verde';
-        selectedTime = slot.spainTime;
-        selectedTimeLabel =
-          pricingContext.isInternational && slot.localTime !== slot.spainTime
-            ? `${slot.localTime} (${slot.spainTime} España)`
-            : slot.localTime;
-        updateSummary();
-      });
-
-      timeSlotsContainer.appendChild(btn);
-    });
-
-    updateSummary();
-  }
-
   function updateSummary() {
     const activePrice =
       selectedModality === 'online' ? selectedService.priceOnline : selectedService.pricePresencial;
@@ -758,9 +538,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     document.getElementById('summary-modality')!.textContent =
       selectedModality === 'online' ? 'Online (Zoom / Videollamada)' : 'Presencial (Alhaurín de la Torre)';
     document.getElementById('summary-duration')!.textContent = `${selectedService.duration} minutos`;
-    document.getElementById('summary-date')!.textContent =
-      dateSelect.options[dateSelect.selectedIndex]?.textContent || '—';
-    document.getElementById('summary-time')!.textContent = selectedTimeLabel || selectedTime || '—';
     document.getElementById('summary-payment')!.textContent = getPaymentLabel(selectedPayment);
     const showLocal =
       pricingContext.isInternational &&
@@ -788,11 +565,10 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
   // Mobile step-by-step card controller
   const STEP_LABELS = [
-    'Carta I de V · Servicio',
-    'Carta II de V · Modalidad',
-    'Carta III de V · Día y hora',
-    'Carta IV de V · Tus datos',
-    'Carta V de V · Pago y reserva',
+    'Carta I de IV · Servicio',
+    'Carta II de IV · Modalidad',
+    'Carta III de IV · Tus datos',
+    'Carta IV de IV · Pago y reserva',
   ];
   const mobileStepHeader = document.getElementById('mobile-step-header');
   const mobileStepLabel = document.getElementById('mobile-step-label');
@@ -801,7 +577,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   let currentMobileStep = 1;
 
   function goToStep(step: number) {
-    currentMobileStep = Math.max(1, Math.min(5, step));
+    currentMobileStep = Math.max(1, Math.min(4, step));
     stepContainers.forEach((el) => {
       const s = Number(el.dataset.step);
       if (s === currentMobileStep) {
@@ -822,11 +598,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   }
 
   function validateStep(step: number): boolean {
-    if (step === 3 && !selectedTime) {
-      alert('Por favor, selecciona una hora disponible.');
-      return false;
-    }
-    if (step === 4) {
+    if (step === 3) {
       const ids = ['client-name', 'client-email', 'client-phone'];
       if (selectedService.requiresBirth) ids.push('client-birthdate');
       for (const id of ids) {
@@ -898,7 +670,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         birthdateInput.required = false;
       }
 
-      renderTimeSlots();
       updateSummary();
 
       if (window.innerWidth < 1024 && e.isTrusted) {
@@ -919,9 +690,8 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     });
     advanceNotice.textContent =
       mod === 'online'
-        ? 'Antelación mínima: 4 horas para Tarot online.'
-        : 'Antelación mínima: 24 horas para sesiones presenciales y Reiki.';
-    renderTimeSlots();
+        ? 'El día y la hora se acordarán por WhatsApp (antelación mínima: 4 horas para Tarot online).'
+        : 'El día y la hora se acordarán por WhatsApp (antelación mínima: 24 horas para sesiones presenciales y Reiki).';
     updateSummary();
   }
 
@@ -947,8 +717,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       updateSummary();
     });
   });
-
-  dateSelect.addEventListener('change', renderTimeSlots);
 
   function submitRedsysForm(payload: {
     actionUrl: string;
@@ -979,12 +747,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
   bookingForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!selectedTime) {
-      alert('Por favor, selecciona una hora disponible.');
-      return;
-    }
     const name = (document.getElementById('client-name') as HTMLInputElement).value;
-    const dateLabel = dateSelect.options[dateSelect.selectedIndex]?.textContent;
     const paymentLabel = getPaymentLabel(selectedPayment);
     const submitBtn = bookingForm.querySelector('button[type="submit"]') as HTMLButtonElement | null;
     const originalBtnText = submitBtn?.textContent || '';
@@ -1003,8 +766,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           body: JSON.stringify({
             serviceId: selectedService.id,
             modality: selectedModality,
-            date: dateSelect.value,
-            time: selectedTime,
             name,
             paymentMethod: selectedPayment,
           }),
@@ -1028,7 +789,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     }
 
     document.getElementById('confirmation-details')!.textContent =
-      `Gracias, ${name}. Tu cita de ${selectedService.name} (${selectedModality}) para el ${dateLabel} a las ${selectedTimeLabel || selectedTime} ha quedado registrada. Importe: ${selectedService.price} €. Método de pago seleccionado: ${paymentLabel}.`;
+      `Gracias, ${name}. Tu cita de ${selectedService.name} (${selectedModality}) ha quedado registrada. Te contactaremos por WhatsApp para acordar el día y la hora. Importe: ${selectedService.price} €. Método de pago seleccionado: ${paymentLabel}.`;
     document.getElementById('confirmation-ref')!.textContent = `Referencia de reserva: ${ref}`;
 
     bookingForm.classList.add('hidden');
@@ -1042,7 +803,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     bookingForm.classList.remove('hidden');
     mobileStepHeader?.classList.remove('hidden');
     goToStep(1);
-    renderTimeSlots();
   });
 
   window.addEventListener('pepa:select-service', (e) => {
@@ -1059,7 +819,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   const pagoRef = urlParams.get('ref');
   if (pagoStatus === 'ok') {
     document.getElementById('confirmation-details')!.textContent =
-      'Pago autorizado correctamente a través de Redsys TPV. Tu reserva ha quedado confirmada.';
+      'Pago autorizado correctamente a través de Redsys TPV. Tu reserva ha quedado confirmada. Te contactaremos por WhatsApp para acordar el día y la hora.';
     document.getElementById('confirmation-ref')!.textContent = pagoRef ? `Referencia de pedido: ${pagoRef}` : '';
     bookingForm.classList.add('hidden');
     mobileStepHeader?.classList.add('hidden');
@@ -1068,5 +828,5 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     alert('El pago con Redsys no se ha completado o ha sido cancelado. Puedes intentarlo de nuevo o elegir otro método.');
   }
 
-  populateDates();
+  updateSummary();
 </script>

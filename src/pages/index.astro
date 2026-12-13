@@ -95,7 +95,7 @@ const pricingContext = {
       aria-hidden="true"
       style="opacity: 0; transition: opacity 350ms ease-out;"
       onload="this.style.opacity='0.12'"
-      class="absolute inset-0 w-full h-full object-cover mix-blend-luminosity pointer-events-none select-none"
+      class="absolute inset-0 w-full h-full object-cover object-top mix-blend-luminosity pointer-events-none select-none"
     />
     <script is:inline>
       (function () {
@@ -175,7 +175,7 @@ const pricingContext = {
       decoding="async"
       alt=""
       aria-hidden="true"
-      class="absolute inset-0 w-full h-full object-cover opacity-[0.16] mix-blend-multiply pointer-events-none select-none"
+      class="absolute inset-0 w-full h-full object-cover object-top opacity-[0.16] mix-blend-multiply pointer-events-none select-none"
     />
     <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
       <div class="text-center max-w-2xl mx-auto mb-10 reveal">
@@ -184,7 +184,7 @@ const pricingContext = {
           Servicios y Precios
         </h2>
         <p class="text-verde/80">
-          Elige en el calendario el día y la hora que te vengan bien y realiza el pago en el mismo paso.
+          Elige tu sesión, realiza el pago en un paso y acordaremos el día y la hora por WhatsApp.
         </p>
 
         <!-- Automatic country indicator -->
@@ -315,8 +315,8 @@ const pricingContext = {
           </div>
           <p class="text-sm text-verde/80 leading-relaxed">
             {countryPricing.isInternational
-              ? 'Elige en el calendario el día y la hora que te vengan bien, deja tu nombre y tu fecha de nacimiento, y paga en el mismo paso. La consulta es online, por sala Zoom o videollamada.'
-              : 'Elige en el calendario el día y la hora que te vengan bien, deja tu nombre y tu fecha de nacimiento, y paga en el mismo paso. La consulta puede ser online, por sala Zoom o videollamada, o presencial en Alhaurín de la Torre.'}
+              ? 'Elige tu sesión, deja tu nombre y tu fecha de nacimiento, y paga en el mismo paso. Acordaremos el día y la hora por WhatsApp. La consulta es online, por sala Zoom o videollamada.'
+              : 'Elige tu sesión, deja tu nombre y tu fecha de nacimiento, y paga en el mismo paso. Acordaremos el día y la hora por WhatsApp. La consulta puede ser online, por sala Zoom o videollamada, o presencial en Alhaurín de la Torre.'}
           </p>
         </div>
         {!countryPricing.isInternational && (
@@ -340,7 +340,7 @@ const pricingContext = {
               <h3 class="font-serif text-2xl font-semibold text-verde">Cómo funciona el Reiki</h3>
             </div>
             <p class="text-sm text-verde/80 leading-relaxed">
-              La sesión es presencial en Alhaurín de la Torre y dura 75 minutos. Elige tu hueco en el calendario (con al menos 24 horas de antelación) y paga al reservar.
+              La sesión es presencial en Alhaurín de la Torre y dura 75 minutos. Reserva y paga online, y acordaremos el día y la hora por WhatsApp (con al menos 24 horas de antelación).
             </p>
           </div>
         )}
@@ -363,7 +363,7 @@ const pricingContext = {
       decoding="async"
       alt=""
       aria-hidden="true"
-      class="absolute inset-0 w-full h-full object-cover opacity-[0.16] mix-blend-multiply pointer-events-none select-none"
+      class="absolute inset-0 w-full h-full object-cover object-top opacity-[0.16] mix-blend-multiply pointer-events-none select-none"
     />
     <div class="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
       <div class="text-center max-w-3xl mx-auto mb-16 reveal">
