@@ -699,14 +699,10 @@ const pricingContext = {
 
         <!-- Editorial Right Column -->
         <div class="lg:col-span-7 reveal">
-          <div class="relative max-h-[235px] overflow-hidden lg:max-h-none lg:overflow-visible space-y-6 text-crema/90 text-base sm:text-lg leading-relaxed font-light">
+          <div class="relative max-h-[235px] overflow-hidden lg:max-h-none lg:overflow-visible space-y-6 text-crema/90 text-base sm:text-lg leading-relaxed font-light sobre-mi-fade-mask">
             {SOBRE_MI_PARAGRAPHS.map((item) => (
               <p class={item.inlineClass}>{item.text}</p>
             ))}
-            <div
-              class="lg:hidden pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-verde via-verde/85 to-transparent"
-              aria-hidden="true"
-            ></div>
           </div>
 
           <div class="mt-6 flex justify-center lg:hidden">
@@ -819,7 +815,7 @@ const pricingContext = {
     class="faq-modal fixed inset-0 z-50 bg-verde-dark/75 backdrop-blur-sm flex items-center justify-center p-4"
   >
     <div class="faq-modal-card w-full max-w-2xl bg-crema rounded-3xl p-2.5 border-2 border-dorado shadow-2xl">
-      <div class="rounded-[20px] border border-cobre/30 card-texture p-6 sm:p-9 relative max-h-[82vh] overflow-y-auto">
+      <div class="rounded-[20px] border border-cobre/30 card-texture p-6 sm:p-9 relative max-h-[82vh] overflow-y-auto modal-scrollbar">
         <span class="sticky top-0 float-right -mt-1 -mr-1 z-10">
           <button
             id="sobre-mi-modal-close"
