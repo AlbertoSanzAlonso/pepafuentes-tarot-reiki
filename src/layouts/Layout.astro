@@ -48,6 +48,14 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
     <link rel="preload" href="/fonts/cormorant-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/plus-jakarta-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      as="image"
+      href="/images/watermarks/watermark-4.webp"
+      imagesrcset="/images/watermarks/watermark-4-800w.webp 800w, /images/watermarks/watermark-4.webp 1600w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
     <script is:inline>
       try {
         if (
@@ -76,16 +84,26 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
     <header id="main-header" class="sticky top-0 z-40 bg-verde/95 backdrop-blur-md border-b border-dorado/25 shadow-sm transition-all duration-300">
       <div class="absolute inset-0 overflow-hidden pointer-events-none">
         <img
+          id="header-watermark"
           src="/images/watermarks/watermark-4.webp"
           srcset="/images/watermarks/watermark-4-800w.webp 800w, /images/watermarks/watermark-4.webp 1600w"
           sizes="100vw"
           width="1600"
           height="1200"
-          decoding="async"
+          fetchpriority="high"
+          decoding="sync"
           alt=""
           aria-hidden="true"
-          class="w-full h-full object-cover opacity-[0.12] mix-blend-luminosity select-none"
+          style="opacity: 0; transition: opacity 350ms ease-out;"
+          onload="this.style.opacity='0.12'"
+          class="w-full h-full object-cover mix-blend-luminosity select-none"
         />
+        <script is:inline>
+          (function () {
+            var img = document.getElementById('header-watermark');
+            if (img && img.complete) img.style.opacity = '0.12';
+          })();
+        </script>
       </div>
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-2 relative z-10">
         <a href="/#inicio" class="flex items-center gap-2 sm:gap-3 group min-w-0">
