@@ -73,10 +73,31 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     <div class="bg-crema rounded-3xl shadow-xl border border-cobre/20 overflow-hidden">
       <div class="grid grid-cols-1 lg:grid-cols-12">
         <!-- Left: Interactive Form -->
-        <div class="lg:col-span-8 p-6 sm:p-10">
+        <div class="lg:col-span-8 p-5 sm:p-10">
+          <!-- Mobile Card Step Indicator -->
+          <div id="mobile-step-header" class="lg:hidden mb-5">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span id="mobile-step-label" class="text-[11px] font-bold uppercase tracking-[0.2em] text-cobre">
+                Carta I de V · Servicio
+              </span>
+              <span class="text-dorado text-sm" aria-hidden="true">✦</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5" aria-hidden="true">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <div
+                  data-step-dot={n}
+                  class={`h-1.5 rounded-full transition-all duration-300 ${n === 1 ? 'bg-verde' : 'bg-cobre/20'}`}
+                ></div>
+              ))}
+            </div>
+          </div>
+
           <form id="booking-form" class="space-y-8">
             <!-- 1. Service Selection -->
-            <div>
+            <div
+              data-step="1"
+              class="booking-step rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+            >
               <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-3">
                 1. Elige tu servicio
               </label>
@@ -125,10 +146,23 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                   );
                 })}
               </div>
+              <div class="mt-5 flex justify-end lg:hidden">
+                <button
+                  type="button"
+                  data-next-step="2"
+                  class="booking-next-btn inline-flex items-center gap-2 bg-verde hover:bg-verde-light text-crema text-xs font-semibold px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+                >
+                  <span>Siguiente carta</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
             </div>
 
             <!-- 2. Modality -->
-            <div>
+            <div
+              data-step="2"
+              class="booking-step hidden lg:block rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+            >
               <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-3">
                 2. Modalidad
               </label>
@@ -153,36 +187,80 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               <p id="advance-notice" class="text-xs text-cobre mt-2 font-medium">
                 Antelación mínima: 4 horas para Tarot online.
               </p>
+              <div class="mt-5 flex items-center justify-between gap-3 lg:hidden">
+                <button
+                  type="button"
+                  data-prev-step="1"
+                  class="booking-prev-btn inline-flex items-center gap-1.5 border border-cobre/35 text-verde text-xs font-semibold px-4 py-2.5 rounded-full transition-colors cursor-pointer"
+                >
+                  <span aria-hidden="true">←</span>
+                  <span>Anterior</span>
+                </button>
+                <button
+                  type="button"
+                  data-next-step="3"
+                  class="booking-next-btn inline-flex items-center gap-2 bg-verde hover:bg-verde-light text-crema text-xs font-semibold px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+                >
+                  <span>Siguiente carta</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
             </div>
 
             <!-- 3. Date & Time -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div>
-                <label for="booking-date" class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2">
-                  3. Elige el día
-                </label>
-                <select
-                  id="booking-date"
-                  class="w-full rounded-xl border-2 border-cobre/25 bg-crema-dark/30 px-4 py-3 text-sm text-verde font-medium focus:border-verde focus:outline-none"
-                ></select>
-              </div>
-
-              <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2">
-                  4. Elige la hora
-                </label>
-                <div id="time-slots" class="grid grid-cols-3 gap-2 max-h-44 overflow-y-auto pr-1">
-                  <!-- Populated by JS -->
+            <div
+              data-step="3"
+              class="booking-step hidden lg:block rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+            >
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                  <label for="booking-date" class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2">
+                    3. Elige el día
+                  </label>
+                  <select
+                    id="booking-date"
+                    class="w-full rounded-xl border-2 border-cobre/25 bg-crema-dark/30 px-4 py-3 text-sm text-verde font-medium focus:border-verde focus:outline-none"
+                  ></select>
                 </div>
-                <p id="no-slots-msg" class="hidden text-xs text-granate mt-2">
-                  No quedan huecos disponibles para este día con la antelación mínima requerida. Prueba otro día.
-                </p>
-                <p id="timezone-notice" class="text-[11px] text-verde/70 mt-1.5"></p>
+
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2">
+                    4. Elige la hora
+                  </label>
+                  <div id="time-slots" class="grid grid-cols-3 gap-2 max-h-44 overflow-y-auto pr-1">
+                    <!-- Populated by JS -->
+                  </div>
+                  <p id="no-slots-msg" class="hidden text-xs text-granate mt-2">
+                    No quedan huecos disponibles para este día con la antelación mínima requerida. Prueba otro día.
+                  </p>
+                  <p id="timezone-notice" class="text-[11px] text-verde/70 mt-1.5"></p>
+                </div>
+              </div>
+              <div class="mt-5 flex items-center justify-between gap-3 lg:hidden">
+                <button
+                  type="button"
+                  data-prev-step="2"
+                  class="booking-prev-btn inline-flex items-center gap-1.5 border border-cobre/35 text-verde text-xs font-semibold px-4 py-2.5 rounded-full transition-colors cursor-pointer"
+                >
+                  <span aria-hidden="true">←</span>
+                  <span>Anterior</span>
+                </button>
+                <button
+                  type="button"
+                  data-next-step="4"
+                  class="booking-next-btn inline-flex items-center gap-2 bg-verde hover:bg-verde-light text-crema text-xs font-semibold px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+                >
+                  <span>Siguiente carta</span>
+                  <span aria-hidden="true">→</span>
+                </button>
               </div>
             </div>
 
             <!-- 4. Client Details -->
-            <div class="space-y-4 pt-2 border-t border-cobre/15">
+            <div
+              data-step="4"
+              class="booking-step hidden lg:block space-y-4 rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:border-t lg:border-cobre/15 lg:bg-transparent lg:p-0 lg:pt-2 lg:shadow-none"
+            >
               <label class="block text-xs font-bold uppercase tracking-wider text-cobre">
                 5. Tus datos
               </label>
@@ -229,75 +307,110 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                   />
                 </div>
               </div>
+              <div class="pt-2 flex items-center justify-between gap-3 lg:hidden">
+                <button
+                  type="button"
+                  data-prev-step="3"
+                  class="booking-prev-btn inline-flex items-center gap-1.5 border border-cobre/35 text-verde text-xs font-semibold px-4 py-2.5 rounded-full transition-colors cursor-pointer"
+                >
+                  <span aria-hidden="true">←</span>
+                  <span>Anterior</span>
+                </button>
+                <button
+                  type="button"
+                  data-next-step="5"
+                  class="booking-next-btn inline-flex items-center gap-2 bg-verde hover:bg-verde-light text-crema text-xs font-semibold px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+                >
+                  <span>Siguiente carta</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
             </div>
 
-            <!-- 5. Payment Method -->
-            <div class="space-y-3 pt-2 border-t border-cobre/15">
-              <label class="block text-xs font-bold uppercase tracking-wider text-cobre">
-                6. Método de pago {pricingContext.isInternational ? '(cobro en euros)' : ''}
-              </label>
-              <div
-                class={`grid grid-cols-1 gap-3 ${pricingContext.isInternational ? 'sm:grid-cols-2' : 'sm:grid-cols-4'}`}
-                id="payment-options"
-              >
-                {!pricingContext.isInternational && (
+            <!-- 5. Payment Method & Confirm -->
+            <div
+              data-step="5"
+              class="booking-step hidden lg:block space-y-6 rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+            >
+              <div class="space-y-3 lg:pt-2 lg:border-t lg:border-cobre/15">
+                <label class="block text-xs font-bold uppercase tracking-wider text-cobre">
+                  6. Método de pago {pricingContext.isInternational ? '(cobro en euros)' : ''}
+                </label>
+                <div
+                  class={`grid grid-cols-1 gap-3 ${pricingContext.isInternational ? 'sm:grid-cols-2' : 'sm:grid-cols-4'}`}
+                  id="payment-options"
+                >
+                  {!pricingContext.isInternational && (
+                    <button
+                      type="button"
+                      data-payment="bizum"
+                      class="payment-btn py-3 px-3 rounded-xl border-2 border-verde bg-verde text-crema text-sm font-semibold transition-all cursor-pointer"
+                    >
+                      Bizum
+                    </button>
+                  )}
                   <button
                     type="button"
-                    data-payment="bizum"
-                    class="payment-btn py-3 px-3 rounded-xl border-2 border-verde bg-verde text-crema text-sm font-semibold transition-all cursor-pointer"
+                    data-payment="tarjeta"
+                    class={`payment-btn py-3 px-3 rounded-xl border-2 text-sm font-semibold transition-all cursor-pointer ${
+                      pricingContext.isInternational
+                        ? 'border-verde bg-verde text-crema'
+                        : 'border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre'
+                    }`}
                   >
-                    Bizum
+                    Tarjeta
                   </button>
-                )}
-                <button
-                  type="button"
-                  data-payment="tarjeta"
-                  class={`payment-btn py-3 px-3 rounded-xl border-2 text-sm font-semibold transition-all cursor-pointer ${
-                    pricingContext.isInternational
-                      ? 'border-verde bg-verde text-crema'
-                      : 'border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre'
-                  }`}
-                >
-                  Tarjeta
-                </button>
-                <button
-                  type="button"
-                  data-payment="paypal"
-                  class="payment-btn py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde text-sm font-semibold hover:border-cobre transition-all cursor-pointer"
-                >
-                  PayPal
-                </button>
-                {!pricingContext.isInternational && (
                   <button
                     type="button"
-                    data-payment="transferencia"
+                    data-payment="paypal"
                     class="payment-btn py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde text-sm font-semibold hover:border-cobre transition-all cursor-pointer"
                   >
-                    Transferencia
+                    PayPal
                   </button>
+                  {!pricingContext.isInternational && (
+                    <button
+                      type="button"
+                      data-payment="transferencia"
+                      class="payment-btn py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde text-sm font-semibold hover:border-cobre transition-all cursor-pointer"
+                    >
+                      Transferencia
+                    </button>
+                  )}
+                </div>
+                {pricingContext.isInternational && (
+                  <p class="text-[11px] text-verde/70">
+                    Bizum solo está disponible en España. El cobro se realiza en euros y tu banco o PayPal aplica el cambio del día.
+                  </p>
                 )}
               </div>
-              {pricingContext.isInternational && (
-                <p class="text-[11px] text-verde/70">
-                  Bizum solo está disponible en España. El cobro se realiza en euros y tu banco o PayPal aplica el cambio del día.
-                </p>
-              )}
+
+              <!-- Policy -->
+              <label class="flex items-start gap-3 text-xs text-verde/80 cursor-pointer">
+                <input id="policy-check" type="checkbox" required class="mt-0.5 accent-verde w-4 h-4 rounded" />
+                <span>
+                  Acepto la política de cancelación: cambio de día gratuito hasta 24 horas antes. Con menos de 24 horas, o si no me presento, no se devuelve el importe.
+                </span>
+              </label>
+
+              <div class="space-y-3">
+                <button
+                  type="submit"
+                  class="w-full bg-cobre hover:bg-cobre-light text-crema font-semibold py-4 rounded-full text-base shadow-lg hover:shadow-xl transition-all cursor-pointer"
+                >
+                  Confirmar y pagar reserva · <span id="btn-price">{initialDisplayPrice}</span>
+                </button>
+                <div class="flex justify-start lg:hidden">
+                  <button
+                    type="button"
+                    data-prev-step="4"
+                    class="booking-prev-btn inline-flex items-center gap-1.5 border border-cobre/35 text-verde text-xs font-semibold px-4 py-2.5 rounded-full transition-colors cursor-pointer"
+                  >
+                    <span aria-hidden="true">←</span>
+                    <span>Anterior</span>
+                  </button>
+                </div>
+              </div>
             </div>
-
-            <!-- Policy -->
-            <label class="flex items-start gap-3 text-xs text-verde/80 cursor-pointer">
-              <input id="policy-check" type="checkbox" required class="mt-0.5 accent-verde w-4 h-4 rounded" />
-              <span>
-                Acepto la política de cancelación: cambio de día gratuito hasta 24 horas antes. Con menos de 24 horas, o si no me presento, no se devuelve el importe.
-              </span>
-            </label>
-
-            <button
-              type="submit"
-              class="w-full bg-cobre hover:bg-cobre-light text-crema font-semibold py-4 rounded-full text-base shadow-lg hover:shadow-xl transition-all cursor-pointer"
-            >
-              Confirmar y pagar reserva · <span id="btn-price">{initialDisplayPrice}</span>
-            </button>
           </form>
 
           <!-- Confirmation State -->
@@ -638,9 +751,77 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     }
   }
 
+  // Mobile step-by-step card controller
+  const STEP_LABELS = [
+    'Carta I de V · Servicio',
+    'Carta II de V · Modalidad',
+    'Carta III de V · Día y hora',
+    'Carta IV de V · Tus datos',
+    'Carta V de V · Pago y reserva',
+  ];
+  const mobileStepHeader = document.getElementById('mobile-step-header');
+  const mobileStepLabel = document.getElementById('mobile-step-label');
+  const stepContainers = document.querySelectorAll<HTMLElement>('.booking-step');
+  const stepDots = document.querySelectorAll<HTMLElement>('[data-step-dot]');
+  let currentMobileStep = 1;
+
+  function goToStep(step: number) {
+    currentMobileStep = Math.max(1, Math.min(5, step));
+    stepContainers.forEach((el) => {
+      const s = Number(el.dataset.step);
+      if (s === currentMobileStep) {
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    });
+    if (mobileStepLabel) {
+      mobileStepLabel.textContent = STEP_LABELS[currentMobileStep - 1] || '';
+    }
+    stepDots.forEach((dot) => {
+      const n = Number(dot.dataset.stepDot);
+      dot.className = `h-1.5 rounded-full transition-all duration-300 ${
+        n <= currentMobileStep ? 'bg-verde' : 'bg-cobre/20'
+      }`;
+    });
+  }
+
+  function validateStep(step: number): boolean {
+    if (step === 3 && !selectedTime) {
+      alert('Por favor, selecciona una hora disponible.');
+      return false;
+    }
+    if (step === 4) {
+      const ids = ['client-name', 'client-email', 'client-phone'];
+      if (selectedService.requiresBirth) ids.push('client-birthdate');
+      for (const id of ids) {
+        const input = document.getElementById(id) as HTMLInputElement | null;
+        if (input && !input.reportValidity()) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.booking-next-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = Number(btn.dataset.nextStep || 1);
+      if (!validateStep(currentMobileStep)) return;
+      goToStep(next);
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('.booking-prev-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const prev = Number(btn.dataset.prevStep || 1);
+      goToStep(prev);
+    });
+  });
+
   // Service click
   serviceBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
       const el = btn as HTMLElement;
       serviceBtns.forEach((b) => {
         b.className = 'service-btn text-left p-4 rounded-2xl border-2 transition-all cursor-pointer border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre';
@@ -684,6 +865,10 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
       renderTimeSlots();
       updateSummary();
+
+      if (window.innerWidth < 1024 && e.isTrusted) {
+        window.setTimeout(() => goToStep(2), 200);
+      }
     });
   });
 
@@ -706,10 +891,13 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   }
 
   modalityBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
       const el = btn as HTMLButtonElement;
       if (el.disabled) return;
       selectModality(el.dataset.modality!);
+      if (window.innerWidth < 1024 && e.isTrusted) {
+        window.setTimeout(() => goToStep(3), 200);
+      }
     });
   });
 
@@ -744,6 +932,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     document.getElementById('confirmation-ref')!.textContent = `Referencia de reserva: ${ref}`;
 
     bookingForm.classList.add('hidden');
+    mobileStepHeader?.classList.add('hidden');
     confirmationBox.classList.remove('hidden');
   });
 
@@ -751,6 +940,8 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     bookingForm.reset();
     confirmationBox.classList.add('hidden');
     bookingForm.classList.remove('hidden');
+    mobileStepHeader?.classList.remove('hidden');
+    goToStep(1);
     renderTimeSlots();
   });
 
@@ -758,6 +949,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     const serviceId = (e as CustomEvent<string>).detail;
     const targetBtn = document.querySelector(`.service-btn[data-service-id="${serviceId}"]`) as HTMLElement | null;
     targetBtn?.click();
+    if (window.innerWidth < 1024) {
+      goToStep(2);
+    }
   });
 
   populateDates();

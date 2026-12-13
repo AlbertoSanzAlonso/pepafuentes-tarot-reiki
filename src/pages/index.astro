@@ -444,16 +444,23 @@ const pricingContext = {
             priceRegular: w.priceRegular,
             waHref: `https://wa.me/34663885683?text=${waText}`,
           });
+          const isLast = idx === WORKSHOPS_2027.length - 1;
           return (
             <div class="faq-card group bg-crema rounded-2xl p-1.5 border border-dorado/50 shadow-[0_-8px_22px_-8px_rgba(15,53,33,0.16)]">
               <div class="rounded-xl border border-cobre/25 card-texture relative overflow-hidden">
                 <span class="absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-dorado/70 pointer-events-none"></span>
                 <span class="absolute top-2 right-2 w-2.5 h-2.5 border-t border-r border-dorado/70 pointer-events-none"></span>
+                {isLast && (
+                  <>
+                    <span class="absolute bottom-2 left-2 w-2.5 h-2.5 border-b border-l border-dorado/70 pointer-events-none"></span>
+                    <span class="absolute bottom-2 right-2 w-2.5 h-2.5 border-b border-r border-dorado/70 pointer-events-none"></span>
+                  </>
+                )}
 
                 <button
                   type="button"
                   data-workshop={payload}
-                  class="workshop-trigger w-full flex items-center justify-between gap-4 px-5 pt-5 pb-7 text-left cursor-pointer"
+                  class={`workshop-trigger w-full flex items-center justify-between gap-4 px-5 text-left cursor-pointer ${isLast ? 'py-8 min-h-[144px]' : 'pt-5 pb-7'}`}
                 >
                   <span class="flex items-start gap-3 min-w-0">
                     <span class="text-xs font-sans font-bold tracking-[0.2em] text-cobre/85 mt-1.5 shrink-0">
@@ -466,6 +473,11 @@ const pricingContext = {
                       <span class="block text-xs font-medium text-cobre/85 mt-1">
                         {w.dateDisplay} · {w.priceEarly} €
                       </span>
+                      {isLast && (
+                        <span class="inline-block mt-2.5 text-[11px] font-semibold tracking-[0.16em] uppercase text-verde/65">
+                          Pulsa para ver el taller completo
+                        </span>
+                      )}
                     </span>
                   </span>
                   <span class="text-cobre text-xl shrink-0 transition-transform duration-300 group-hover:translate-x-0.5">✦</span>
@@ -591,31 +603,40 @@ const pricingContext = {
       </div>
 
       <div class="reveal pt-2" id="faq-list">
-        {FAQS.map((faq, idx) => (
-          <div class="faq-card group bg-crema rounded-2xl p-1.5 border border-dorado/50 shadow-[0_-8px_22px_-8px_rgba(15,53,33,0.16)]">
-            <div class="rounded-xl border border-cobre/25 card-texture relative overflow-hidden">
-              <!-- Subtle top corners -->
-              <span class="absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-dorado/70 pointer-events-none"></span>
-              <span class="absolute top-2 right-2 w-2.5 h-2.5 border-t border-r border-dorado/70 pointer-events-none"></span>
+        {FAQS.map((faq, idx) => {
+          const isLast = idx === FAQS.length - 1;
+          return (
+            <div class="faq-card group bg-crema rounded-2xl p-1.5 border border-dorado/50 shadow-[0_-8px_22px_-8px_rgba(15,53,33,0.16)]">
+              <div class="rounded-xl border border-cobre/25 card-texture relative overflow-hidden">
+                <!-- Subtle top corners -->
+                <span class="absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-dorado/70 pointer-events-none"></span>
+                <span class="absolute top-2 right-2 w-2.5 h-2.5 border-t border-r border-dorado/70 pointer-events-none"></span>
+                {isLast && (
+                  <>
+                    <span class="absolute bottom-2 left-2 w-2.5 h-2.5 border-b border-l border-dorado/70 pointer-events-none"></span>
+                    <span class="absolute bottom-2 right-2 w-2.5 h-2.5 border-b border-r border-dorado/70 pointer-events-none"></span>
+                  </>
+                )}
 
-              <button
-                type="button"
-                data-faq-roman={ROMAN_NUMERALS[idx]}
-                data-faq-q={faq.q}
-                data-faq-a={faq.a}
-                class="faq-trigger w-full flex items-center justify-between gap-4 px-6 pt-5 pb-7 text-left cursor-pointer font-serif text-xl sm:text-2xl font-semibold text-verde group-hover:text-cobre transition-colors duration-300"
-              >
-                <span class="flex items-center gap-3">
-                  <span class="text-xs font-sans font-bold tracking-[0.2em] text-cobre/80">
-                    {ROMAN_NUMERALS[idx]}
+                <button
+                  type="button"
+                  data-faq-roman={ROMAN_NUMERALS[idx]}
+                  data-faq-q={faq.q}
+                  data-faq-a={faq.a}
+                  class={`faq-trigger w-full flex items-center justify-between gap-4 px-6 text-left cursor-pointer font-serif text-xl sm:text-2xl font-semibold text-verde group-hover:text-cobre transition-colors duration-300 ${isLast ? 'py-8 min-h-[132px]' : 'pt-5 pb-7'}`}
+                >
+                  <span class="flex items-center gap-3">
+                    <span class="text-xs font-sans font-bold tracking-[0.2em] text-cobre/80">
+                      {ROMAN_NUMERALS[idx]}
+                    </span>
+                    <span>{faq.q}</span>
                   </span>
-                  <span>{faq.q}</span>
-                </span>
-                <span class="text-cobre text-xl shrink-0 transition-transform duration-300 group-hover:translate-x-0.5">✦</span>
-              </button>
+                  <span class="text-cobre text-xl shrink-0 transition-transform duration-300 group-hover:translate-x-0.5">✦</span>
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   </section>
