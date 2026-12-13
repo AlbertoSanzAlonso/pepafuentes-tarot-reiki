@@ -2,7 +2,7 @@
 import { SERVICES } from '../data/catalog';
 import {
   getEffectivePriceEur,
-  formatApproxLocalCurrency,
+  formatLocalAmount,
   type CurrencyConfig,
 } from '../lib/geoPricing';
 
@@ -37,10 +37,11 @@ const initialPriceEur = getEffectivePriceEur(
   pricingContext.isInternational,
   'online'
 );
-const initialApproxLocal =
+const initialLocalAmount =
   pricingContext.isInternational && pricingContext.currency
-    ? formatApproxLocalCurrency(initialPriceEur, pricingContext.currency, pricingContext.liveRate)
+    ? formatLocalAmount(initialPriceEur, pricingContext.currency, pricingContext.liveRate)
     : null;
+const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 ---
 
 <section
@@ -79,8 +80,8 @@ const initialApproxLocal =
               <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-3">
                 1. Elige tu servicio
               </label>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="service-options">
-                {SERVICES.map((service, idx) => {
+              <div class={`grid grid-cols-1 gap-3 ${pricingContext.isInternational ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`} id="service-options">
+                {SERVICES.filter((s) => !pricingContext.isInternational || s.modalities.includes('online')).map((service, idx) => {
                   const defaultMod = service.modalities.includes('online') ? 'online' : 'presencial';
                   const onlineEur = getEffectivePriceEur(
                     service.id,
@@ -89,6 +90,10 @@ const initialApproxLocal =
                     defaultMod
                   );
                   const presencialEur = service.price;
+                  const cardLocal =
+                    pricingContext.isInternational && service.id.startsWith('tarot-') && pricingContext.currency
+                      ? formatLocalAmount(onlineEur, pricingContext.currency, pricingContext.liveRate)
+                      : null;
 
                   return (
                     <button
@@ -109,10 +114,12 @@ const initialApproxLocal =
                     >
                       <div class="flex items-center justify-between gap-2 mb-1">
                         <span class="font-serif text-lg font-semibold leading-tight">{service.name.split('·')[0]}</span>
-                        <span class="font-bold text-dorado text-lg service-card-price">{onlineEur} €</span>
+                        <span class="font-bold text-dorado text-base sm:text-lg service-card-price whitespace-nowrap">
+                          {cardLocal || `${onlineEur} €`}
+                        </span>
                       </div>
                       <p class={`text-xs ${idx === 0 ? 'text-crema/80' : 'text-verde/70'}`}>
-                        {service.durationMinutes} min · {service.modalities.length === 2 ? 'Online / Presencial' : 'Solo Presencial'}
+                        {service.durationMinutes} min · {pricingContext.isInternational ? 'Online' : service.modalities.length === 2 ? 'Online / Presencial' : 'Solo Presencial'}
                       </p>
                     </button>
                   );
@@ -125,7 +132,7 @@ const initialApproxLocal =
               <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-3">
                 2. Modalidad
               </label>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="modality-options">
+              <div class={`grid grid-cols-1 gap-3 ${pricingContext.isInternational ? '' : 'sm:grid-cols-2'}`} id="modality-options">
                 <button
                   type="button"
                   data-modality="online"
@@ -133,13 +140,15 @@ const initialApproxLocal =
                 >
                   Online (Zoom / Videollamada)
                 </button>
-                <button
-                  type="button"
-                  data-modality="presencial"
-                  class="modality-btn py-3 px-4 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde font-medium text-sm hover:border-cobre transition-all cursor-pointer"
-                >
-                  Presencial (Alhaurín de la Torre)
-                </button>
+                {!pricingContext.isInternational && (
+                  <button
+                    type="button"
+                    data-modality="presencial"
+                    class="modality-btn py-3 px-4 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde font-medium text-sm hover:border-cobre transition-all cursor-pointer"
+                  >
+                    Presencial (Alhaurín de la Torre)
+                  </button>
+                )}
               </div>
               <p id="advance-notice" class="text-xs text-cobre mt-2 font-medium">
                 Antelación mínima: 4 horas para Tarot online.
@@ -287,7 +296,7 @@ const initialApproxLocal =
               type="submit"
               class="w-full bg-cobre hover:bg-cobre-light text-crema font-semibold py-4 rounded-full text-base shadow-lg hover:shadow-xl transition-all cursor-pointer"
             >
-              Confirmar y pagar reserva · <span id="btn-price">{initialPriceEur}</span> €
+              Confirmar y pagar reserva · <span id="btn-price">{initialDisplayPrice}</span>
             </button>
           </form>
 
@@ -342,12 +351,12 @@ const initialApproxLocal =
           </div>
 
           <div class="mt-8 pt-6 border-t border-crema/15">
-            <div class="flex items-baseline justify-between mb-1">
+            <div class="flex items-baseline justify-between mb-1 gap-2">
               <span class="text-crema/80 text-sm">Total a pagar</span>
-              <span class="font-serif text-4xl font-semibold text-dorado"><span id="summary-price">{initialPriceEur}</span> €</span>
+              <span class="font-serif text-3xl sm:text-4xl font-semibold text-dorado text-right"><span id="summary-price">{initialDisplayPrice}</span></span>
             </div>
-            <p id="summary-approx-local" class={`text-xs text-dorado/90 text-right mb-2 ${initialApproxLocal ? '' : 'hidden'}`}>
-              {initialApproxLocal ? `${initialApproxLocal} (orientativo)` : ''}
+            <p id="summary-approx-local" class={`text-xs text-dorado/90 text-right mb-2 ${initialLocalAmount ? '' : 'hidden'}`}>
+              {initialLocalAmount ? `aprox. · cobro en euros (${initialPriceEur} €)` : ''}
             </p>
             {pricingContext.taxNotice && (
               <p class="text-[11px] text-crema/75 leading-snug mb-2">
@@ -394,7 +403,7 @@ const initialApproxLocal =
     const rate = pricingContext.liveRate && pricingContext.liveRate > 0 ? pricingContext.liveRate : fallbackRate;
     const rounded = Math.round((eurAmount * rate) / roundStep) * roundStep;
     const formatted = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(rounded);
-    return `aprox. ${formatted} ${code} (orientativo)`;
+    return `${formatted} ${code}`;
   }
 
   function getMadridUtcOffsetMinutes(date: Date): number {
@@ -605,17 +614,22 @@ const initialApproxLocal =
       dateSelect.options[dateSelect.selectedIndex]?.textContent || '—';
     document.getElementById('summary-time')!.textContent = selectedTimeLabel || selectedTime || '—';
     document.getElementById('summary-payment')!.textContent = getPaymentLabel(selectedPayment);
-    document.getElementById('summary-price')!.textContent = String(activePrice);
-    document.getElementById('btn-price')!.textContent = String(activePrice);
+    const showLocal =
+      pricingContext.isInternational &&
+      pricingContext.currency &&
+      selectedModality === 'online' &&
+      selectedService.id.startsWith('tarot-');
+
+    const localStr = showLocal ? formatApproxLocal(activePrice) : '';
+    const displayPrice = localStr || `${activePrice} €`;
+
+    document.getElementById('summary-price')!.textContent = displayPrice;
+    document.getElementById('btn-price')!.textContent = displayPrice;
 
     const approxEl = document.getElementById('summary-approx-local');
     if (approxEl) {
-      const approxText =
-        selectedModality === 'online' && selectedService.id.startsWith('tarot-')
-          ? formatApproxLocal(activePrice)
-          : '';
-      if (approxText) {
-        approxEl.textContent = approxText;
+      if (localStr) {
+        approxEl.textContent = `aprox. · cobro en euros (${activePrice} €)`;
         approxEl.classList.remove('hidden');
       } else {
         approxEl.textContent = '';

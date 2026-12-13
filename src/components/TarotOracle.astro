@@ -15,7 +15,8 @@
       </p>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-8 max-w-4xl mx-auto reveal" id="oracle-cards">
+    <!-- Desktop 3-Column 3D Flip Cards -->
+    <div class="hidden sm:grid sm:grid-cols-3 gap-6 sm:gap-8 max-w-4xl mx-auto reveal" id="oracle-cards">
       {[0, 1, 2].map((index) => (
         <div class="tarot-scene h-80 sm:h-96">
           <button
@@ -83,6 +84,78 @@
       ))}
     </div>
 
+    <!-- Mobile Stacked Deck (FAQ-style) -->
+    <div class="sm:hidden reveal pt-2 max-w-[300px] mx-auto" id="oracle-mobile-deck">
+      {[0, 1, 2].map((index) => {
+        const isLast = index === 2;
+        const roman = index === 0 ? 'I' : index === 1 ? 'II' : 'III';
+        return (
+          <div class="faq-card group bg-verde rounded-2xl p-1.5 border border-dorado/70 shadow-[0_-8px_22px_-8px_rgba(15,53,33,0.32)] transition-all duration-300">
+            <div class="rounded-xl border border-dorado/35 bg-gradient-to-b from-verde-light/35 via-verde to-verde-dark/85 relative overflow-hidden">
+              <span class="absolute top-2 left-2 w-2.5 h-2.5 border-t border-l border-dorado/70 pointer-events-none"></span>
+              <span class="absolute top-2 right-2 w-2.5 h-2.5 border-t border-r border-dorado/70 pointer-events-none"></span>
+              {isLast && (
+                <>
+                  <span class="absolute bottom-2 left-2 w-2.5 h-2.5 border-b border-l border-dorado/70 pointer-events-none"></span>
+                  <span class="absolute bottom-2 right-2 w-2.5 h-2.5 border-b border-r border-dorado/70 pointer-events-none"></span>
+                </>
+              )}
+
+              {isLast ? (
+                <button
+                  type="button"
+                  data-card-index={index}
+                  aria-label={`Elegir carta ${index + 1}`}
+                  class="oracle-mobile-card-btn w-full h-72 flex flex-col items-center justify-between py-6 px-4 text-center cursor-pointer"
+                >
+                  <span class="text-[10px] tracking-[0.3em] uppercase text-dorado/85 font-semibold">
+                    {roman}
+                  </span>
+
+                  <div class="flex flex-col items-center gap-3.5">
+                    <img
+                      src="/images/logo-pepa-fuentes.png"
+                      alt=""
+                      aria-hidden="true"
+                      class="w-24 h-24 rounded-full object-contain opacity-90 group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <span class="font-serif italic text-crema/90 group-hover:text-dorado text-base transition-colors">
+                      Carta {roman} · Pulsa para revelar
+                    </span>
+                  </div>
+
+                  <span class="text-dorado/80 text-xs">✦</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  data-card-index={index}
+                  aria-label={`Elegir carta ${index + 1}`}
+                  class="oracle-mobile-card-btn w-full flex items-center justify-between gap-3 px-4 pt-4 pb-6 text-left cursor-pointer"
+                >
+                  <span class="flex items-center gap-3">
+                    <span class="text-[11px] font-sans font-bold tracking-[0.2em] text-dorado">
+                      {roman}
+                    </span>
+                    <img
+                      src="/images/logo-pepa-fuentes.png"
+                      alt=""
+                      aria-hidden="true"
+                      class="w-7 h-7 rounded-full object-contain opacity-90 shrink-0"
+                    />
+                    <span class="font-serif italic text-lg text-crema group-hover:text-dorado transition-colors">
+                      Carta {roman} · Pulsa para revelar
+                    </span>
+                  </span>
+                  <span class="text-dorado text-base shrink-0 transition-transform duration-300 group-hover:translate-x-0.5">✦</span>
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+
     <!-- Action Bar after revealing -->
     <div id="oracle-actions" class="hidden mt-10 text-center space-y-4">
       <p class="font-serif italic text-lg text-verde/90">
@@ -106,6 +179,58 @@
     </div>
   </div>
 </section>
+
+<!-- Extracted Oracle Card Modal (Mobile) -->
+<div
+  id="oracle-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="oracle-modal-title"
+  class="faq-modal fixed inset-0 z-50 bg-verde-dark/75 backdrop-blur-sm flex items-center justify-center p-4"
+>
+  <div class="faq-modal-card w-full max-w-md bg-crema rounded-3xl p-2.5 border-2 border-dorado shadow-2xl">
+    <div class="rounded-[20px] border border-cobre/30 card-texture p-7 relative text-center">
+      <span class="absolute top-3 left-3 w-3.5 h-3.5 border-t border-l border-dorado/80 pointer-events-none"></span>
+      <span class="absolute top-3 right-3 w-3.5 h-3.5 border-t border-r border-dorado/80 pointer-events-none"></span>
+      <span class="absolute bottom-3 left-3 w-3.5 h-3.5 border-b border-l border-dorado/80 pointer-events-none"></span>
+      <span class="absolute bottom-3 right-3 w-3.5 h-3.5 border-b border-r border-dorado/80 pointer-events-none"></span>
+
+      <div class="flex items-center justify-between mb-5">
+        <span id="oracle-modal-roman" class="text-xs font-bold tracking-[0.25em] uppercase text-cobre">XVII</span>
+        <button
+          id="oracle-modal-close"
+          type="button"
+          aria-label="Cerrar carta"
+          class="w-8 h-8 rounded-full border border-cobre/25 hover:border-verde text-verde/70 hover:text-verde flex items-center justify-center transition-colors cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <h3 id="oracle-modal-title" class="font-serif text-3xl font-semibold text-verde mb-3"></h3>
+      <div class="w-12 h-px bg-dorado mx-auto mb-4"></div>
+      <p id="oracle-modal-message" class="text-sm text-verde/85 leading-relaxed mb-5"></p>
+      <span id="oracle-modal-keyword" class="inline-block text-[11px] tracking-[0.22em] uppercase text-cobre font-semibold mb-6"></span>
+
+      <div class="pt-4 border-t border-cobre/15 flex flex-col gap-2.5">
+        <a
+          id="oracle-modal-book"
+          href="#reservar"
+          class="inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-xs font-semibold px-6 py-3 rounded-full transition-colors shadow-sm"
+        >
+          Reservar lectura de Tarot
+        </a>
+        <button
+          id="oracle-modal-reset"
+          type="button"
+          class="inline-flex items-center justify-center border border-cobre/40 hover:border-verde text-verde text-xs font-semibold px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+        >
+          Barajar de nuevo
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
   const DECK = [
@@ -148,9 +273,16 @@
   ];
 
   const cards = document.querySelectorAll('.oracle-card-btn');
+  const mobileCards = document.querySelectorAll<HTMLButtonElement>('.oracle-mobile-card-btn');
   const actionsBox = document.getElementById('oracle-actions');
   const resetBtn = document.getElementById('oracle-reset');
+  const oracleModal = document.getElementById('oracle-modal');
+  const oracleModalRoman = document.getElementById('oracle-modal-roman');
+  const oracleModalTitle = document.getElementById('oracle-modal-title');
+  const oracleModalMessage = document.getElementById('oracle-modal-message');
+  const oracleModalKeyword = document.getElementById('oracle-modal-keyword');
   let hasPicked = false;
+  let pickedIndex: number | null = null;
 
   function shuffleDeck() {
     const copy = [...DECK];
@@ -163,6 +295,22 @@
 
   let currentDraw = shuffleDeck();
 
+  function openOracleModal(idx: number) {
+    const data = currentDraw[idx];
+    if (!data) return;
+    if (oracleModalRoman) oracleModalRoman.textContent = data.roman;
+    if (oracleModalTitle) oracleModalTitle.textContent = data.title;
+    if (oracleModalMessage) oracleModalMessage.textContent = data.message;
+    if (oracleModalKeyword) oracleModalKeyword.textContent = data.keyword;
+    oracleModal?.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeOracleModal() {
+    oracleModal?.classList.remove('is-open');
+    document.body.style.overflow = '';
+  }
+
   function assignCards() {
     cards.forEach((card, idx) => {
       const data = currentDraw[idx];
@@ -170,29 +318,70 @@
       card.querySelector('.oracle-title')!.textContent = data.title;
       card.querySelector('.oracle-message')!.textContent = data.message;
       card.querySelector('.oracle-keyword')!.textContent = data.keyword;
-      card.classList.remove('is-flipped', 'opacity-45', 'scale-95');
+      card.classList.remove('is-flipped', 'opacity-45', 'pointer-events-none');
+      (card as HTMLButtonElement).disabled = false;
+    });
+    mobileCards.forEach((card) => {
+      card.disabled = false;
+      card.classList.remove('pointer-events-none');
+      card.closest('.faq-card')?.classList.remove('opacity-45', 'is-locked', 'pointer-events-none');
     });
     hasPicked = false;
+    pickedIndex = null;
     actionsBox?.classList.add('hidden');
+  }
+
+  function resetOracle() {
+    closeOracleModal();
+    currentDraw = shuffleDeck();
+    assignCards();
   }
 
   cards.forEach((card) => {
     card.addEventListener('click', () => {
       if (hasPicked) return;
       hasPicked = true;
+      pickedIndex = Number(card.getAttribute('data-card-index'));
       card.classList.add('is-flipped');
       cards.forEach((other) => {
         if (other !== card) {
-          other.classList.add('opacity-45', 'scale-95');
+          other.classList.add('opacity-45', 'pointer-events-none');
+          (other as HTMLButtonElement).disabled = true;
         }
       });
       actionsBox?.classList.remove('hidden');
     });
   });
 
-  resetBtn?.addEventListener('click', () => {
-    currentDraw = shuffleDeck();
-    assignCards();
+  mobileCards.forEach((card) => {
+    card.addEventListener('click', () => {
+      const idx = Number(card.dataset.cardIndex ?? 0);
+      if (hasPicked && pickedIndex !== idx) return;
+      if (!hasPicked) {
+        hasPicked = true;
+        pickedIndex = idx;
+        mobileCards.forEach((other) => {
+          if (other !== card) {
+            other.disabled = true;
+            other.classList.add('pointer-events-none');
+            other.closest('.faq-card')?.classList.add('opacity-45', 'is-locked', 'pointer-events-none');
+          }
+        });
+        actionsBox?.classList.remove('hidden');
+      }
+      openOracleModal(idx);
+    });
+  });
+
+  resetBtn?.addEventListener('click', resetOracle);
+  document.getElementById('oracle-modal-reset')?.addEventListener('click', resetOracle);
+  document.getElementById('oracle-modal-close')?.addEventListener('click', closeOracleModal);
+  document.getElementById('oracle-modal-book')?.addEventListener('click', closeOracleModal);
+  oracleModal?.addEventListener('click', (e) => {
+    if (e.target === oracleModal) closeOracleModal();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeOracleModal();
   });
 
   assignCards();

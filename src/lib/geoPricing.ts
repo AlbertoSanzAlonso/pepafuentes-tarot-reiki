@@ -113,9 +113,9 @@ export function getEffectivePriceEur(
 }
 
 /**
- * Formats an approximate local currency equivalent (e.g. "aprox. 53.000 ARS").
+ * Formats a rounded local currency amount (e.g. "53.000 ARS").
  */
-export function formatApproxLocalCurrency(
+export function formatLocalAmount(
   eurAmount: number,
   currency: CurrencyConfig,
   liveRate?: number
@@ -126,5 +126,16 @@ export function formatApproxLocalCurrency(
   const formattedNumber = new Intl.NumberFormat('es-ES', {
     maximumFractionDigits: 0,
   }).format(rounded);
-  return `aprox. ${formattedNumber} ${currency.code}`;
+  return `${formattedNumber} ${currency.code}`;
+}
+
+/**
+ * Formats an approximate local currency equivalent (e.g. "aprox. 53.000 ARS").
+ */
+export function formatApproxLocalCurrency(
+  eurAmount: number,
+  currency: CurrencyConfig,
+  liveRate?: number
+): string {
+  return `aprox. ${formatLocalAmount(eurAmount, currency, liveRate)}`;
 }

@@ -178,7 +178,7 @@
   margin-top: 0;
 }
 
-.faq-card:hover {
+.faq-card:not(.is-locked):hover {
   transform: translateY(-6px);
   border-color: var(--color-dorado);
 }

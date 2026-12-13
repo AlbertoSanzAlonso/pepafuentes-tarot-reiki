@@ -25,9 +25,9 @@ Según las indicaciones de `precios-paises-habla-hispana.pdf`:
 - **Detección automática del país:**
   - En producción (Vercel), lee la cabecera HTTP `x-vercel-ip-country` en SSR (`export const prerender = false` en `src/pages/index.astro`).
   - Incluye un selector manual de país en la sección de precios (`?country=XX`) para usuarios con VPN o pruebas en local.
-- **Tarifas diferenciadas:**
+- **Tarifas y moneda local por país:**
   - **España (`ES`):** `50 €` (1 hora) y `30 €` (media hora), presencial u online; Reiki presencial `70 €`.
-  - **Latinoamérica y EE. UU. (países distintos de `ES`):** Precio especial de `30 €` (1 hora) y `20 €` (media hora) **solo para Tarot online** en la franja de tarde de España (`17:00`–`21:00`).
+  - **Latinoamérica y EE. UU. (países distintos de `ES`):** Muestra los precios directamente en la moneda local del país (`ARS`, `MXN`, `COP`, `PEN`, `CLP`, `UYU`, `USD`), aplicando la tarifa online (`30 €` / `20 €`, cobro final en euros) en la franja de tarde de España (`17:00`–`21:00`).
 - **Actualización automática del tipo de cambio (`src/lib/exchangeRates.ts`):**
   - Consulta la API pública `https://open.er-api.com/v6/latest/EUR` con caché en memoria de **12 horas** y respaldo automático a valores de referencia si la API no responde.
   - Muestra el equivalente aproximado en la moneda local (`aprox. ... ARS / MXN / COP / PEN / CLP / UYU / USD`) siempre como orientativo, ya que **el cobro se realiza en euros**.
