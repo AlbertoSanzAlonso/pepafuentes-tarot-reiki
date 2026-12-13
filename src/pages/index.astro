@@ -50,8 +50,9 @@ const SOBRE_MI_PARAGRAPHS = [
 Astro.response.headers.set('Cache-Control', 'private, no-store, max-age=0');
 Astro.response.headers.set('Vary', 'x-vercel-ip-country');
 
+const queryCountry = Astro.url.searchParams.get('country');
 const vercelCountry = Astro.request.headers.get('x-vercel-ip-country');
-const countryPricing = resolveCountryPricing(vercelCountry || 'ES');
+const countryPricing = resolveCountryPricing(queryCountry || vercelCountry || 'ES');
 const exchangeData = countryPricing.isInternational ? await getExchangeRates() : null;
 const liveRate =
   countryPricing.currency && exchangeData
