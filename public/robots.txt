@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://pepafuentes-tarot-reiki.vercel.app/sitemap.xml
+Agentmap: https://pepafuentes-tarot-reiki.vercel.app/.well-known/ai-catalog.json

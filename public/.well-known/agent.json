@@ -1,0 +1,32 @@
+{
+  "name": "Pepa Fuentes · Tarot y Reiki",
+  "description": "Consultas individuales de Tarot (online y presenciales), sesiones presenciales de Reiki y talleres mensuales 2027 en Alhaurín de la Torre, Málaga.",
+  "url": "https://pepafuentes-tarot-reiki.vercel.app/",
+  "version": "1.0.0",
+  "documentationUrl": "https://pepafuentes-tarot-reiki.vercel.app/llms.txt",
+  "provider": {
+    "organization": "Pepa Fuentes · Tarot y Reiki",
+    "url": "https://pepafuentes-tarot-reiki.vercel.app/"
+  },
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain", "text/html"],
+  "skills": [
+    {
+      "id": "tarot-reiki-info",
+      "name": "Información de servicios y tarifas",
+      "description": "Consulta precios, duración, modalidad (online/presencial) y requisitos de las sesiones de Tarot (30 min / 60 min) y Reiki (75 min).",
+      "tags": ["tarot", "reiki", "precios", "horarios"]
+    },
+    {
+      "id": "talleres-2027",
+      "name": "Ciclo Talleres Mensuales 2027",
+      "description": "Fechas, temáticas (El Viaje de los 6 Arcanos), ubicación en Alhaurín de la Torre y plazas de los talleres mensuales de 2027.",
+      "tags": ["talleres", "2027", "alhaurin-de-la-torre"]
+    }
+  ]
+}

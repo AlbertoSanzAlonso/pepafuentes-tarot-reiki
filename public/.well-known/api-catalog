@@ -1,0 +1,23 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://pepafuentes-tarot-reiki.vercel.app/",
+      "service-doc": [
+        {
+          "href": "https://pepafuentes-tarot-reiki.vercel.app/llms.txt",
+          "type": "text/plain"
+        }
+      ],
+      "describedby": [
+        {
+          "href": "https://pepafuentes-tarot-reiki.vercel.app/.well-known/ai-catalog.json",
+          "type": "application/json"
+        },
+        {
+          "href": "https://pepafuentes-tarot-reiki.vercel.app/.well-known/agent.json",
+          "type": "application/json"
+        }
+      ]
+    }
+  ]
+}

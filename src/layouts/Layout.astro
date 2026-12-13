@@ -14,6 +14,8 @@ const {
 const siteOrigin = Astro.site ?? new URL('https://pepafuentes-tarot-reiki.vercel.app');
 const canonicalURL = new URL(Astro.url.pathname, siteOrigin);
 const ogImageURL = new URL('/images/logo-pepa-fuentes.webp', siteOrigin);
+
+Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-catalog"');
 ---
 
 <!doctype html>
@@ -27,6 +29,7 @@ const ogImageURL = new URL('/images/logo-pepa-fuentes.webp', siteOrigin);
     <link rel="canonical" href={canonicalURL.toString()} />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
+    <link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:site_name" content="Pepa Fuentes · Tarot y Reiki" />
