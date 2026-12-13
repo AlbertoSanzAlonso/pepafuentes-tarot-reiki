@@ -198,76 +198,78 @@ const pricingContext = {
               : null;
 
           return (
-            <article class="foil-card reveal group flex flex-col justify-between bg-crema/95 rounded-3xl p-2.5 border border-dorado/40 shadow-md hover:border-dorado hover:-translate-y-2.5 hover:shadow-[0_24px_48px_-12px_rgba(15,53,33,0.28)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
-              <div class="relative z-10 h-full flex flex-col justify-between rounded-[20px] border border-cobre/25 group-hover:border-dorado/50 p-6 sm:p-7 card-texture transition-colors duration-500">
-                <!-- Ornate golden corners -->
-                <span class="absolute top-2.5 left-2.5 w-3.5 h-3.5 border-t border-l border-dorado/80 pointer-events-none transition-transform duration-500 group-hover:scale-110"></span>
-                <span class="absolute top-2.5 right-2.5 w-3.5 h-3.5 border-t border-r border-dorado/80 pointer-events-none transition-transform duration-500 group-hover:scale-110"></span>
-                <span class="absolute bottom-2.5 left-2.5 w-3.5 h-3.5 border-b border-l border-dorado/80 pointer-events-none transition-transform duration-500 group-hover:scale-110"></span>
-                <span class="absolute bottom-2.5 right-2.5 w-3.5 h-3.5 border-b border-r border-dorado/80 pointer-events-none transition-transform duration-500 group-hover:scale-110"></span>
+            <div class="reveal flex">
+              <article class="foil-card group w-full flex flex-col justify-between bg-crema/95 rounded-3xl p-2.5 border border-dorado/40 shadow-md hover:border-dorado hover:-translate-y-1.5 hover:shadow-[0_20px_40px_-14px_rgba(15,53,33,0.22)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]">
+                <div class="relative z-10 h-full flex flex-col justify-between rounded-[20px] border border-cobre/25 group-hover:border-dorado/50 p-6 sm:p-7 card-texture transition-colors duration-700 ease-out">
+                  <!-- Ornate golden corners -->
+                  <span class="absolute top-2.5 left-2.5 w-3.5 h-3.5 border-t border-l border-dorado/80 pointer-events-none transition-transform duration-700 ease-out group-hover:scale-105"></span>
+                  <span class="absolute top-2.5 right-2.5 w-3.5 h-3.5 border-t border-r border-dorado/80 pointer-events-none transition-transform duration-700 ease-out group-hover:scale-105"></span>
+                  <span class="absolute bottom-2.5 left-2.5 w-3.5 h-3.5 border-b border-l border-dorado/80 pointer-events-none transition-transform duration-700 ease-out group-hover:scale-105"></span>
+                  <span class="absolute bottom-2.5 right-2.5 w-3.5 h-3.5 border-b border-r border-dorado/80 pointer-events-none transition-transform duration-700 ease-out group-hover:scale-105"></span>
 
-                <div>
-                  <div class="flex items-center justify-between gap-2 mb-4">
-                    <span class="text-xs font-bold uppercase tracking-wider text-cobre">
-                      {ROMAN_NUMERALS[idx]} · {service.durationMinutes} min
-                    </span>
-                    {service.badge && (
-                      <span class="px-3 py-1 rounded-full bg-verde text-dorado text-[11px] font-semibold whitespace-nowrap">
-                        {service.badge}
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-4">
+                      <span class="text-xs font-bold uppercase tracking-wider text-cobre">
+                        {ROMAN_NUMERALS[idx]} · {service.durationMinutes} min
                       </span>
-                    )}
-                  </div>
+                      {service.badge && (
+                        <span class="px-3 py-1 rounded-full bg-verde text-dorado text-[11px] font-semibold whitespace-nowrap">
+                          {service.badge}
+                        </span>
+                      )}
+                    </div>
 
-                  <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-verde group-hover:text-cobre transition-colors duration-300 mb-1">{service.name}</h3>
-                  <p class="text-sm text-cobre font-medium mb-5">{service.subtitle}</p>
+                    <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-verde group-hover:text-cobre transition-colors duration-500 ease-out mb-1">{service.name}</h3>
+                    <p class="text-sm text-cobre font-medium mb-5">{service.subtitle}</p>
 
-                  <div class="mb-6 pb-5 border-b border-cobre/15">
-                    {localAmount ? (
-                      <>
-                        <div class="flex items-baseline gap-2 flex-wrap">
-                          <span class="font-serif text-4xl sm:text-5xl font-semibold text-verde">{localAmount}</span>
-                          <span class="text-xs text-verde/60">aprox.</span>
+                    <div class="mb-6 pb-5 border-b border-cobre/15">
+                      {localAmount ? (
+                        <>
+                          <div class="flex items-baseline gap-2 flex-wrap">
+                            <span class="font-serif text-4xl sm:text-5xl font-semibold text-verde">{localAmount}</span>
+                            <span class="text-xs text-verde/60">aprox.</span>
+                          </div>
+                          <p class="text-xs text-cobre mt-1">
+                            Solo online
+                          </p>
+                        </>
+                      ) : (
+                        <div class="flex items-baseline gap-2">
+                          <span class="font-serif text-5xl font-semibold text-verde">{effectiveEur} €</span>
+                          <span class="text-xs text-verde/60">sesión completa</span>
                         </div>
-                        <p class="text-xs text-cobre mt-1">
-                          Solo online
-                        </p>
-                      </>
-                    ) : (
-                      <div class="flex items-baseline gap-2">
-                        <span class="font-serif text-5xl font-semibold text-verde">{effectiveEur} €</span>
-                        <span class="text-xs text-verde/60">sesión completa</span>
-                      </div>
-                    )}
+                      )}
+                    </div>
+
+                    <p class="text-sm text-verde/80 leading-relaxed mb-6">{service.description}</p>
+
+                    <ul class="space-y-2.5 mb-8">
+                      {service.highlights.map((rawItem) => {
+                        const item = countryPricing.isInternational
+                          ? rawItem
+                              .replace(' o Presencial en Alhaurín de la Torre', '')
+                              .replace(' · 24h presencial', '')
+                          : rawItem;
+                        return (
+                          <li class="flex items-start gap-2.5 text-xs text-verde/85">
+                            <span class="text-dorado font-bold mt-0.5">✦</span>
+                            <span>{item}</span>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   </div>
 
-                  <p class="text-sm text-verde/80 leading-relaxed mb-6">{service.description}</p>
-
-                  <ul class="space-y-2.5 mb-8">
-                    {service.highlights.map((rawItem) => {
-                      const item = countryPricing.isInternational
-                        ? rawItem
-                            .replace(' o Presencial en Alhaurín de la Torre', '')
-                            .replace(' · 24h presencial', '')
-                        : rawItem;
-                      return (
-                        <li class="flex items-start gap-2.5 text-xs text-verde/85">
-                          <span class="text-dorado font-bold mt-0.5">✦</span>
-                          <span>{item}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                  <a
+                    href="#reservar"
+                    data-select-service={service.id}
+                    class="service-select-trigger block w-full text-center bg-verde hover:bg-dorado text-crema hover:text-verde font-semibold py-3.5 rounded-full transition-all duration-300 ease-out shadow-sm hover:shadow-md hover:-translate-y-0.5 border border-dorado/30"
+                  >
+                    Reservar {service.name.split('·')[0].trim()}
+                  </a>
                 </div>
-
-                <a
-                  href="#reservar"
-                  data-select-service={service.id}
-                  class="service-select-trigger block w-full text-center bg-verde hover:bg-dorado text-crema hover:text-verde font-semibold py-3.5 rounded-full transition-all duration-300 ease-out shadow-sm hover:shadow-md hover:-translate-y-0.5 border border-dorado/30"
-                >
-                  Reservar {service.name.split('·')[0].trim()}
-                </a>
-              </div>
-            </article>
+              </article>
+            </div>
           );
         })}
       </div>
