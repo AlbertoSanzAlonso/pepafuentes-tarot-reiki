@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import PaymentBadges from '../components/PaymentBadges.astro';
 
 interface Props {
   title?: string;
@@ -272,8 +273,9 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
 
           <div>
             <h3 class="font-serif text-xl font-semibold text-dorado mb-4">Pagos y Cancelaciones</h3>
+            <PaymentBadges variant="dark" class="mb-3.5" />
             <p class="text-sm text-crema/80 mb-3">
-              Pagos seguros en el mismo paso de la reserva mediante <strong class="text-crema">Bizum</strong>, <strong class="text-crema">PayPal</strong> y <strong class="text-crema">Tarjeta (Redsys TPV)</strong>.
+              Pagos seguros en el mismo paso de la reserva mediante <strong class="text-crema">Bizum</strong>, <strong class="text-crema">PayPal</strong>, <strong class="text-crema">Tarjeta (Redsys TPV)</strong> y <strong class="text-crema">Transferencia</strong>.
             </p>
             <p class="text-xs text-crema/65 leading-relaxed">
               Cambio de día gratuito hasta 24 horas antes. Con menos de 24 horas, o si no te presentas, no se devuelve el importe.

@@ -9,7 +9,6 @@ import {
   resolveCountryPricing,
   getEffectivePriceEur,
   formatLocalAmount,
-  SELECTABLE_COUNTRIES,
 } from '../lib/geoPricing';
 import { getExchangeRates } from '../lib/exchangeRates';
 
@@ -51,9 +50,8 @@ const SOBRE_MI_PARAGRAPHS = [
 Astro.response.headers.set('Cache-Control', 'private, no-store, max-age=0');
 Astro.response.headers.set('Vary', 'x-vercel-ip-country');
 
-const queryCountry = Astro.url.searchParams.get('country');
 const vercelCountry = Astro.request.headers.get('x-vercel-ip-country');
-const countryPricing = resolveCountryPricing(queryCountry || vercelCountry || 'ES');
+const countryPricing = resolveCountryPricing(vercelCountry || 'ES');
 const exchangeData = countryPricing.isInternational ? await getExchangeRates() : null;
 const liveRate =
   countryPricing.currency && exchangeData
@@ -170,29 +168,11 @@ const pricingContext = {
           Elige en el calendario el día y la hora que te vengan bien y realiza el pago en el mismo paso.
         </p>
 
-        <!-- Country indicator / manual fallback selector -->
-        <div class="mt-5 inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-full bg-crema-dark/70 border border-cobre/25 text-xs text-verde/85">
+        <!-- Automatic country indicator -->
+        <div class="mt-5 inline-flex items-center justify-center px-4 py-2 rounded-full bg-crema-dark/70 border border-cobre/25 text-xs text-verde/85">
           <span>
             Tarifas mostradas para <strong>{countryPricing.countryName}</strong>
           </span>
-          <span class="text-cobre/50">·</span>
-          <label for="country-switcher" class="sr-only">Cambiar país</label>
-          <select
-            id="country-switcher"
-            class="bg-transparent font-semibold text-cobre hover:text-verde focus:outline-none cursor-pointer"
-            onchange="window.location.href='/?country=' + this.value + '#servicios'"
-          >
-            {SELECTABLE_COUNTRIES.map((c) => (
-              <option value={c.code} selected={c.code === countryPricing.countryCode}>
-                {c.label}
-              </option>
-            ))}
-            {!SELECTABLE_COUNTRIES.some((c) => c.code === countryPricing.countryCode) && (
-              <option value={countryPricing.countryCode} selected>
-                {countryPricing.countryName} ({countryPricing.currency?.code || 'USD'})
-              </option>
-            )}
-          </select>
         </div>
       </div>
 
@@ -248,7 +228,7 @@ const pricingContext = {
                           <span class="text-xs text-verde/60">aprox.</span>
                         </div>
                         <p class="text-xs text-cobre mt-1">
-                          Solo online · cobro en euros ({effectiveEur} €)
+                          Solo online
                         </p>
                       </>
                     ) : (

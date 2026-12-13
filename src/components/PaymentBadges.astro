@@ -1,0 +1,52 @@
+---
+interface Props {
+  variant?: 'dark' | 'light';
+  class?: string;
+}
+
+const { variant = 'dark', class: className = '' } = Astro.props;
+
+const pillClass =
+  variant === 'dark'
+    ? 'inline-flex items-center justify-center px-3 py-2 rounded-lg bg-verde-dark/60 border border-dorado/25 text-dorado transition-colors hover:border-dorado/55'
+    : 'inline-flex items-center justify-center px-3 py-2 rounded-lg bg-crema/90 border border-cobre/25 text-verde shadow-2xs';
+---
+
+<div class={`flex flex-wrap items-center gap-2.5 ${className}`} aria-label="Métodos de pago disponibles">
+  <!-- Bizum (logo completo) -->
+  <span class={pillClass} title="Pago instantáneo con Bizum (España)" aria-label="Bizum">
+    <span
+      class="w-[62px] h-[18px] bg-current block"
+      style="-webkit-mask-image: url('/images/bizum-logo.webp'); mask-image: url('/images/bizum-logo.webp'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
+      aria-hidden="true"
+    ></span>
+  </span>
+
+  <!-- Tarjeta bancaria -->
+  <span class={pillClass} title="Tarjeta bancaria (TPV Redsys)" aria-label="Tarjeta bancaria">
+    <svg class="w-10 h-[18px]" viewBox="0 0 36 22" fill="none" aria-hidden="true">
+      <rect x="1" y="1" width="34" height="20" rx="3.5" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7" />
+      <line x1="1" y1="7" x2="35" y2="7" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7" />
+      <rect x="5" y="11" width="6.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.75" />
+      <circle cx="24" cy="14" r="3.4" fill="currentColor" fill-opacity="0.4" />
+      <circle cx="28" cy="14" r="3.4" fill="currentColor" fill-opacity="0.85" />
+    </svg>
+  </span>
+
+  <!-- PayPal (logo completo) -->
+  <span class={pillClass} title="Pago seguro con PayPal" aria-label="PayPal">
+    <span
+      class="w-[74px] h-[18px] bg-current block"
+      style="-webkit-mask-image: url('/images/paypal-logo.webp'); mask-image: url('/images/paypal-logo.webp'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
+      aria-hidden="true"
+    ></span>
+  </span>
+
+  <!-- Transferencia bancaria -->
+  <span class={pillClass} title="Transferencia bancaria (SEPA · España)" aria-label="Transferencia bancaria">
+    <svg class="w-12 h-[18px]" viewBox="0 0 48 18" fill="none" aria-hidden="true">
+      <path d="M3 7.5h14M5 7.5v6M8.5 7.5v6M11.5 7.5v6M15 7.5v6M2 15h16M10 2.5 2 6v1.5h16V6L10 2.5Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="21.5" y="12" fill="currentColor" font-family="system-ui, -apple-system, sans-serif" font-size="7.2" font-weight="700" letter-spacing="0.4">SEPA</text>
+    </svg>
+  </span>
+</div>

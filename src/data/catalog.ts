@@ -193,7 +193,7 @@ export const FAQS = [
   },
   {
     q: '¿Cómo puedo pagar?',
-    a: 'Puedes pagar cómodamente en el mismo paso de la reserva mediante Bizum, PayPal o tarjeta bancaria (a través de TPV virtual Redsys).',
+    a: 'Puedes pagar cómodamente en el mismo paso de la reserva mediante Bizum, PayPal, transferencia o tarjeta bancaria (a través de TPV virtual Redsys).',
   },
   {
     q: '¿Qué datos necesito para una consulta de Tarot?',

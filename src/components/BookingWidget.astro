@@ -1,5 +1,6 @@
 ---
 import { SERVICES } from '../data/catalog';
+import PaymentBadges from './PaymentBadges.astro';
 import {
   getEffectivePriceEur,
   formatLocalAmount,
@@ -74,6 +75,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           ? 'Selecciona tu sesión, consulta los horarios en tu hora local y completa tu reserva con PayPal o tarjeta (cobro en euros).'
           : 'Selecciona tu sesión, consulta los huecos disponibles en tiempo real y completa tu reserva con Bizum, tarjeta, PayPal o transferencia.'}
       </p>
+      <PaymentBadges variant="light" class="justify-center mt-5" />
     </div>
 
     <div class="bg-crema rounded-3xl shadow-xl border border-cobre/20 overflow-hidden">
@@ -350,36 +352,61 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                     <button
                       type="button"
                       data-payment="bizum"
-                      class="payment-btn py-3 px-3 rounded-xl border-2 border-verde bg-verde text-crema text-sm font-semibold transition-all cursor-pointer"
+                      aria-label="Pagar con Bizum"
+                      title="Bizum"
+                      class="payment-btn inline-flex items-center justify-center py-3 px-3 rounded-xl border-2 border-verde bg-verde text-crema transition-all cursor-pointer"
                     >
-                      Bizum
+                      <span
+                        class="w-[68px] h-5 bg-current block"
+                        style="-webkit-mask-image: url('/images/bizum-logo.webp'); mask-image: url('/images/bizum-logo.webp'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
+                        aria-hidden="true"
+                      ></span>
                     </button>
                   )}
                   <button
                     type="button"
                     data-payment="tarjeta"
-                    class={`payment-btn py-3 px-3 rounded-xl border-2 text-sm font-semibold transition-all cursor-pointer ${
+                    aria-label="Pagar con tarjeta bancaria"
+                    title="Tarjeta bancaria (TPV Redsys)"
+                    class={`payment-btn inline-flex items-center justify-center py-3 px-3 rounded-xl border-2 transition-all cursor-pointer ${
                       pricingContext.isInternational
                         ? 'border-verde bg-verde text-crema'
                         : 'border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre'
                     }`}
                   >
-                    Tarjeta
+                    <svg class="w-10 h-5" viewBox="0 0 36 22" fill="none" aria-hidden="true">
+                      <rect x="1" y="1" width="34" height="20" rx="3.5" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7" />
+                      <line x1="1" y1="7" x2="35" y2="7" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7" />
+                      <rect x="5" y="11" width="6.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.75" />
+                      <circle cx="24" cy="14" r="3.4" fill="currentColor" fill-opacity="0.4" />
+                      <circle cx="28" cy="14" r="3.4" fill="currentColor" fill-opacity="0.85" />
+                    </svg>
                   </button>
                   <button
                     type="button"
                     data-payment="paypal"
-                    class="payment-btn py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde text-sm font-semibold hover:border-cobre transition-all cursor-pointer"
+                    aria-label="Pagar con PayPal"
+                    title="PayPal"
+                    class="payment-btn inline-flex items-center justify-center py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre transition-all cursor-pointer"
                   >
-                    PayPal
+                    <span
+                      class="w-[82px] h-5 bg-current block"
+                      style="-webkit-mask-image: url('/images/paypal-logo.webp'); mask-image: url('/images/paypal-logo.webp'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
+                      aria-hidden="true"
+                    ></span>
                   </button>
                   {!pricingContext.isInternational && (
                     <button
                       type="button"
                       data-payment="transferencia"
-                      class="payment-btn py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde text-sm font-semibold hover:border-cobre transition-all cursor-pointer"
+                      aria-label="Pagar por transferencia bancaria"
+                      title="Transferencia bancaria (SEPA)"
+                      class="payment-btn inline-flex items-center justify-center py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre transition-all cursor-pointer"
                     >
-                      Transferencia
+                      <svg class="w-14 h-5" viewBox="0 0 48 18" fill="none" aria-hidden="true">
+                        <path d="M3 7.5h14M5 7.5v6M8.5 7.5v6M11.5 7.5v6M15 7.5v6M2 15h16M10 2.5 2 6v1.5h16V6L10 2.5Z" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
+                        <text x="21.5" y="12" fill="currentColor" font-family="system-ui, -apple-system, sans-serif" font-size="7.2" font-weight="700" letter-spacing="0.4">SEPA</text>
+                      </svg>
                     </button>
                   )}
                 </div>
@@ -475,7 +502,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               <span class="font-serif text-3xl sm:text-4xl font-semibold text-dorado text-right"><span id="summary-price">{initialDisplayPrice}</span></span>
             </div>
             <p id="summary-approx-local" class={`text-xs text-dorado/90 text-right mb-2 ${initialLocalAmount ? '' : 'hidden'}`}>
-              {initialLocalAmount ? `aprox. · cobro en euros (${initialPriceEur} €)` : ''}
+              {initialLocalAmount ? 'Solo online' : ''}
             </p>
             {pricingContext.taxNotice && (
               <p class="text-[11px] text-crema/75 leading-snug mb-2">
@@ -748,7 +775,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     const approxEl = document.getElementById('summary-approx-local');
     if (approxEl) {
       if (localStr) {
-        approxEl.textContent = `aprox. · cobro en euros (${activePrice} €)`;
+        approxEl.textContent = 'Solo online';
         approxEl.classList.remove('hidden');
       } else {
         approxEl.textContent = '';
@@ -912,16 +939,43 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       const el = btn as HTMLElement;
       selectedPayment = el.dataset.payment!;
       paymentBtns.forEach((b) => {
-        b.className = 'payment-btn py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde text-sm font-semibold hover:border-cobre transition-all cursor-pointer';
+        b.className = 'payment-btn inline-flex items-center justify-center py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre transition-all cursor-pointer';
       });
-      el.className = 'payment-btn py-3 px-3 rounded-xl border-2 border-verde bg-verde text-crema text-sm font-semibold transition-all cursor-pointer';
+      el.className = 'payment-btn inline-flex items-center justify-center py-3 px-3 rounded-xl border-2 border-verde bg-verde text-crema transition-all cursor-pointer';
       updateSummary();
     });
   });
 
   dateSelect.addEventListener('change', renderTimeSlots);
 
-  bookingForm.addEventListener('submit', (e) => {
+  function submitRedsysForm(payload: {
+    actionUrl: string;
+    Ds_SignatureVersion: string;
+    Ds_MerchantParameters: string;
+    Ds_Signature: string;
+  }) {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = payload.actionUrl;
+    form.style.display = 'none';
+
+    for (const [name, value] of [
+      ['Ds_SignatureVersion', payload.Ds_SignatureVersion],
+      ['Ds_MerchantParameters', payload.Ds_MerchantParameters],
+      ['Ds_Signature', payload.Ds_Signature],
+    ]) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = name;
+      input.value = value;
+      form.appendChild(input);
+    }
+
+    document.body.appendChild(form);
+    form.submit();
+  }
+
+  bookingForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!selectedTime) {
       alert('Por favor, selecciona una hora disponible.');
@@ -930,8 +984,46 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     const name = (document.getElementById('client-name') as HTMLInputElement).value;
     const dateLabel = dateSelect.options[dateSelect.selectedIndex]?.textContent;
     const paymentLabel = getPaymentLabel(selectedPayment);
+    const submitBtn = bookingForm.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+    const originalBtnText = submitBtn?.textContent || '';
 
-    const ref = 'PF-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    let ref = 'PF-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+    if (selectedPayment === 'tarjeta' || selectedPayment === 'bizum') {
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Conectando con Redsys...';
+      }
+      try {
+        const res = await fetch('/api/redsys/init', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            serviceId: selectedService.id,
+            modality: selectedModality,
+            date: dateSelect.value,
+            time: selectedTime,
+            name,
+            paymentMethod: selectedPayment,
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data?.mode === 'redsys') {
+          submitRedsysForm(data);
+          return;
+        }
+        if (data?.orderId) {
+          ref = data.orderId;
+        }
+      } catch {
+        // Fallback to local confirmation if network/API is unavailable
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+      }
+    }
 
     document.getElementById('confirmation-details')!.textContent =
       `Gracias, ${name}. Tu cita de ${selectedService.name} (${selectedModality}) para el ${dateLabel} a las ${selectedTimeLabel || selectedTime} ha quedado registrada. Importe: ${selectedService.price} €. Método de pago seleccionado: ${paymentLabel}.`;
@@ -959,6 +1051,20 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       goToStep(2);
     }
   });
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const pagoStatus = urlParams.get('pago');
+  const pagoRef = urlParams.get('ref');
+  if (pagoStatus === 'ok') {
+    document.getElementById('confirmation-details')!.textContent =
+      'Pago autorizado correctamente a través de Redsys TPV. Tu reserva ha quedado confirmada.';
+    document.getElementById('confirmation-ref')!.textContent = pagoRef ? `Referencia de pedido: ${pagoRef}` : '';
+    bookingForm.classList.add('hidden');
+    mobileStepHeader?.classList.add('hidden');
+    confirmationBox.classList.remove('hidden');
+  } else if (pagoStatus === 'ko') {
+    alert('El pago con Redsys no se ha completado o ha sido cancelado. Puedes intentarlo de nuevo o elegir otro método.');
+  }
 
   populateDates();
 </script>
