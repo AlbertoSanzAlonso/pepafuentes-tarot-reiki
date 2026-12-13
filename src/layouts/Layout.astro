@@ -43,6 +43,14 @@ const ogImageURL = new URL('/images/logo-pepa-fuentes.webp', siteOrigin);
     <link rel="preload" href="/fonts/plus-jakarta-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>
+      try {
+        if (
+          localStorage.getItem('pepa_cookies_consent') ||
+          document.cookie.split('; ').some((c) => c.startsWith('pepa_cookies_consent='))
+        ) {
+          document.documentElement.dataset.cookieConsent = '1';
+        }
+      } catch {}
       if (!window.location.hash) {
         if ('scrollRestoration' in history) {
           history.scrollRestoration = 'manual';
@@ -50,6 +58,11 @@ const ogImageURL = new URL('/images/logo-pepa-fuentes.webp', siteOrigin);
         window.scrollTo(0, 0);
       }
     </script>
+    <style is:inline>
+      html[data-cookie-consent="1"] #cookie-banner {
+        display: none !important;
+      }
+    </style>
   </head>
   <body class="min-h-screen flex flex-col bg-crema paper-texture text-verde antialiased selection:bg-dorado/30 selection:text-verde">
     <!-- Header -->
@@ -295,6 +308,7 @@ const ogImageURL = new URL('/images/logo-pepa-fuentes.webp', siteOrigin);
     <!-- Cookie Notice Banner -->
     <div
       id="cookie-banner"
+      hidden
       class="hidden fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-50 bg-verde-dark/95 backdrop-blur-md text-crema border border-dorado/40 rounded-2xl p-5 shadow-2xl overflow-hidden"
     >
       <div class="absolute inset-0 overflow-hidden pointer-events-none">
@@ -366,18 +380,36 @@ const ogImageURL = new URL('/images/logo-pepa-fuentes.webp', siteOrigin);
       });
 
       // Cookie Banner
-      const cookieBanner = document.getElementById('cookie-banner');
-      if (!localStorage.getItem('pepa_cookies_consent')) {
-        cookieBanner?.classList.remove('hidden');
+      const cookieBanner = document.getElementById('cookie-banner') as HTMLElement | null;
+      function hasCookieConsent() {
+        try {
+          if (localStorage.getItem('pepa_cookies_consent')) return true;
+        } catch {}
+        return document.cookie.split('; ').some((c) => c.startsWith('pepa_cookies_consent='));
       }
-      document.getElementById('cookie-accept')?.addEventListener('click', () => {
-        localStorage.setItem('pepa_cookies_consent', 'accepted');
-        cookieBanner?.classList.add('hidden');
-      });
-      document.getElementById('cookie-reject')?.addEventListener('click', () => {
-        localStorage.setItem('pepa_cookies_consent', 'rejected');
-        cookieBanner?.classList.add('hidden');
-      });
+      function syncCookieBanner() {
+        if (!cookieBanner) return;
+        if (hasCookieConsent()) {
+          document.documentElement.dataset.cookieConsent = '1';
+          cookieBanner.hidden = true;
+          cookieBanner.classList.add('hidden');
+        } else {
+          delete document.documentElement.dataset.cookieConsent;
+          cookieBanner.hidden = false;
+          cookieBanner.classList.remove('hidden');
+        }
+      }
+      function saveCookieConsent(value: 'accepted' | 'rejected') {
+        try {
+          localStorage.setItem('pepa_cookies_consent', value);
+        } catch {}
+        document.cookie = `pepa_cookies_consent=${value}; path=/; max-age=31536000; SameSite=Lax`;
+        syncCookieBanner();
+      }
+      syncCookieBanner();
+      window.addEventListener('pageshow', syncCookieBanner);
+      document.getElementById('cookie-accept')?.addEventListener('click', () => saveCookieConsent('accepted'));
+      document.getElementById('cookie-reject')?.addEventListener('click', () => saveCookieConsent('rejected'));
 
       // Mindful scroll reveal choreography
       const revealEls = document.querySelectorAll('.reveal');
