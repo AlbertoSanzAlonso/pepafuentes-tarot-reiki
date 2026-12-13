@@ -18,7 +18,7 @@
     <!-- Desktop 3-Column 3D Flip Cards -->
     <div class="hidden sm:grid sm:grid-cols-3 gap-6 sm:gap-8 max-w-4xl mx-auto reveal" id="oracle-cards">
       {[0, 1, 2].map((index) => (
-        <div class="tarot-scene h-80 sm:h-96">
+        <div class="tarot-scene h-80 sm:h-96 transition-all duration-300">
           <button
             type="button"
             data-card-index={index}
@@ -168,6 +168,24 @@
       })}
     </div>
 
+    <!-- Mobile Inline Revealed Card (shown after picking/closing modal) -->
+    <div id="oracle-mobile-revealed" class="hidden sm:hidden max-w-md mx-auto pt-2">
+      <div class="w-full bg-crema rounded-3xl p-2.5 border-2 border-dorado shadow-xl">
+        <div class="rounded-[20px] border border-cobre/30 card-texture p-7 relative text-center">
+          <span class="absolute top-3 left-3 w-3.5 h-3.5 border-t border-l border-dorado/80 pointer-events-none"></span>
+          <span class="absolute top-3 right-3 w-3.5 h-3.5 border-t border-r border-dorado/80 pointer-events-none"></span>
+          <span class="absolute bottom-3 left-3 w-3.5 h-3.5 border-b border-l border-dorado/80 pointer-events-none"></span>
+          <span class="absolute bottom-3 right-3 w-3.5 h-3.5 border-b border-r border-dorado/80 pointer-events-none"></span>
+
+          <span id="oracle-inline-roman" class="block text-xs font-bold tracking-[0.25em] uppercase text-cobre mb-4">XVII</span>
+          <h3 id="oracle-inline-title" class="font-serif text-3xl font-semibold text-verde mb-3">La Estrella</h3>
+          <div class="w-12 h-px bg-dorado mx-auto mb-4"></div>
+          <p id="oracle-inline-message" class="text-sm text-verde/85 leading-relaxed mb-5"></p>
+          <span id="oracle-inline-keyword" class="inline-block text-[11px] tracking-[0.22em] uppercase text-cobre font-semibold"></span>
+        </div>
+      </div>
+    </div>
+
     <!-- Action Bar after revealing -->
     <div id="oracle-actions" class="hidden mt-10 text-center space-y-4">
       <p class="font-serif italic text-lg text-verde/90">
@@ -293,6 +311,12 @@
   const oracleModalTitle = document.getElementById('oracle-modal-title');
   const oracleModalMessage = document.getElementById('oracle-modal-message');
   const oracleModalKeyword = document.getElementById('oracle-modal-keyword');
+  const mobileDeck = document.getElementById('oracle-mobile-deck');
+  const mobileRevealed = document.getElementById('oracle-mobile-revealed');
+  const oracleInlineRoman = document.getElementById('oracle-inline-roman');
+  const oracleInlineTitle = document.getElementById('oracle-inline-title');
+  const oracleInlineMessage = document.getElementById('oracle-inline-message');
+  const oracleInlineKeyword = document.getElementById('oracle-inline-keyword');
   let hasPicked = false;
   let pickedIndex: number | null = null;
 
@@ -314,6 +338,12 @@
     if (oracleModalTitle) oracleModalTitle.textContent = data.title;
     if (oracleModalMessage) oracleModalMessage.textContent = data.message;
     if (oracleModalKeyword) oracleModalKeyword.textContent = data.keyword;
+    if (oracleInlineRoman) oracleInlineRoman.textContent = data.roman;
+    if (oracleInlineTitle) oracleInlineTitle.textContent = data.title;
+    if (oracleInlineMessage) oracleInlineMessage.textContent = data.message;
+    if (oracleInlineKeyword) oracleInlineKeyword.textContent = data.keyword;
+    mobileDeck?.classList.add('hidden');
+    mobileRevealed?.classList.remove('hidden');
     oracleModal?.classList.add('is-open');
     document.body.style.overflow = 'hidden';
   }
@@ -330,14 +360,17 @@
       card.querySelector('.oracle-title')!.textContent = data.title;
       card.querySelector('.oracle-message')!.textContent = data.message;
       card.querySelector('.oracle-keyword')!.textContent = data.keyword;
-      card.classList.remove('is-flipped', 'opacity-45', 'pointer-events-none');
+      card.classList.remove('is-flipped', 'pointer-events-none');
+      card.parentElement?.classList.remove('opacity-30', 'grayscale', 'scale-[0.97]');
       (card as HTMLButtonElement).disabled = false;
     });
     mobileCards.forEach((card) => {
       card.disabled = false;
       card.classList.remove('pointer-events-none');
-      card.closest('.faq-card')?.classList.remove('opacity-45', 'is-locked', 'pointer-events-none');
+      card.closest('.faq-card')?.classList.remove('is-locked', 'pointer-events-none');
     });
+    mobileRevealed?.classList.add('hidden');
+    mobileDeck?.classList.remove('hidden');
     hasPicked = false;
     pickedIndex = null;
     actionsBox?.classList.add('hidden');
@@ -357,7 +390,8 @@
       card.classList.add('is-flipped');
       cards.forEach((other) => {
         if (other !== card) {
-          other.classList.add('opacity-45', 'pointer-events-none');
+          other.classList.add('pointer-events-none');
+          other.parentElement?.classList.add('opacity-30', 'grayscale', 'scale-[0.97]');
           (other as HTMLButtonElement).disabled = true;
         }
       });
@@ -376,7 +410,7 @@
           if (other !== card) {
             other.disabled = true;
             other.classList.add('pointer-events-none');
-            other.closest('.faq-card')?.classList.add('opacity-45', 'is-locked', 'pointer-events-none');
+            other.closest('.faq-card')?.classList.add('is-locked', 'pointer-events-none');
           }
         });
         actionsBox?.classList.remove('hidden');
