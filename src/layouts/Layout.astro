@@ -268,7 +268,9 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
             <ul class="space-y-2 text-sm text-crema/80">
               <li><strong class="text-crema">Lunes a Viernes:</strong> 9:00 – 14:00 y 17:00 – 21:00</li>
               <li><strong class="text-crema">Sábados:</strong> 10:00 – 14:00</li>
-              <li class="pt-2"><strong class="text-crema">Sesiones presenciales:</strong> Cuesta del Palmar, Sol Andalusí, 29130 Alhaurín de la Torre, Málaga</li>
+              {!isInternational && (
+                <li class="pt-2"><strong class="text-crema">Sesiones presenciales:</strong> Cuesta del Palmar, Sol Andalusí, 29130 Alhaurín de la Torre, Málaga</li>
+              )}
               <li><strong class="text-crema">Talleres 2027:</strong> Viveros de Empresas, Sala 9 · C. Isaac Albéniz, 1</li>
             </ul>
           </div>
