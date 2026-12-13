@@ -19,13 +19,21 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" type="image/png" href="/images/logo-pepa-fuentes.png" />
+    <link rel="icon" type="image/png" href="/images/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      />
+    </noscript>
     <script is:inline>
       if (!window.location.hash) {
         if ('scrollRestoration' in history) {
@@ -40,7 +48,12 @@ const {
     <header id="main-header" class="sticky top-0 z-40 bg-verde/95 backdrop-blur-md border-b border-dorado/25 shadow-sm transition-all duration-300">
       <div class="absolute inset-0 overflow-hidden pointer-events-none">
         <img
-          src="/images/watermarks/watermark-4.jpeg"
+          src="/images/watermarks/watermark-4.webp"
+          srcset="/images/watermarks/watermark-4-800w.webp 800w, /images/watermarks/watermark-4.webp 1600w"
+          sizes="100vw"
+          width="1600"
+          height="1200"
+          decoding="async"
           alt=""
           aria-hidden="true"
           class="w-full h-full object-cover opacity-[0.12] mix-blend-luminosity select-none"
@@ -49,13 +62,19 @@ const {
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-2 relative z-10">
         <a href="/#inicio" class="flex items-center gap-2 sm:gap-3 group min-w-0">
           <img
-            src="/images/logo-pepa-fuentes.png"
+            src="/images/logo-pepa-fuentes-256w.webp"
             alt="Pepa Fuentes Tarot y Reiki"
+            width="256"
+            height="256"
+            decoding="async"
             class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
           />
           <img
-            src="/images/letras-pepa-fuentes.png"
+            src="/images/letras-pepa-fuentes.webp"
             alt="Pepa Fuentes - Tarot y Reiki"
+            width="400"
+            height="99"
+            decoding="async"
             class="h-8 sm:h-9 w-auto object-contain block"
           />
         </a>
@@ -115,7 +134,7 @@ const {
             <a href="/#talleres" class="mobile-nav-link group flex items-center gap-3 py-2.5 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado hover:translate-x-1.5 transition-all duration-300">
               <span
                 class="w-5 h-5 bg-dorado shrink-0 transition-transform duration-300 group-hover:scale-110"
-                style="-webkit-mask-image: url('/images/luna.png'); mask-image: url('/images/luna.png'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
+                style="-webkit-mask-image: url('/images/luna.webp'); mask-image: url('/images/luna.webp'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
                 aria-hidden="true"
               ></span>
               <span>Talleres 2027</span>
@@ -123,7 +142,7 @@ const {
             <a href="/#sobre-mi" class="mobile-nav-link group flex items-center gap-3 py-2.5 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado hover:translate-x-1.5 transition-all duration-300">
               <span
                 class="w-5 h-5 bg-dorado shrink-0 transition-transform duration-300 group-hover:scale-110"
-                style="-webkit-mask-image: url('/images/arbol-vida.png'); mask-image: url('/images/arbol-vida.png'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
+                style="-webkit-mask-image: url('/images/arbol-vida.webp'); mask-image: url('/images/arbol-vida.webp'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
                 aria-hidden="true"
               ></span>
               <span>Sobre mí</span>
@@ -144,7 +163,13 @@ const {
     <!-- Footer -->
     <footer class="relative z-10 overflow-hidden bg-verde text-crema pt-16 pb-10 border-t-4 border-dorado">
       <img
-        src="/images/watermarks/watermark-4.jpeg"
+        src="/images/watermarks/watermark-4.webp"
+        srcset="/images/watermarks/watermark-4-800w.webp 800w, /images/watermarks/watermark-4.webp 1600w"
+        sizes="100vw"
+        width="1600"
+        height="1200"
+        loading="lazy"
+        decoding="async"
         alt=""
         aria-hidden="true"
         class="absolute inset-0 w-full h-full object-cover opacity-[0.12] mix-blend-luminosity pointer-events-none select-none"
@@ -154,8 +179,12 @@ const {
           <div class="flex flex-col items-start gap-4">
             <div class="flex items-center gap-3">
               <img
-                src="/images/logo-pepa-fuentes.png"
+                src="/images/logo-pepa-fuentes-256w.webp"
                 alt="Pepa Fuentes Tarot y Reiki"
+                width="256"
+                height="256"
+                loading="lazy"
+                decoding="async"
                 class="w-14 h-14 rounded-full object-contain"
               />
               <div>
@@ -262,7 +291,11 @@ const {
     >
       <div class="absolute inset-0 overflow-hidden pointer-events-none">
         <img
-          src="/images/watermarks/watermark-4.jpeg"
+          src="/images/watermarks/watermark-4-800w.webp"
+          width="800"
+          height="600"
+          loading="lazy"
+          decoding="async"
           alt=""
           aria-hidden="true"
           class="w-full h-full object-cover opacity-[0.12] mix-blend-luminosity select-none"

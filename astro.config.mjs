@@ -4,6 +4,9 @@ import vercel from '@astrojs/vercel';
 
 export default defineConfig({
   adapter: vercel(),
+  build: {
+    inlineStylesheets: 'always',
+  },
   vite: {
     plugins: [tailwindcss()],
   },
