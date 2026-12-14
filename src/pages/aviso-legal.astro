@@ -24,31 +24,37 @@ import Layout from '../layouts/Layout.astro';
   </div>
 
   <!-- Hero Legal -->
-  <section class="candle-glow relative z-10 overflow-hidden bg-verde text-crema pt-28 pb-44 sm:pt-36 sm:pb-52 lg:pt-60 lg:pb-72">
-    <img
-      id="legal-hero-watermark"
-      src="/images/watermarks/watermark-1.webp"
-      srcset="/images/watermarks/watermark-1-480w.webp 480w, /images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
-      sizes="100vw"
-      width="1600"
-      height="1200"
-      fetchpriority="high"
-      decoding="sync"
-      alt=""
+  <section class="relative z-10 overflow-hidden text-crema pt-28 pb-44 sm:pt-36 sm:pb-52 lg:pt-60 lg:pb-72">
+    <!-- Fondo verde con fade real a transparente para dejar ver la marca de agua fija detrás -->
+    <div
+      class="candle-glow absolute inset-0 bg-verde pointer-events-none select-none overflow-hidden"
+      style="-webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.86) 74%, rgba(0, 0, 0, 0.45) 87%, rgba(0, 0, 0, 0.12) 95%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.86) 74%, rgba(0, 0, 0, 0.45) 87%, rgba(0, 0, 0, 0.12) 95%, transparent 100%);"
       aria-hidden="true"
-      style="opacity: 0; transition: opacity 350ms ease-out;"
-      onload="this.style.opacity='0.12'"
-      class="absolute inset-0 w-full h-full object-cover object-top mix-blend-luminosity pointer-events-none select-none"
-    />
-    <script is:inline>
-      (function () {
-        var img = document.getElementById('legal-hero-watermark');
-        if (img && img.complete) img.style.opacity = '0.12';
-      })();
-    </script>
-    <div class="absolute inset-0 opacity-10 pointer-events-none">
-      <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-dorado blur-3xl"></div>
-      <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-cobre blur-3xl"></div>
+    >
+      <img
+        id="legal-hero-watermark"
+        src="/images/watermarks/watermark-1.webp"
+        srcset="/images/watermarks/watermark-1-480w.webp 480w, /images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
+        sizes="100vw"
+        width="1600"
+        height="1200"
+        fetchpriority="high"
+        decoding="sync"
+        alt=""
+        style="opacity: 0; transition: opacity 350ms ease-out;"
+        onload="this.style.opacity='0.12'"
+        class="absolute inset-0 w-full h-full object-cover object-top mix-blend-luminosity"
+      />
+      <script is:inline>
+        (function () {
+          var img = document.getElementById('legal-hero-watermark');
+          if (img && img.complete) img.style.opacity = '0.12';
+        })();
+      </script>
+      <div class="absolute inset-0 opacity-10">
+        <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-dorado blur-3xl"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-cobre blur-3xl"></div>
+      </div>
     </div>
 
     <div class="max-w-4xl mx-auto px-4 sm:px-6 relative z-10 text-center space-y-6">
@@ -86,12 +92,6 @@ import Layout from '../layouts/Layout.astro';
         </a>
       </nav>
     </div>
-
-    <div
-      class="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-36 sm:h-48 lg:h-64"
-      style="background: linear-gradient(to bottom, rgba(247, 239, 220, 0) 0%, rgba(247, 239, 220, 0.16) 30%, rgba(247, 239, 220, 0.56) 64%, rgba(247, 239, 220, 0.9) 88%, #F7EFDC 100%);"
-      aria-hidden="true"
-    ></div>
   </section>
 
   <!-- Contenido Legal -->
