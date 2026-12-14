@@ -158,7 +158,7 @@
     transparent 65%
   );
   pointer-events: none;
-  z-index: 1;
+  z-index: 0;
   transition: opacity 0.5s ease;
 }
 
