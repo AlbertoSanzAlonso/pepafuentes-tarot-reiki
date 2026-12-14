@@ -354,7 +354,7 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
     </footer>
 
     <!-- Floating Action Buttons (Scroll to Top + WhatsApp) -->
-    <div class="fixed bottom-7 right-7 sm:bottom-8 sm:right-8 z-30 flex flex-col items-center gap-3">
+    <div id="floating-actions" class="fixed bottom-7 right-7 sm:bottom-8 sm:right-8 z-30 flex flex-col items-center gap-3 transition-all duration-300">
       <button
         id="scroll-top-btn"
         type="button"
@@ -550,6 +550,22 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
         scrollTopBtn.classList.toggle('translate-y-2', !visible);
       }
       window.addEventListener('scroll', updateScrollTopBtn, { passive: true });
+
+      // Hide floating action buttons when reaching the footer
+      const floatingActions = document.getElementById('floating-actions');
+      const footerEl = document.querySelector('footer');
+      if (floatingActions && footerEl && 'IntersectionObserver' in window) {
+        const footerObserver = new IntersectionObserver(
+          (entries) => {
+            const overFooter = entries.some((entry) => entry.isIntersecting);
+            floatingActions.classList.toggle('opacity-0', overFooter);
+            floatingActions.classList.toggle('pointer-events-none', overFooter);
+            floatingActions.classList.toggle('translate-y-3', overFooter);
+          },
+          { threshold: 0, rootMargin: '0px 0px -24px 0px' }
+        );
+        footerObserver.observe(footerEl);
+      }
       updateScrollTopBtn();
       scrollTopBtn?.addEventListener('click', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
