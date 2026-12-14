@@ -1,7 +1,7 @@
 ---
 ---
 
-<section id="oraculo" class="relative py-20 bg-crema-dark/40 border-b border-cobre/15 overflow-hidden">
+<section id="oraculo" class="relative z-[1] py-20 bg-crema-dark/40 overflow-x-clip">
   <img
     src="/images/watermarks/watermark-oraculo.webp"
     srcset="/images/watermarks/watermark-oraculo-480w.webp 480w, /images/watermarks/watermark-oraculo-800w.webp 800w, /images/watermarks/watermark-oraculo.webp 1600w"
@@ -12,7 +12,8 @@
     decoding="async"
     alt=""
     aria-hidden="true"
-    class="absolute inset-0 w-full h-full object-contain object-center scale-125 opacity-[0.14] mix-blend-multiply pointer-events-none select-none"
+    style="-webkit-mask-image: linear-gradient(to bottom, #000 72%, rgba(0, 0, 0, 0.45) 88%, transparent 100%); mask-image: linear-gradient(to bottom, #000 72%, rgba(0, 0, 0, 0.45) 88%, transparent 100%);"
+    class="absolute top-0 inset-x-0 w-full h-[calc(100%+10rem)] sm:h-[calc(100%+14rem)] object-contain object-center scale-125 opacity-[0.14] mix-blend-multiply pointer-events-none select-none"
   />
   <div class="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
     <div class="text-center max-w-2xl mx-auto mb-12 reveal">
