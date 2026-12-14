@@ -131,12 +131,14 @@ const pricingContext = {
             >
               Reservar sesión ahora
             </a>
-            <a
-              href="#talleres"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-transparent hover:bg-crema/10 text-crema border border-crema/35 hover:border-dorado/70 font-semibold px-8 py-4 rounded-full transition-all duration-300 ease-out hover:-translate-y-0.5"
-            >
-              Talleres Mensuales 2027
-            </a>
+            {!countryPricing.isInternational && (
+              <a
+                href="#talleres"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-transparent hover:bg-crema/10 text-crema border border-crema/35 hover:border-dorado/70 font-semibold px-8 py-4 rounded-full transition-all duration-300 ease-out hover:-translate-y-0.5"
+              >
+                Talleres Mensuales 2027
+              </a>
+            )}
           </div>
         </div>
 
@@ -398,6 +400,8 @@ const pricingContext = {
   <!-- Interactive Booking Widget -->
   <BookingWidget pricingContext={pricingContext} />
 
+  {!countryPricing.isInternational && (
+  <>
   <!-- Talleres Mensuales 2027: El Viaje de los 6 Arcanos -->
   <section id="talleres" class="relative overflow-hidden py-24 bg-crema">
     <img
@@ -604,6 +608,8 @@ const pricingContext = {
       </div>
     </div>
   </section>
+  </>
+  )}
 
   <!-- Sobre mí (Editorial Asymmetric Layout) -->
   <section id="sobre-mi" class="candle-glow relative overflow-hidden py-24 bg-verde text-crema">
@@ -776,8 +782,11 @@ const pricingContext = {
       </div>
 
       <div class="reveal pt-2" id="faq-list">
-        {FAQS.map((faq, idx) => {
-          const isLast = idx === FAQS.length - 1;
+        {(countryPricing.isInternational
+          ? FAQS.filter((faq) => !faq.q.toLowerCase().includes('talleres'))
+          : FAQS
+        ).map((faq, idx, visibleFaqs) => {
+          const isLast = idx === visibleFaqs.length - 1;
           return (
             <div class="faq-card group bg-crema rounded-2xl p-1.5 border border-dorado/50 shadow-[0_-8px_22px_-8px_rgba(15,53,33,0.16)]">
               <div class="rounded-xl border border-cobre/25 card-texture relative overflow-hidden">
@@ -884,6 +893,7 @@ const pricingContext = {
     </div>
   </div>
   <!-- Workshop Detail Modal (Mobile) -->
+  {!countryPricing.isInternational && (
   <div
     id="workshop-modal"
     role="dialog"
@@ -948,6 +958,7 @@ const pricingContext = {
       </div>
     </div>
   </div>
+  )}
 </Layout>
 
 <script>

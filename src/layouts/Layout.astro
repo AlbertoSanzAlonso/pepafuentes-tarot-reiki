@@ -9,9 +9,13 @@ interface Props {
 }
 
 const {
-  title = 'Pepa Fuentes · Tarot y Reiki | Consultas Online, Presenciales y Talleres',
-  description = 'Una identidad que une la sabiduría del Tarot con la energía sanadora del Reiki. Reserva tu consulta online o presencial en Alhaurín de la Torre y descubre los talleres 2027.',
   isInternational = false,
+  title = isInternational
+    ? 'Pepa Fuentes · Tarot | Consultas Online'
+    : 'Pepa Fuentes · Tarot y Reiki | Consultas Online, Presenciales y Talleres',
+  description = isInternational
+    ? 'Una identidad que une la sabiduría del Tarot con la energía sanadora del Reiki. Reserva tu consulta de Tarot online.'
+    : 'Una identidad que une la sabiduría del Tarot con la energía sanadora del Reiki. Reserva tu consulta online o presencial en Alhaurín de la Torre y descubre los talleres 2027.',
 } = Astro.props;
 
 const siteOrigin = Astro.site ?? new URL('https://pepafuentes-tarot-reiki.vercel.app');
@@ -132,7 +136,9 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
         <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-crema/90">
           <a href="/#servicios" class="nav-link-glow hover:text-dorado transition-colors duration-300">Servicios</a>
           <a href="/#reservar" class="nav-link-glow hover:text-dorado transition-colors duration-300">Reservar</a>
-          <a href="/#talleres" class="nav-link-glow hover:text-dorado transition-colors duration-300">Talleres 2027</a>
+          {!isInternational && (
+            <a href="/#talleres" class="nav-link-glow hover:text-dorado transition-colors duration-300">Talleres 2027</a>
+          )}
           <a href="/#sobre-mi" class="nav-link-glow hover:text-dorado transition-colors duration-300">Sobre mí</a>
           <a href="/#faq" class="nav-link-glow hover:text-dorado transition-colors duration-300">Preguntas</a>
         </nav>
@@ -207,14 +213,16 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
                 </svg>
                 <span>Reservar</span>
               </a>
-              <a href="/#talleres" class="mobile-nav-link group flex items-center gap-3 py-2.5 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado hover:translate-x-1.5 transition-all duration-300">
-                <span
-                  class="w-5 h-5 bg-dorado shrink-0 transition-transform duration-300 group-hover:scale-110"
-                  style="-webkit-mask-image: url('/images/luna.webp'); mask-image: url('/images/luna.webp'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
-                  aria-hidden="true"
-                ></span>
-                <span>Talleres 2027</span>
-              </a>
+              {!isInternational && (
+                <a href="/#talleres" class="mobile-nav-link group flex items-center gap-3 py-2.5 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado hover:translate-x-1.5 transition-all duration-300">
+                  <span
+                    class="w-5 h-5 bg-dorado shrink-0 transition-transform duration-300 group-hover:scale-110"
+                    style="-webkit-mask-image: url('/images/luna.webp'); mask-image: url('/images/luna.webp'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
+                    aria-hidden="true"
+                  ></span>
+                  <span>Talleres 2027</span>
+                </a>
+              )}
               <a href="/#sobre-mi" class="mobile-nav-link group flex items-center gap-3 py-2.5 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado hover:translate-x-1.5 transition-all duration-300">
                 <span
                   class="w-5 h-5 bg-dorado shrink-0 transition-transform duration-300 group-hover:scale-110"
@@ -321,9 +329,11 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
               <li><strong class="text-crema">Lunes a Viernes:</strong> 9:00 – 14:00 y 17:00 – 21:00</li>
               <li><strong class="text-crema">Sábados:</strong> 10:00 – 14:00</li>
               {!isInternational && (
-                <li class="pt-2"><strong class="text-crema">Sesiones presenciales:</strong> Cuesta del Palmar, Sol Andalusí, 29130 Alhaurín de la Torre, Málaga</li>
+                <>
+                  <li class="pt-2"><strong class="text-crema">Sesiones presenciales:</strong> Cuesta del Palmar, Sol Andalusí, 29130 Alhaurín de la Torre, Málaga</li>
+                  <li><strong class="text-crema">Talleres 2027:</strong> Viveros de Empresas, Sala 9 · C. Isaac Albéniz, 1</li>
+                </>
               )}
-              <li><strong class="text-crema">Talleres 2027:</strong> Viveros de Empresas, Sala 9 · C. Isaac Albéniz, 1</li>
             </ul>
           </div>
 
@@ -342,7 +352,9 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
           <p>© {new Date().getFullYear()} Pepa Fuentes · Tarot y Reiki. Todos los derechos reservados.</p>
           <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
             <a href="/#servicios" class="hover:text-dorado transition-colors">Servicios</a>
-            <a href="/#talleres" class="hover:text-dorado transition-colors">Talleres 2027</a>
+            {!isInternational && (
+              <a href="/#talleres" class="hover:text-dorado transition-colors">Talleres 2027</a>
+            )}
             <a href="/#faq" class="hover:text-dorado transition-colors">FAQ</a>
             <span class="text-dorado/40" aria-hidden="true">·</span>
             <a href="/aviso-legal" class="hover:text-dorado transition-colors">Aviso Legal</a>
