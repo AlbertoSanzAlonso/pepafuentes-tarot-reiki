@@ -262,8 +262,44 @@ import Layout from '../layouts/Layout.astro';
             Esta web respeta al máximo tu privacidad: <strong>no utiliza cookies publicitarias, de perfilado ni de seguimiento de terceros</strong>. Únicamente emplea elementos técnicos necesarios para su funcionamiento:
           </p>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm bg-crema-dark/50 rounded-xl overflow-hidden border border-cobre/20">
+          <!-- Móvil: tarjetas apiladas sin desbordamiento horizontal -->
+          <div class="sm:hidden space-y-3 text-xs">
+            <div class="bg-crema-dark/50 rounded-xl overflow-hidden border border-cobre/20">
+              <div class="bg-verde text-crema px-4 py-2.5 font-semibold break-words">
+                <code class="break-all">pepa_cookies_consent</code> (localStorage)
+              </div>
+              <div class="p-4 space-y-2.5">
+                <div>
+                  <span class="block text-[11px] uppercase tracking-wider text-cobre font-semibold mb-0.5">Finalidad</span>
+                  <p>Recordar si has aceptado o rechazado el aviso de cookies para no volver a mostrarlo.</p>
+                </div>
+                <div class="pt-2 border-t border-cobre/15">
+                  <span class="block text-[11px] uppercase tracking-wider text-cobre font-semibold mb-0.5">Duración</span>
+                  <p>Persistente (hasta que la borres)</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-crema-dark/50 rounded-xl overflow-hidden border border-cobre/20">
+              <div class="bg-verde text-crema px-4 py-2.5 font-semibold">
+                Preferencias técnicas y de reserva
+              </div>
+              <div class="p-4 space-y-2.5">
+                <div>
+                  <span class="block text-[11px] uppercase tracking-wider text-cobre font-semibold mb-0.5">Finalidad</span>
+                  <p>Mantener la selección de país/divisa y la zona horaria local en el asistente de reservas.</p>
+                </div>
+                <div class="pt-2 border-t border-cobre/15">
+                  <span class="block text-[11px] uppercase tracking-wider text-cobre font-semibold mb-0.5">Duración</span>
+                  <p>Sesión / Técnica</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Escritorio: tabla de 3 columnas -->
+          <div class="hidden sm:block overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm bg-crema-dark/50 rounded-xl overflow-hidden border border-cobre/20">
               <thead>
                 <tr class="bg-verde text-crema">
                   <th class="py-3 px-4 font-semibold">Nombre / Tipo</th>
