@@ -324,7 +324,9 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
           </div>
 
           <div>
-            <h3 class="font-serif text-xl font-semibold text-dorado mb-4">Horario y Ubicación</h3>
+            <h3 class="font-serif text-xl font-semibold text-dorado mb-4">
+              {isInternational ? 'Horario' : 'Horario y Ubicación'}
+            </h3>
             <ul class="space-y-2 text-sm text-crema/80">
               <li><strong class="text-crema">Lunes a Viernes:</strong> 9:00 – 14:00 y 17:00 – 21:00</li>
               <li><strong class="text-crema">Sábados:</strong> 10:00 – 14:00</li>
