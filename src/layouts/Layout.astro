@@ -52,7 +52,7 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
       rel="preload"
       as="image"
       href="/images/watermarks/watermark-4.webp"
-      imagesrcset="/images/watermarks/watermark-4-800w.webp 800w, /images/watermarks/watermark-4.webp 1600w"
+      imagesrcset="/images/watermarks/watermark-4-480w.webp 480w, /images/watermarks/watermark-4-800w.webp 800w, /images/watermarks/watermark-4.webp 1600w"
       imagesizes="100vw"
       fetchpriority="high"
     />
@@ -86,7 +86,7 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
         <img
           id="header-watermark"
           src="/images/watermarks/watermark-4.webp"
-          srcset="/images/watermarks/watermark-4-800w.webp 800w, /images/watermarks/watermark-4.webp 1600w"
+          srcset="/images/watermarks/watermark-4-480w.webp 480w, /images/watermarks/watermark-4-800w.webp 800w, /images/watermarks/watermark-4.webp 1600w"
           sizes="100vw"
           width="1600"
           height="1200"
@@ -108,18 +108,22 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
       <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-2 relative z-10">
         <a href="/#inicio" class="flex items-center gap-2 sm:gap-3 group min-w-0">
           <img
-            src="/images/logo-pepa-fuentes-256w.webp"
+            src="/images/logo-pepa-fuentes-96w.webp"
+            srcset="/images/logo-pepa-fuentes-96w.webp 96w, /images/logo-pepa-fuentes-128w.webp 128w"
+            sizes="44px"
             alt="Pepa Fuentes Tarot y Reiki"
-            width="256"
-            height="256"
+            width="96"
+            height="96"
             decoding="async"
             class="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
           />
           <img
-            src="/images/letras-pepa-fuentes.webp"
+            src="/images/letras-pepa-fuentes-280w.webp"
+            srcset="/images/letras-pepa-fuentes-200w.webp 200w, /images/letras-pepa-fuentes-280w.webp 280w, /images/letras-pepa-fuentes.webp 400w"
+            sizes="(max-width: 640px) 130px, 146px"
             alt="Pepa Fuentes - Tarot y Reiki"
-            width="400"
-            height="99"
+            width="280"
+            height="69"
             decoding="async"
             class="h-8 sm:h-9 w-auto object-contain block"
           />
@@ -173,12 +177,14 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
             >
               <div
                 class="absolute inset-0 bg-verde-dark"
-                style="-webkit-mask-image: url('/images/watermarks/geometria-sagrada.webp'); mask-image: url('/images/watermarks/geometria-sagrada.webp'); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;"
+                style="-webkit-mask-image: url('/images/watermarks/geometria-sagrada-400w.webp'); mask-image: url('/images/watermarks/geometria-sagrada-400w.webp'); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;"
               ></div>
               <img
-                src="/images/watermarks/geometria-sagrada-800w.webp"
-                width="800"
-                height="822"
+                src="/images/watermarks/geometria-sagrada-400w.webp"
+                srcset="/images/watermarks/geometria-sagrada-400w.webp 400w, /images/watermarks/geometria-sagrada-640w.webp 640w"
+                sizes="240px"
+                width="400"
+                height="411"
                 loading="lazy"
                 decoding="async"
                 alt=""
@@ -235,7 +241,7 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
     <footer class="relative z-10 overflow-hidden bg-verde text-crema pt-16 pb-10 border-t-4 border-dorado">
       <img
         src="/images/watermarks/watermark-4.webp"
-        srcset="/images/watermarks/watermark-4-800w.webp 800w, /images/watermarks/watermark-4.webp 1600w"
+        srcset="/images/watermarks/watermark-4-480w.webp 480w, /images/watermarks/watermark-4-800w.webp 800w, /images/watermarks/watermark-4.webp 1600w"
         sizes="100vw"
         width="1600"
         height="1200"
@@ -250,10 +256,12 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
           <div class="flex flex-col items-start gap-4">
             <div class="flex items-center gap-3">
               <img
-                src="/images/logo-pepa-fuentes-256w.webp"
+                src="/images/logo-pepa-fuentes-128w.webp"
+                srcset="/images/logo-pepa-fuentes-128w.webp 128w, /images/logo-pepa-fuentes-192w.webp 192w"
+                sizes="56px"
                 alt="Pepa Fuentes Tarot y Reiki"
-                width="256"
-                height="256"
+                width="128"
+                height="128"
                 loading="lazy"
                 decoding="async"
                 class="w-14 h-14 rounded-full object-contain"
@@ -380,9 +388,9 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
     >
       <div class="absolute inset-0 overflow-hidden pointer-events-none">
         <img
-          src="/images/watermarks/watermark-4-800w.webp"
-          width="800"
-          height="600"
+          src="/images/watermarks/watermark-4-480w.webp"
+          width="480"
+          height="360"
           loading="lazy"
           decoding="async"
           alt=""

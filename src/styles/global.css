@@ -336,3 +336,24 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='69.282' height='40' viewBox='0 0 69.282 40'%3E%3Cg fill='none' stroke='%23E4A933' stroke-width='1.2'%3E%3Ccircle cx='0' cy='0' r='40'/%3E%3Ccircle cx='69.282' cy='0' r='40'/%3E%3Ccircle cx='0' cy='40' r='40'/%3E%3Ccircle cx='69.282' cy='40' r='40'/%3E%3Ccircle cx='34.641' cy='20' r='40'/%3E%3Ccircle cx='34.641' cy='-20' r='40'/%3E%3Ccircle cx='34.641' cy='60' r='40'/%3E%3Ccircle cx='-34.641' cy='20' r='40'/%3E%3Ccircle cx='103.923' cy='20' r='40'/%3E%3Ccircle cx='-34.641' cy='-20' r='40'/%3E%3Ccircle cx='103.923' cy='-20' r='40'/%3E%3Ccircle cx='-34.641' cy='60' r='40'/%3E%3Ccircle cx='103.923' cy='60' r='40'/%3E%3C/g%3E%3C/svg%3E");
   background-repeat: repeat;
 }
+
+/* Responsive mask-image for decorative watermarks */
+.mask-geometria-sagrada {
+  -webkit-mask-image: url('/images/watermarks/geometria-sagrada-400w.webp');
+  mask-image: url('/images/watermarks/geometria-sagrada-400w.webp');
+}
+.mask-cartas-sobre-mi {
+  -webkit-mask-image: url('/images/watermarks/cartas-sobre-mi-400w.webp');
+  mask-image: url('/images/watermarks/cartas-sobre-mi-400w.webp');
+}
+@media (min-width: 768px) {
+  .mask-geometria-sagrada {
+    -webkit-mask-image: url('/images/watermarks/geometria-sagrada-800w.webp');
+    mask-image: url('/images/watermarks/geometria-sagrada-800w.webp');
+  }
+  .mask-cartas-sobre-mi {
+    -webkit-mask-image: url('/images/watermarks/cartas-sobre-mi-800w.webp');
+    mask-image: url('/images/watermarks/cartas-sobre-mi-800w.webp');
+  }
+}
+

@@ -77,7 +77,7 @@ const pricingContext = {
     rel="preload"
     as="image"
     href="/images/watermarks/watermark-1.webp"
-    imagesrcset="/images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
+    imagesrcset="/images/watermarks/watermark-1-480w.webp 480w, /images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
     imagesizes="100vw"
     fetchpriority="high"
   />
@@ -86,7 +86,7 @@ const pricingContext = {
     <img
       id="hero-watermark"
       src="/images/watermarks/watermark-1.webp"
-      srcset="/images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
+      srcset="/images/watermarks/watermark-1-480w.webp 480w, /images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
       sizes="100vw"
       width="1600"
       height="1200"
@@ -174,7 +174,7 @@ const pricingContext = {
   <section id="servicios" class="relative overflow-hidden py-24 bg-crema">
     <img
       src="/images/watermarks/watermark-2.webp"
-      srcset="/images/watermarks/watermark-2-800w.webp 800w, /images/watermarks/watermark-2.webp 1600w"
+      srcset="/images/watermarks/watermark-2-480w.webp 480w, /images/watermarks/watermark-2-800w.webp 800w, /images/watermarks/watermark-2.webp 1600w"
       sizes="100vw"
       width="1600"
       height="900"
@@ -355,7 +355,7 @@ const pricingContext = {
   <section id="talleres" class="relative overflow-hidden py-24 bg-crema">
     <img
       src="/images/watermarks/watermark-3.webp"
-      srcset="/images/watermarks/watermark-3-800w.webp 800w, /images/watermarks/watermark-3.webp 1600w"
+      srcset="/images/watermarks/watermark-3-480w.webp 480w, /images/watermarks/watermark-3-800w.webp 800w, /images/watermarks/watermark-3.webp 1600w"
       sizes="100vw"
       width="1600"
       height="1200"
@@ -598,12 +598,12 @@ const pricingContext = {
       aria-hidden="true"
     >
       <div
-        class="absolute inset-0 bg-verde"
-        style="-webkit-mask-image: url('/images/watermarks/geometria-sagrada.webp'); mask-image: url('/images/watermarks/geometria-sagrada.webp'); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;"
+        class="absolute inset-0 bg-verde mask-geometria-sagrada"
+        style="-webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;"
       ></div>
       <img
         src="/images/watermarks/geometria-sagrada.webp"
-        srcset="/images/watermarks/geometria-sagrada-800w.webp 800w, /images/watermarks/geometria-sagrada.webp 1200w"
+        srcset="/images/watermarks/geometria-sagrada-400w.webp 400w, /images/watermarks/geometria-sagrada-640w.webp 640w, /images/watermarks/geometria-sagrada-800w.webp 800w, /images/watermarks/geometria-sagrada.webp 1200w"
         sizes="(max-width: 768px) 320px, 560px"
         width="1200"
         height="1233"
@@ -618,12 +618,12 @@ const pricingContext = {
       aria-hidden="true"
     >
       <div
-        class="absolute inset-0 bg-verde"
-        style="-webkit-mask-image: url('/images/watermarks/cartas-sobre-mi.webp'); mask-image: url('/images/watermarks/cartas-sobre-mi.webp'); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;"
+        class="absolute inset-0 bg-verde mask-cartas-sobre-mi"
+        style="-webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;"
       ></div>
       <img
         src="/images/watermarks/cartas-sobre-mi.webp"
-        srcset="/images/watermarks/cartas-sobre-mi-800w.webp 800w, /images/watermarks/cartas-sobre-mi.webp 1200w"
+        srcset="/images/watermarks/cartas-sobre-mi-400w.webp 400w, /images/watermarks/cartas-sobre-mi-640w.webp 640w, /images/watermarks/cartas-sobre-mi-800w.webp 800w, /images/watermarks/cartas-sobre-mi.webp 1200w"
         sizes="(max-width: 768px) 360px, 620px"
         width="1200"
         height="1176"
@@ -667,6 +667,8 @@ const pricingContext = {
               <div class="relative aspect-[3/4] rounded-xl overflow-hidden border border-dorado/25 bg-verde-dark">
                 <img
                   src="/images/pepa-sobre-mi.webp"
+                  srcset="/images/pepa-sobre-mi-480w.webp 480w, /images/pepa-sobre-mi-640w.webp 640w, /images/pepa-sobre-mi.webp 960w"
+                  sizes="(max-width: 640px) 290px, 320px"
                   alt="Pepa Fuentes en su espacio de Tarot y Reiki junto a sus cartas, cristales y una vela encendida"
                   width="960"
                   height="1280"
