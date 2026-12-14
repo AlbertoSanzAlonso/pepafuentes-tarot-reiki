@@ -24,11 +24,10 @@ import Layout from '../layouts/Layout.astro';
   </div>
 
   <!-- Hero Legal -->
-  <section class="relative z-10 overflow-hidden text-crema pt-28 pb-44 sm:pt-36 sm:pb-52 lg:pt-60 lg:pb-72">
+  <section class="candle-glow relative z-10 overflow-hidden text-crema pt-28 pb-44 sm:pt-36 sm:pb-52 lg:pt-60 lg:pb-72">
     <!-- Fondo verde con fade real a transparente para dejar ver la marca de agua fija detrás -->
     <div
-      class="candle-glow absolute inset-0 bg-verde pointer-events-none select-none overflow-hidden"
-      style="-webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.86) 74%, rgba(0, 0, 0, 0.45) 87%, rgba(0, 0, 0, 0.12) 95%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 62%, rgba(0, 0, 0, 0.86) 74%, rgba(0, 0, 0, 0.45) 87%, rgba(0, 0, 0, 0.12) 95%, transparent 100%);"
+      class="hero-legal-fade-mask absolute inset-0 bg-verde pointer-events-none select-none overflow-hidden"
       aria-hidden="true"
     >
       <img
