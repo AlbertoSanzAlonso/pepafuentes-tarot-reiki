@@ -417,6 +417,37 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <h3 class="font-serif text-3xl font-semibold text-verde">¡Reserva confirmada!</h3>
             <p class="text-sm text-verde/80 max-w-md mx-auto" id="confirmation-details"></p>
             <p class="text-xs text-cobre font-semibold" id="confirmation-ref"></p>
+            <div id="paypal-cta-wrapper" class="hidden pt-2">
+              <a
+                id="paypal-pay-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 bg-cobre hover:bg-cobre-light text-crema font-semibold px-7 py-3 rounded-full text-sm shadow-md hover:shadow-lg transition-all"
+              >
+                Pagar con PayPal · <span id="paypal-pay-amount"></span>
+              </a>
+              <p class="text-[11px] text-verde/65 mt-2">
+                Si no se abrió automáticamente la ventana de PayPal, pulsa el botón para completar el pago.
+              </p>
+            </div>
+            <div id="whatsapp-cta-wrapper" class="hidden pt-2">
+              <a
+                id="whatsapp-notify-link"
+                href="#"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 bg-verde hover:bg-verde-light text-crema font-semibold px-7 py-3 rounded-full text-sm shadow-md hover:shadow-lg transition-all"
+              >
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12.03 2C6.5 2 2.02 6.48 2.02 12c0 1.98.58 3.91 1.67 5.56L2 22l4.57-1.64A9.96 9.96 0 0 0 12.03 22C17.55 22 22 17.52 22 12S17.55 2 12.03 2Zm5.78 14.12c-.24.68-1.4 1.3-1.95 1.38-.5.07-1.13.1-1.82-.12-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.8-4.17-4.94-4.36-.15-.2-1.18-1.57-1.18-3s.75-2.12 1.02-2.41c.27-.29.59-.36.79-.36h.57c.18 0 .43-.07.67.51.24.59.82 2.02.89 2.17.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12.99 2.06 1.3 2.35 1.44.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .96.29.15.49.22.56.34.07.12.07.7-.17 1.38Z" />
+                </svg>
+                <span>Avisar a Pepa por WhatsApp</span>
+              </a>
+              <p class="text-[11px] text-verde/65 mt-2" id="whatsapp-cta-note">
+                Envía tus datos y referencia por WhatsApp para que Pepa confirme tu pago y acordéis el día y la hora.
+              </p>
+            </div>
             <button
               type="button"
               id="new-booking-btn"
@@ -758,9 +789,57 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     form.submit();
   }
 
+  const PENDING_BOOKING_KEY = 'pepa_pending_booking';
+
+  interface WhatsAppBookingPayload {
+    ref: string;
+    name?: string;
+    email?: string;
+    phone?: string;
+    birthdate?: string;
+    serviceName?: string;
+    modality?: string;
+    price?: number;
+    paymentLabel: string;
+    paymentStatusNote: string;
+  }
+
+  function buildWhatsAppBookingUrl(data: WhatsAppBookingPayload): string {
+    const lines = [
+      'Hola Pepa, acabo de realizar una reserva en la web:',
+      `• Referencia: ${data.ref}`,
+      `• Estado del pago: ${data.paymentStatusNote}`,
+      `• Método de pago: ${data.paymentLabel}`,
+    ];
+    if (data.serviceName) lines.push(`• Servicio: ${data.serviceName}`);
+    if (data.modality) {
+      const modLabel = data.modality === 'online' ? 'Online (Zoom / Videollamada)' : 'Presencial (Alhaurín de la Torre)';
+      lines.push(`• Modalidad: ${modLabel}`);
+    }
+    if (typeof data.price === 'number') lines.push(`• Importe: ${data.price} €`);
+    if (data.name) lines.push(`• Nombre: ${data.name}`);
+    if (data.email) lines.push(`• Email: ${data.email}`);
+    if (data.phone) lines.push(`• Teléfono: ${data.phone}`);
+    if (data.birthdate) lines.push(`• Fecha de nacimiento: ${data.birthdate}`);
+
+    return `https://wa.me/34663885683?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
+  function showWhatsAppCta(data: WhatsAppBookingPayload, note?: string) {
+    const wrapper = document.getElementById('whatsapp-cta-wrapper');
+    const link = document.getElementById('whatsapp-notify-link') as HTMLAnchorElement | null;
+    const noteEl = document.getElementById('whatsapp-cta-note');
+    if (link) link.href = buildWhatsAppBookingUrl(data);
+    if (noteEl && note) noteEl.textContent = note;
+    wrapper?.classList.remove('hidden');
+  }
+
   bookingForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const name = (document.getElementById('client-name') as HTMLInputElement).value;
+    const name = (document.getElementById('client-name') as HTMLInputElement).value.trim();
+    const email = (document.getElementById('client-email') as HTMLInputElement).value.trim();
+    const phone = (document.getElementById('client-phone') as HTMLInputElement).value.trim();
+    const birthdate = selectedService.requiresBirth ? birthdateInput.value : '';
     const paymentLabel = getPaymentLabel(selectedPayment);
     const submitBtn = bookingForm.querySelector('button[type="submit"]') as HTMLButtonElement | null;
     const originalBtnText = submitBtn?.textContent || '';
@@ -785,6 +864,24 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         });
         const data = await res.json();
         if (res.ok && data?.mode === 'redsys') {
+          try {
+            sessionStorage.setItem(
+              PENDING_BOOKING_KEY,
+              JSON.stringify({
+                ref: data.orderId,
+                name,
+                email,
+                phone,
+                birthdate,
+                serviceName: selectedService.name,
+                modality: selectedModality,
+                price: selectedService.price,
+                paymentLabel,
+              }),
+            );
+          } catch {
+            // Ignore storage errors in private browsing
+          }
           submitRedsysForm(data);
           return;
         }
@@ -801,8 +898,71 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       }
     }
 
-    document.getElementById('confirmation-details')!.textContent =
-      `Gracias, ${name}. Tu cita de ${selectedService.name} (${selectedModality}) ha quedado registrada. Te contactaremos por WhatsApp para acordar el día y la hora. Importe: ${selectedService.price} €. Método de pago seleccionado: ${paymentLabel}.`;
+    const paypalCtaWrapper = document.getElementById('paypal-cta-wrapper');
+    const paypalPayLink = document.getElementById('paypal-pay-link') as HTMLAnchorElement | null;
+    const paypalPayAmount = document.getElementById('paypal-pay-amount');
+    paypalCtaWrapper?.classList.add('hidden');
+
+    if (selectedPayment === 'paypal') {
+      const paypalUrl = `https://www.paypal.com/paypalme/pepatarotyreiki/${selectedService.price}EUR`;
+      const paypalPayload: WhatsAppBookingPayload = {
+        ref,
+        name,
+        email,
+        phone,
+        birthdate,
+        serviceName: selectedService.name,
+        modality: selectedModality,
+        price: selectedService.price,
+        paymentLabel,
+        paymentStatusNote: `Pago realizado en PayPal.me (${selectedService.price} EUR) · Ref ${ref}`,
+      };
+
+      try {
+        localStorage.setItem(
+          'pepa_pending_paypal',
+          JSON.stringify({
+            ...paypalPayload,
+            paypalUrl,
+            expiresAt: Date.now() + 2 * 60 * 60 * 1000,
+          }),
+        );
+      } catch {
+        // Ignore storage errors
+      }
+
+      window.open(paypalUrl, '_blank', 'noopener,noreferrer');
+      if (paypalPayLink) paypalPayLink.href = paypalUrl;
+      if (paypalPayAmount) paypalPayAmount.textContent = `${selectedService.price} €`;
+      paypalCtaWrapper?.classList.remove('hidden');
+
+      document.getElementById('confirmation-details')!.textContent =
+        `Gracias, ${name}. Tu cita de ${selectedService.name} (${selectedModality}) ha quedado registrada. Paso 1: completa el pago en PayPal (${selectedService.price} €). Paso 2: vuelve aquí y pulsa "Avisar a Pepa por WhatsApp".`;
+
+      showWhatsAppCta(
+        paypalPayload,
+        'Paso 2 · Una vez completado el pago en PayPal, pulsa aquí para enviar tus datos y referencia a Pepa.',
+      );
+    } else {
+      document.getElementById('confirmation-details')!.textContent =
+        `Gracias, ${name}. Tu cita de ${selectedService.name} (${selectedModality}) ha quedado registrada. Te contactaremos por WhatsApp para acordar el día y la hora. Importe: ${selectedService.price} €. Método de pago seleccionado: ${paymentLabel}.`;
+
+      showWhatsAppCta(
+        {
+          ref,
+          name,
+          email,
+          phone,
+          birthdate,
+          serviceName: selectedService.name,
+          modality: selectedModality,
+          price: selectedService.price,
+          paymentLabel,
+          paymentStatusNote: `Reserva registrada (${paymentLabel}) · Ref ${ref}`,
+        },
+        'Pulsa aquí para enviar tu reserva directamente por WhatsApp y acordar el día y la hora.',
+      );
+    }
     document.getElementById('confirmation-ref')!.textContent = `Referencia de reserva: ${ref}`;
 
     bookingForm.classList.add('hidden');
@@ -812,6 +972,13 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
   document.getElementById('new-booking-btn')?.addEventListener('click', () => {
     bookingForm.reset();
+    try {
+      localStorage.removeItem('pepa_pending_paypal');
+    } catch {
+      // Ignore storage errors
+    }
+    document.getElementById('paypal-cta-wrapper')?.classList.add('hidden');
+    document.getElementById('whatsapp-cta-wrapper')?.classList.add('hidden');
     confirmationBox.classList.add('hidden');
     bookingForm.classList.remove('hidden');
     mobileStepHeader?.classList.remove('hidden');
@@ -831,14 +998,78 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   const pagoStatus = urlParams.get('pago');
   const pagoRef = urlParams.get('ref');
   if (pagoStatus === 'ok') {
+    document.getElementById('paypal-cta-wrapper')?.classList.add('hidden');
     document.getElementById('confirmation-details')!.textContent =
-      'Pago autorizado correctamente a través de Redsys TPV. Tu reserva ha quedado confirmada. Te contactaremos por WhatsApp para acordar el día y la hora.';
+      'Pago autorizado correctamente a través de Redsys TPV. Tu reserva ha quedado confirmada. Puedes avisar a Pepa por WhatsApp para acordar el día y la hora.';
     document.getElementById('confirmation-ref')!.textContent = pagoRef ? `Referencia de pedido: ${pagoRef}` : '';
+
+    let pending: Partial<WhatsAppBookingPayload> = {};
+    try {
+      const raw = sessionStorage.getItem(PENDING_BOOKING_KEY);
+      if (raw) {
+        pending = JSON.parse(raw);
+        sessionStorage.removeItem(PENDING_BOOKING_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+
+    const effectiveRef = pagoRef || pending.ref || 'Confirmado';
+    showWhatsAppCta(
+      {
+        ref: effectiveRef,
+        name: pending.name,
+        email: pending.email,
+        phone: pending.phone,
+        birthdate: pending.birthdate,
+        serviceName: pending.serviceName,
+        modality: pending.modality,
+        price: pending.price,
+        paymentLabel: pending.paymentLabel || 'Redsys TPV',
+        paymentStatusNote: `Pago autorizado correctamente en Redsys TPV · Ref ${effectiveRef}`,
+      },
+      'Pulsa aquí para enviar tu comprobante de reserva por WhatsApp y acordar el día y la hora.',
+    );
+
     bookingForm.classList.add('hidden');
     mobileStepHeader?.classList.add('hidden');
     confirmationBox.classList.remove('hidden');
   } else if (pagoStatus === 'ko') {
     alert('El pago con Redsys no se ha completado o ha sido cancelado. Puedes intentarlo de nuevo o elegir otro método.');
+  } else {
+    try {
+      const savedRaw = localStorage.getItem('pepa_pending_paypal');
+      if (savedRaw) {
+        const saved = JSON.parse(savedRaw) as WhatsAppBookingPayload & {
+          paypalUrl?: string;
+          expiresAt?: number;
+        };
+        if (saved.expiresAt && saved.expiresAt > Date.now() && saved.ref) {
+          const paypalCtaWrapper = document.getElementById('paypal-cta-wrapper');
+          const paypalPayLink = document.getElementById('paypal-pay-link') as HTMLAnchorElement | null;
+          const paypalPayAmount = document.getElementById('paypal-pay-amount');
+          if (saved.paypalUrl && paypalPayLink) paypalPayLink.href = saved.paypalUrl;
+          if (typeof saved.price === 'number' && paypalPayAmount) paypalPayAmount.textContent = `${saved.price} €`;
+          paypalCtaWrapper?.classList.remove('hidden');
+
+          document.getElementById('confirmation-details')!.textContent =
+            `Tienes una reserva pendiente de confirmar con PayPal (${saved.serviceName || 'Sesión'}). Si ya completaste el pago, pulsa el botón de WhatsApp para avisar a Pepa.`;
+          document.getElementById('confirmation-ref')!.textContent = `Referencia de reserva: ${saved.ref}`;
+          showWhatsAppCta(
+            saved,
+            'Paso 2 · Si ya has completado el pago en PayPal, pulsa aquí para enviar tus datos y referencia a Pepa.',
+          );
+
+          bookingForm.classList.add('hidden');
+          mobileStepHeader?.classList.add('hidden');
+          confirmationBox.classList.remove('hidden');
+        } else {
+          localStorage.removeItem('pepa_pending_paypal');
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
   }
 
   updateSummary();
