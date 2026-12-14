@@ -133,7 +133,7 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
           />
         </a>
 
-        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-crema/90">
+        <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-crema/90">
           <a href="/#servicios" class="nav-link-glow hover:text-dorado transition-colors duration-300">Servicios</a>
           <a href="/#reservar" class="nav-link-glow hover:text-dorado transition-colors duration-300">Reservar</a>
           {!isInternational && (
@@ -155,7 +155,7 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
             type="button"
             aria-label="Abrir menú"
             aria-expanded="false"
-            class="md:hidden p-2 rounded-lg text-crema hover:bg-crema/10 transition-colors duration-300 cursor-pointer"
+            class="lg:hidden p-2 rounded-lg text-crema hover:bg-crema/10 transition-colors duration-300 cursor-pointer"
           >
             <span class="w-6 h-5 flex flex-col justify-between items-center py-0.5">
               <span id="burger-top" class="block w-6 h-0.5 bg-current rounded-full transition-all duration-300 ease-out origin-center"></span>
@@ -169,7 +169,7 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
       <!-- Mobile Navigation Drawer (overlay) -->
       <nav
         id="mobile-menu"
-        class="mobile-drawer md:hidden absolute top-full left-0 right-0 bg-verde-dark/98 backdrop-blur-md shadow-2xl z-30"
+        class="mobile-drawer lg:hidden absolute top-full left-0 right-0 bg-verde-dark/98 backdrop-blur-md shadow-2xl z-30"
       >
         <div class="mobile-drawer-inner">
           <div class="relative overflow-hidden px-4 py-4 text-sm font-medium text-crema/90 border-t border-b border-dorado/25">

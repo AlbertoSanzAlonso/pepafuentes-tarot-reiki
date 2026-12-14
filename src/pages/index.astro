@@ -294,7 +294,21 @@ const pricingContext = {
         </div>
       )}
 
-      <div class={`grid grid-cols-1 gap-8 ${countryPricing.isInternational ? 'md:grid-cols-2 max-w-4xl mx-auto' : 'md:grid-cols-3'}`}>
+      <!-- Tablet-only Magician's Hand prompt / reset bar -->
+      <div id="services-fan-controls" class="hidden md:flex lg:hidden items-center justify-center gap-4 mb-8 min-h-[38px]">
+        <span id="services-fan-hint" class="text-xs font-semibold uppercase tracking-[0.2em] text-cobre">
+          ✦ Toca una carta para sacarla de la mano ✦
+        </span>
+        <button
+          id="services-fan-reset"
+          type="button"
+          class="hidden items-center gap-2 px-4 py-1.5 rounded-full bg-crema border border-dorado/60 text-verde hover:bg-dorado/15 text-xs font-semibold tracking-wide transition-colors cursor-pointer shadow-sm"
+        >
+          <span aria-hidden="true">←</span> Volver a las cartas
+        </button>
+      </div>
+
+      <div id="services-fan-stage" class={`grid grid-cols-1 gap-8 ${countryPricing.isInternational ? 'lg:grid-cols-2 max-w-4xl mx-auto' : 'lg:grid-cols-3'}`}>
         {SERVICES.filter((s) => !countryPricing.isInternational || s.modalities.includes('online')).map((service, idx) => {
           const isOnlineTarot = service.id.startsWith('tarot-');
           const effectiveEur = getEffectivePriceEur(
@@ -311,7 +325,7 @@ const pricingContext = {
           const wmName = SERVICE_WATERMARKS[service.id];
 
           return (
-            <div class="reveal flex">
+            <div class="reveal flex service-fan-card" data-fan-index={idx} data-fan-pos={idx}>
               <article class="foil-card group w-full flex flex-col justify-between bg-crema/95 rounded-3xl p-2.5 border border-dorado/40 shadow-md hover:border-dorado hover:-translate-y-1.5 hover:shadow-[0_20px_40px_-14px_rgba(15,53,33,0.22)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]">
                 <div class="relative z-10 h-full flex flex-col justify-between rounded-[20px] border border-cobre/25 group-hover:border-dorado/50 p-6 sm:p-7 card-texture transition-colors duration-700 ease-out overflow-hidden">
                   {wmName && (
@@ -1076,6 +1090,104 @@ const pricingContext = {
       }
     });
   });
+
+  // Tablet-only (768px–1023px): Magician's Hand service card fan
+  const fanStage = document.getElementById('services-fan-stage');
+  const fanHint = document.getElementById('services-fan-hint');
+  const fanReset = document.getElementById('services-fan-reset');
+  const fanCards = Array.from(document.querySelectorAll<HTMLElement>('#services-fan-stage .service-fan-card'));
+  const tabletMq = window.matchMedia('(min-width: 768px) and (max-width: 1023px)');
+  let selectedFanIndex: number | null = null;
+
+  function syncFanStageHeight() {
+    if (!fanStage) return;
+    if (!tabletMq.matches) {
+      fanStage.style.minHeight = '';
+      return;
+    }
+    requestAnimationFrame(() => {
+      let maxBottom = 0;
+      fanCards.forEach((card) => {
+        const bottom = card.offsetTop + card.offsetHeight;
+        if (bottom > maxBottom) maxBottom = bottom;
+      });
+      if (maxBottom > 0) {
+        fanStage.style.minHeight = `${maxBottom + 16}px`;
+      }
+    });
+  }
+
+  function applyFanState(nextIndex: number | null) {
+    selectedFanIndex = nextIndex;
+    if (!fanStage) return;
+
+    if (selectedFanIndex === null) {
+      fanStage.classList.remove('has-selection');
+      fanCards.forEach((card, idx) => {
+        card.removeAttribute('data-selected');
+        card.removeAttribute('data-hand-pos');
+        card.setAttribute('data-fan-pos', String(idx));
+      });
+      fanHint?.classList.remove('hidden');
+      if (fanHint) fanHint.textContent = '✦ Toca una carta para sacarla de la mano ✦';
+      fanReset?.classList.add('hidden');
+      fanReset?.classList.remove('inline-flex');
+    } else {
+      fanStage.classList.add('has-selection');
+      let handPos = 0;
+      fanCards.forEach((card, idx) => {
+        if (idx === selectedFanIndex) {
+          card.setAttribute('data-selected', 'true');
+          card.removeAttribute('data-hand-pos');
+        } else {
+          card.setAttribute('data-selected', 'false');
+          card.setAttribute('data-hand-pos', String(handPos));
+          handPos += 1;
+        }
+      });
+      if (fanHint) {
+        fanHint.textContent = 'Toca otra carta de la mano para cambiar';
+        fanHint.classList.remove('hidden');
+      }
+      fanReset?.classList.remove('hidden');
+      fanReset?.classList.add('inline-flex');
+    }
+
+    syncFanStageHeight();
+  }
+
+  fanCards.forEach((card, idx) => {
+    card.addEventListener('click', (e) => {
+      if (!tabletMq.matches) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('.service-select-trigger')) return;
+      if (selectedFanIndex !== idx) {
+        applyFanState(idx);
+      }
+    });
+  });
+
+  fanReset?.addEventListener('click', () => {
+    applyFanState(null);
+  });
+
+  tabletMq.addEventListener('change', () => {
+    syncFanStageHeight();
+  });
+
+  fanStage?.addEventListener('transitionend', (e) => {
+    if (e.propertyName === 'width' || e.propertyName === 'top') {
+      syncFanStageHeight();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (tabletMq.matches) syncFanStageHeight();
+  });
+
+  if (tabletMq.matches) {
+    syncFanStageHeight();
+  }
 
   // Extracted FAQ card modal (keeps deck completely still)
   const faqModal = document.getElementById('faq-modal');
