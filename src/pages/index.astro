@@ -81,6 +81,15 @@ const pricingContext = {
     imagesizes="100vw"
     fetchpriority="high"
   />
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href="/images/watermarks/watermark-hero.webp"
+    imagesrcset="/images/watermarks/watermark-hero-480w.webp 480w, /images/watermarks/watermark-hero-800w.webp 800w, /images/watermarks/watermark-hero.webp 1600w"
+    imagesizes="(min-width: 1280px) 75vw, 79vw"
+    fetchpriority="high"
+  />
   <!-- Hero Section -->
   <section id="inicio" class="candle-glow relative overflow-hidden bg-verde text-crema pt-14 pb-44 sm:pt-36 sm:pb-52 lg:pt-60 lg:pb-72">
     <img
@@ -98,10 +107,35 @@ const pricingContext = {
       onload="this.style.opacity='0.12'"
       class="absolute inset-0 w-full h-full object-cover object-top mix-blend-luminosity pointer-events-none select-none"
     />
+    <div
+      aria-hidden="true"
+      style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 18%, #000 38%); mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 18%, #000 38%);"
+      class="hidden lg:block absolute top-16 xl:top-20 bottom-0 right-0 w-full lg:w-[72%] xl:w-[68%] pointer-events-none select-none overflow-hidden"
+    >
+      <div class="relative w-full h-full scale-110 origin-top-right">
+        <div class="pepa-silhouette-mask absolute inset-0 bg-verde"></div>
+        <img
+          id="hero-watermark-pepa"
+          src="/images/watermarks/watermark-hero.webp"
+          srcset="/images/watermarks/watermark-hero-480w.webp 480w, /images/watermarks/watermark-hero-800w.webp 800w, /images/watermarks/watermark-hero.webp 1600w"
+          sizes="(min-width: 1280px) 75vw, 79vw"
+          width="1600"
+          height="1434"
+          fetchpriority="high"
+          decoding="sync"
+          alt=""
+          style="opacity: 0; transition: opacity 350ms ease-out;"
+          onload="this.style.opacity='0.20'"
+          class="relative w-full h-full object-cover object-top mix-blend-luminosity"
+        />
+      </div>
+    </div>
     <script is:inline>
       (function () {
-        var img = document.getElementById('hero-watermark');
-        if (img && img.complete) img.style.opacity = '0.12';
+        var bg = document.getElementById('hero-watermark');
+        if (bg && bg.complete) bg.style.opacity = '0.12';
+        var pepa = document.getElementById('hero-watermark-pepa');
+        if (pepa && pepa.complete) pepa.style.opacity = '0.20';
       })();
     </script>
     <div class="absolute inset-0 opacity-10 pointer-events-none">
@@ -139,24 +173,6 @@ const pricingContext = {
                 Talleres Mensuales 2027
               </a>
             )}
-          </div>
-        </div>
-
-        <div class="hidden lg:flex lg:col-span-5 justify-center">
-          <div class="relative group">
-            <div class="absolute inset-0 rounded-full bg-dorado/20 blur-2xl scale-105 group-hover:scale-110 transition-transform duration-700"></div>
-            <div class="relative z-10 p-2 rounded-full border border-dorado/30">
-              <img
-                src="/images/logo-pepa-fuentes.webp"
-                srcset="/images/logo-pepa-fuentes-256w.webp 256w, /images/logo-pepa-fuentes.webp 640w"
-                sizes="(min-width: 640px) 320px, 256px"
-                width="640"
-                height="640"
-                decoding="async"
-                alt="Pepa Fuentes - Tarot y Reiki"
-                class="w-64 h-64 sm:w-80 sm:h-80 object-contain drop-shadow-2xl rounded-full"
-              />
-            </div>
           </div>
         </div>
       </div>
