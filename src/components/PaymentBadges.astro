@@ -13,10 +13,10 @@ const pillClass =
     : 'inline-flex items-center justify-center px-3 py-2 rounded-lg bg-crema/90 border border-cobre/25 text-verde shadow-2xs';
 ---
 
-<div class={`flex flex-wrap items-center gap-2.5 ${className}`} aria-label="Métodos de pago disponibles">
+<div class={`flex flex-wrap items-center gap-2.5 ${className}`} role="group" aria-label="Métodos de pago disponibles">
   {!isInternational && (
     <!-- Bizum (logo completo) -->
-    <span class={pillClass} title="Pago instantáneo con Bizum (España)" aria-label="Bizum">
+    <span class={pillClass} role="img" title="Pago instantáneo con Bizum (España)" aria-label="Bizum">
       <span
         class="w-[62px] h-[18px] bg-current block"
         style="-webkit-mask-image: url('/images/bizum-logo.webp'); mask-image: url('/images/bizum-logo.webp'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
@@ -26,7 +26,7 @@ const pillClass =
   )}
 
   <!-- Tarjeta bancaria -->
-  <span class={pillClass} title="Tarjeta bancaria (TPV Redsys)" aria-label="Tarjeta bancaria">
+  <span class={pillClass} role="img" title="Tarjeta bancaria (TPV Redsys)" aria-label="Tarjeta bancaria">
     <svg class="w-10 h-[18px]" viewBox="0 0 36 22" fill="none" aria-hidden="true">
       <rect x="1" y="1" width="34" height="20" rx="3.5" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7" />
       <line x1="1" y1="7" x2="35" y2="7" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7" />
@@ -37,7 +37,7 @@ const pillClass =
   </span>
 
   <!-- PayPal (logo completo) -->
-  <span class={pillClass} title="Pago seguro con PayPal" aria-label="PayPal">
+  <span class={pillClass} role="img" title="Pago seguro con PayPal" aria-label="PayPal">
     <span
       class="w-[74px] h-[18px] bg-current block"
       style="-webkit-mask-image: url('/images/paypal-logo.webp'); mask-image: url('/images/paypal-logo.webp'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
@@ -47,7 +47,7 @@ const pillClass =
 
   {!isInternational && (
     <!-- Transferencia bancaria (solo España) -->
-    <span class={pillClass} title="Transferencia bancaria (España)" aria-label="Transferencia bancaria">
+    <span class={pillClass} role="img" title="Transferencia bancaria (España)" aria-label="Transferencia bancaria">
       <svg class="w-6 h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 10h18" />
         <path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8" />
