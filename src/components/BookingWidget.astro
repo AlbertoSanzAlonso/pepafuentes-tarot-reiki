@@ -86,7 +86,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           <div id="mobile-step-header" class="lg:hidden mb-5">
             <div class="flex items-center justify-between gap-2 mb-2.5">
               <span id="mobile-step-label" class="text-[11px] font-bold uppercase tracking-[0.2em] text-cobre">
-                Carta I de IV · Servicio
+                1 / 4 · Servicio
               </span>
               <span class="text-dorado text-sm" aria-hidden="true">✦</span>
             </div>
@@ -100,15 +100,16 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             </div>
           </div>
 
-          <form id="booking-form" class="space-y-8">
+          <form id="booking-form" class="grid grid-cols-1 lg:block lg:space-y-8">
             <!-- 1. Service Selection -->
             <div
               data-step="1"
-              class="booking-step rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+              class="booking-step col-start-1 row-start-1 flex flex-col justify-between opacity-100 pointer-events-auto z-10 lg:visible lg:opacity-100 lg:pointer-events-auto lg:z-auto lg:block rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
             >
-              <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-3">
-                1. Elige tu servicio
-              </label>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-3">
+                  1. Elige tu servicio
+                </label>
               <div class={`grid grid-cols-1 gap-3 ${pricingContext.isInternational ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`} id="service-options">
                 {SERVICES.filter((s) => !pricingContext.isInternational || s.modalities.includes('online')).map((service, idx) => {
                   const defaultMod = service.modalities.includes('online') ? 'online' : 'presencial';
@@ -154,6 +155,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                   );
                 })}
               </div>
+              </div>
               <div class="mt-5 flex justify-end lg:hidden">
                 <button
                   type="button"
@@ -169,32 +171,34 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <!-- 2. Modality -->
             <div
               data-step="2"
-              class="booking-step hidden lg:block rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+              class="booking-step col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none lg:visible lg:opacity-100 lg:pointer-events-auto lg:z-auto lg:block rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
             >
-              <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-3">
-                2. Modalidad
-              </label>
-              <div class={`grid grid-cols-1 gap-3 ${pricingContext.isInternational ? '' : 'sm:grid-cols-2'}`} id="modality-options">
-                <button
-                  type="button"
-                  data-modality="online"
-                  class="modality-btn py-3 px-4 rounded-xl border-2 border-verde bg-verde text-crema font-medium text-sm transition-all cursor-pointer"
-                >
-                  Online (Zoom / Videollamada)
-                </button>
-                {!pricingContext.isInternational && (
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-3">
+                  2. Modalidad
+                </label>
+                <div class={`grid grid-cols-1 gap-3 ${pricingContext.isInternational ? '' : 'sm:grid-cols-2'}`} id="modality-options">
                   <button
                     type="button"
-                    data-modality="presencial"
-                    class="modality-btn py-3 px-4 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde font-medium text-sm hover:border-cobre transition-all cursor-pointer"
+                    data-modality="online"
+                    class="modality-btn py-3 px-4 rounded-xl border-2 border-verde bg-verde text-crema font-medium text-sm transition-all cursor-pointer"
                   >
-                    Presencial (Alhaurín de la Torre)
+                    Online (Zoom / Videollamada)
                   </button>
-                )}
+                  {!pricingContext.isInternational && (
+                    <button
+                      type="button"
+                      data-modality="presencial"
+                      class="modality-btn py-3 px-4 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde font-medium text-sm hover:border-cobre transition-all cursor-pointer"
+                    >
+                      Presencial (Alhaurín de la Torre)
+                    </button>
+                  )}
+                </div>
+                <p id="advance-notice" class="text-xs text-cobre mt-2 font-medium">
+                  El día y la hora se acordarán por WhatsApp (antelación mínima: 4 horas para Tarot online).
+                </p>
               </div>
-              <p id="advance-notice" class="text-xs text-cobre mt-2 font-medium">
-                El día y la hora se acordarán por WhatsApp (antelación mínima: 4 horas para Tarot online).
-              </p>
               <div class="mt-5 flex items-center justify-between gap-3 lg:hidden">
                 <button
                   type="button"
@@ -218,11 +222,12 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <!-- 3. Client Details -->
             <div
               data-step="3"
-              class="booking-step hidden lg:block space-y-4 rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:border-t lg:border-cobre/15 lg:bg-transparent lg:p-0 lg:pt-2 lg:shadow-none"
+              class="booking-step col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none lg:visible lg:opacity-100 lg:pointer-events-auto lg:z-auto lg:block rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:border-t lg:border-cobre/15 lg:bg-transparent lg:p-0 lg:pt-2 lg:shadow-none"
             >
-              <label class="block text-xs font-bold uppercase tracking-wider text-cobre">
-                3. Tus datos
-              </label>
+              <div class="space-y-4">
+                <label class="block text-xs font-bold uppercase tracking-wider text-cobre">
+                  3. Tus datos
+                </label>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label for="client-name" class="block text-xs font-medium text-verde/80 mb-1">Nombre completo *</label>
@@ -266,6 +271,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                   />
                 </div>
               </div>
+              </div>
               <div class="pt-2 flex items-center justify-between gap-3 lg:hidden">
                 <button
                   type="button"
@@ -289,8 +295,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <!-- 4. Payment Method & Confirm -->
             <div
               data-step="4"
-              class="booking-step hidden lg:block space-y-6 rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+              class="booking-step col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none lg:visible lg:opacity-100 lg:pointer-events-auto lg:z-auto lg:block rounded-2xl border border-dorado/45 bg-crema p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
             >
+              <div class="space-y-6">
               <div class="space-y-3 lg:pt-2 lg:border-t lg:border-cobre/15">
                 <label class="block text-xs font-bold uppercase tracking-wider text-cobre">
                   4. Método de pago {pricingContext.isInternational ? '(cobro en euros)' : ''}
@@ -377,8 +384,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                   Acepto la política de cancelación: cambio de día gratuito hasta 24 horas antes. Con menos de 24 horas, o si no me presento, no se devuelve el importe.
                 </span>
               </label>
+              </div>
 
-              <div class="space-y-3">
+              <div class="space-y-3 mt-5 lg:mt-6">
                 <button
                   type="submit"
                   class="w-full bg-cobre hover:bg-cobre-light text-crema font-semibold py-4 rounded-full text-base shadow-lg hover:shadow-xl transition-all cursor-pointer"
@@ -566,11 +574,13 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
   // Mobile step-by-step card controller
   const STEP_LABELS = [
-    'Carta I de IV · Servicio',
-    'Carta II de IV · Modalidad',
-    'Carta III de IV · Tus datos',
-    'Carta IV de IV · Pago y reserva',
+    '1 / 4 · Servicio',
+    '2 / 4 · Modalidad',
+    '3 / 4 · Tus datos',
+    '4 / 4 · Pago y reserva',
   ];
+  const ACTIVE_STEP_CLASSES = ['opacity-100', 'pointer-events-auto', 'z-10'];
+  const INACTIVE_STEP_CLASSES = ['invisible', 'opacity-0', 'pointer-events-none'];
   const mobileStepHeader = document.getElementById('mobile-step-header');
   const mobileStepLabel = document.getElementById('mobile-step-label');
   const stepContainers = document.querySelectorAll<HTMLElement>('.booking-step');
@@ -582,9 +592,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     stepContainers.forEach((el) => {
       const s = Number(el.dataset.step);
       if (s === currentMobileStep) {
-        el.classList.remove('hidden');
+        el.classList.remove(...INACTIVE_STEP_CLASSES);
+        el.classList.add(...ACTIVE_STEP_CLASSES);
       } else {
-        el.classList.add('hidden');
+        el.classList.remove(...ACTIVE_STEP_CLASSES);
+        el.classList.add(...INACTIVE_STEP_CLASSES);
       }
     });
     if (mobileStepLabel) {
