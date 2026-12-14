@@ -139,9 +139,8 @@ const pricingContext = {
           fetchpriority="high"
           decoding="sync"
           alt=""
-          style="opacity: 0; transition: opacity 350ms ease-out;"
-          onload="this.style.opacity='0.20'"
-          class="relative w-full h-full object-cover object-top"
+          onload="this.classList.add('is-loaded')"
+          class="hero-pepa-img relative w-full h-full object-cover object-top"
         />
       </div>
     </div>
@@ -183,9 +182,67 @@ const pricingContext = {
         var bg = document.getElementById('hero-watermark');
         if (bg && bg.complete) bg.style.opacity = '0.12';
         var pepa = document.getElementById('hero-watermark-pepa');
-        if (pepa && pepa.complete) pepa.style.opacity = '0.20';
+        if (pepa && pepa.complete) pepa.classList.add('is-loaded');
         var pepaMobile = document.getElementById('hero-watermark-pepa-mobile');
         if (pepaMobile && pepaMobile.complete) pepaMobile.style.opacity = '0.34';
+
+        // Pixel-accurate hover detection over Pepa's figure without blocking hero interactions
+        var heroSection = document.getElementById('inicio');
+        if (pepa && heroSection && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+          var alphaData = null;
+          var maskW = 240;
+          var maskH = 0;
+
+          function buildAlphaMap() {
+            if (alphaData || !pepa.naturalWidth || !pepa.naturalHeight) return;
+            try {
+              maskH = Math.max(1, Math.round(maskW * (pepa.naturalHeight / pepa.naturalWidth)));
+              var canvas = document.createElement('canvas');
+              canvas.width = maskW;
+              canvas.height = maskH;
+              var ctx = canvas.getContext('2d', { willReadFrequently: true });
+              if (!ctx) return;
+              ctx.drawImage(pepa, 0, 0, maskW, maskH);
+              alphaData = ctx.getImageData(0, 0, maskW, maskH).data;
+            } catch (e) {
+              alphaData = null;
+            }
+          }
+
+          if (pepa.complete) {
+            buildAlphaMap();
+          } else {
+            pepa.addEventListener('load', buildAlphaMap, { once: true });
+          }
+
+          heroSection.addEventListener('mousemove', function (e) {
+            if (!alphaData || !pepa.naturalWidth || window.innerWidth < 1024) return;
+            var rect = pepa.getBoundingClientRect();
+            if (rect.width <= 0 || rect.height <= 0) return;
+            if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+              pepa.classList.remove('is-hovered');
+              return;
+            }
+            var scale = Math.max(rect.width / pepa.naturalWidth, rect.height / pepa.naturalHeight);
+            var rw = pepa.naturalWidth * scale;
+            var rh = pepa.naturalHeight * scale;
+            var offsetX = (rect.width - rw) / 2;
+            var u = (e.clientX - rect.left - offsetX) / rw;
+            var v = (e.clientY - rect.top) / rh;
+            if (u < 0 || u >= 1 || v < 0 || v >= 1) {
+              pepa.classList.remove('is-hovered');
+              return;
+            }
+            var px = Math.min(maskW - 1, Math.max(0, Math.floor(u * maskW)));
+            var py = Math.min(maskH - 1, Math.max(0, Math.floor(v * maskH)));
+            var alpha = alphaData[(py * maskW + px) * 4 + 3];
+            pepa.classList.toggle('is-hovered', alpha > 24);
+          }, { passive: true });
+
+          heroSection.addEventListener('mouseleave', function () {
+            pepa.classList.remove('is-hovered');
+          });
+        }
       })();
     </script>
     <div class="absolute inset-0 opacity-10 pointer-events-none">

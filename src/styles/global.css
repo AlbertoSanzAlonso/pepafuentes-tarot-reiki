@@ -381,6 +381,22 @@
   }
 }
 
+/* Hero Pepa figure: subtle clarity boost and shadow depth on hover */
+.hero-pepa-img {
+  opacity: 0;
+  filter: contrast(1) brightness(1) drop-shadow(0 0 0 rgba(5, 22, 13, 0));
+  transition: opacity 420ms ease-out, filter 420ms ease-out;
+}
+.hero-pepa-img.is-loaded {
+  opacity: 0.20;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero-pepa-img.is-loaded.is-hovered {
+    opacity: 0.36;
+    filter: contrast(1.08) brightness(1.05) drop-shadow(0 16px 30px rgba(5, 22, 13, 0.65));
+  }
+}
+
 /* Legal hero bottom fade to transparent matching h-36 sm:h-48 lg:h-64 */
 .hero-legal-fade-mask {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 9rem), rgba(0, 0, 0, 0.84) calc(100% - 6.3rem), rgba(0, 0, 0, 0.44) calc(100% - 3.2rem), rgba(0, 0, 0, 0.1) calc(100% - 1.1rem), transparent 100%);
