@@ -165,6 +165,53 @@ const pricingContext = {
       style="background: linear-gradient(to bottom, rgba(247, 239, 220, 0) 0%, rgba(247, 239, 220, 0.16) 30%, rgba(247, 239, 220, 0.56) 64%, rgba(247, 239, 220, 0.9) 88%, #F7EFDC 100%);"
       aria-hidden="true"
     ></div>
+
+    <!-- Scroll-down cue isotipo -->
+    <a
+      id="hero-scroll-cue"
+      href="#oraculo"
+      aria-label="Desplazarse hacia abajo"
+      class="group absolute bottom-8 sm:bottom-11 lg:bottom-14 left-1/2 -translate-x-1/2 z-30 inline-flex items-center justify-center p-2 text-dorado hover:text-dorado-light drop-shadow-[0_2px_6px_rgba(9,34,20,0.45)] transition-all duration-500 ease-out"
+    >
+      <svg
+        class="w-9 h-12 animate-scroll-cue"
+        viewBox="0 0 24 32"
+        fill="none"
+        aria-hidden="true"
+      >
+        <line
+          x1="12"
+          y1="3"
+          x2="12"
+          y2="27"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
+        <path
+          d="M5.5 21 L12 27.5 L18.5 21"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </a>
+    <script is:inline>
+      (function () {
+        var cue = document.getElementById('hero-scroll-cue');
+        if (!cue) return;
+        var update = function () {
+          if (window.scrollY > 40) {
+            cue.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+          } else {
+            cue.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+          }
+        };
+        update();
+        window.addEventListener('scroll', update, { passive: true });
+      })();
+    </script>
   </section>
 
   <!-- Interactive 3D Tarot Oracle -->
