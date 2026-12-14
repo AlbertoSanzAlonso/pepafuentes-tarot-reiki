@@ -1,15 +1,20 @@
 ---
 import '../styles/global.css';
 import PaymentBadges from '../components/PaymentBadges.astro';
+import type { LocalScheduleInfo } from '../lib/geoPricing';
 
 interface Props {
   title?: string;
   description?: string;
   isInternational?: boolean;
+  countryName?: string;
+  localSchedule?: LocalScheduleInfo;
 }
 
 const {
   isInternational = false,
+  countryName = 'España',
+  localSchedule,
   title = isInternational
     ? 'Pepa Fuentes · Tarot | Consultas Online'
     : 'Pepa Fuentes · Tarot y Reiki | Consultas Online, Presenciales y Talleres',
@@ -325,11 +330,23 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
 
           <div>
             <h3 class="font-serif text-xl font-semibold text-dorado mb-4">
-              {isInternational ? 'Horario' : 'Horario y Ubicación'}
+              {isInternational ? `Horario (${countryName})` : 'Horario y Ubicación'}
             </h3>
             <ul class="space-y-2 text-sm text-crema/80">
-              <li><strong class="text-crema">Lunes a Viernes:</strong> 9:00 – 14:00 y 17:00 – 21:00</li>
-              <li><strong class="text-crema">Sábados:</strong> 10:00 – 14:00</li>
+              {isInternational && localSchedule ? (
+                <>
+                  <li><strong class="text-crema">Lunes a Viernes:</strong> {localSchedule.weekdays}</li>
+                  <li><strong class="text-crema">Sábados:</strong> {localSchedule.saturday}</li>
+                  <li class="pt-1 text-xs text-crema/60">
+                    Hora local de {countryName} (España: L–V {localSchedule.spainWeekdays} · Sáb {localSchedule.spainSaturday})
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li><strong class="text-crema">Lunes a Viernes:</strong> 9:00 – 14:00 y 17:00 – 21:00</li>
+                  <li><strong class="text-crema">Sábados:</strong> 10:00 – 14:00</li>
+                </>
+              )}
               {!isInternational && (
                 <>
                   <li class="pt-2"><strong class="text-crema">Sesiones presenciales:</strong> Cuesta del Palmar, Sol Andalusí, 29130 Alhaurín de la Torre, Málaga</li>

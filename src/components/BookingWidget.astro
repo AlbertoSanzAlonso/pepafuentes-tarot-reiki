@@ -5,6 +5,7 @@ import {
   getEffectivePriceEur,
   formatLocalAmount,
   type CurrencyConfig,
+  type LocalScheduleInfo,
 } from '../lib/geoPricing';
 
 interface PricingContext {
@@ -15,6 +16,7 @@ interface PricingContext {
   currency: CurrencyConfig | null;
   liveRate?: number;
   taxNotice?: string;
+  localSchedule?: LocalScheduleInfo;
 }
 
 interface Props {
@@ -497,6 +499,13 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               <p class="text-[11px] text-crema/75 leading-snug mb-2">
                 * {pricingContext.taxNotice}
               </p>
+            )}
+            {pricingContext.isInternational && pricingContext.localSchedule && (
+              <div class="rounded-xl bg-crema/10 border border-dorado/25 px-3.5 py-2.5 mb-3 text-xs text-crema/85 space-y-0.5">
+                <p class="font-semibold text-dorado">Horario de atención ({pricingContext.countryName}):</p>
+                <p>Lunes a Viernes: {pricingContext.localSchedule.weekdays}</p>
+                <p>Sábados: {pricingContext.localSchedule.saturday}</p>
+              </div>
             )}
             <p class="text-xs text-crema/65 leading-relaxed">
               Acordaremos el día y la hora de tu sesión por WhatsApp tras confirmar la reserva.

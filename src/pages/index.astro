@@ -9,6 +9,7 @@ import {
   resolveCountryPricing,
   getEffectivePriceEur,
   formatLocalAmount,
+  getLocalScheduleForTimeZone,
 } from '../lib/geoPricing';
 import { getExchangeRates } from '../lib/exchangeRates';
 
@@ -65,6 +66,10 @@ const liveRate =
     ? exchangeData.rates[countryPricing.currency.code] ?? countryPricing.currency.fallbackRate
     : undefined;
 
+const localSchedule = countryPricing.isInternational
+  ? getLocalScheduleForTimeZone(countryPricing.timeZone)
+  : undefined;
+
 const pricingContext = {
   countryCode: countryPricing.countryCode,
   countryName: countryPricing.countryName,
@@ -73,10 +78,15 @@ const pricingContext = {
   currency: countryPricing.currency,
   liveRate,
   taxNotice: countryPricing.taxNotice,
+  localSchedule,
 };
 ---
 
-<Layout isInternational={countryPricing.isInternational}>
+<Layout
+  isInternational={countryPricing.isInternational}
+  countryName={countryPricing.countryName}
+  localSchedule={localSchedule}
+>
   <link
     slot="head"
     rel="preload"

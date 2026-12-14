@@ -13,6 +13,7 @@ export interface CountryPricingInfo {
   isSpain: boolean;
   isInternational: boolean;
   currency: CurrencyConfig | null;
+  timeZone: string;
   taxNotice?: string;
 }
 
@@ -26,33 +27,34 @@ export const CURRENCIES: Record<string, CurrencyConfig> = {
   USD: { code: 'USD', fallbackRate: 1.07, roundStep: 1 },
 };
 
-export const COUNTRY_MAP: Record<string, { name: string; currencyCode?: string; taxNotice?: string }> = {
-  ES: { name: 'España' },
+export const COUNTRY_MAP: Record<string, { name: string; currencyCode?: string; timeZone: string; taxNotice?: string }> = {
+  ES: { name: 'España', timeZone: 'Europe/Madrid' },
   AR: {
     name: 'Argentina',
     currencyCode: 'ARS',
+    timeZone: 'America/Argentina/Buenos_Aires',
     taxNotice:
       'En Argentina, pagar con tarjeta una compra del extranjero lleva impuestos, así que el importe final en pesos puede ser mayor que el equivalente mostrado.',
   },
-  MX: { name: 'México', currencyCode: 'MXN' },
-  CO: { name: 'Colombia', currencyCode: 'COP' },
-  PE: { name: 'Perú', currencyCode: 'PEN' },
-  CL: { name: 'Chile', currencyCode: 'CLP' },
-  UY: { name: 'Uruguay', currencyCode: 'UYU' },
-  US: { name: 'Estados Unidos', currencyCode: 'USD' },
+  MX: { name: 'México', currencyCode: 'MXN', timeZone: 'America/Mexico_City' },
+  CO: { name: 'Colombia', currencyCode: 'COP', timeZone: 'America/Bogota' },
+  PE: { name: 'Perú', currencyCode: 'PEN', timeZone: 'America/Lima' },
+  CL: { name: 'Chile', currencyCode: 'CLP', timeZone: 'America/Santiago' },
+  UY: { name: 'Uruguay', currencyCode: 'UYU', timeZone: 'America/Montevideo' },
+  US: { name: 'Estados Unidos', currencyCode: 'USD', timeZone: 'America/New_York' },
   // Other Spanish-speaking countries default to USD approximate equivalent
-  EC: { name: 'Ecuador', currencyCode: 'USD' },
-  BO: { name: 'Bolivia', currencyCode: 'USD' },
-  PY: { name: 'Paraguay', currencyCode: 'USD' },
-  VE: { name: 'Venezuela', currencyCode: 'USD' },
-  CR: { name: 'Costa Rica', currencyCode: 'USD' },
-  PA: { name: 'Panamá', currencyCode: 'USD' },
-  DO: { name: 'República Dominicana', currencyCode: 'USD' },
-  GT: { name: 'Guatemala', currencyCode: 'USD' },
-  HN: { name: 'Honduras', currencyCode: 'USD' },
-  SV: { name: 'El Salvador', currencyCode: 'USD' },
-  NI: { name: 'Nicaragua', currencyCode: 'USD' },
-  PR: { name: 'Puerto Rico', currencyCode: 'USD' },
+  EC: { name: 'Ecuador', currencyCode: 'USD', timeZone: 'America/Guayaquil' },
+  BO: { name: 'Bolivia', currencyCode: 'USD', timeZone: 'America/La_Paz' },
+  PY: { name: 'Paraguay', currencyCode: 'USD', timeZone: 'America/Asuncion' },
+  VE: { name: 'Venezuela', currencyCode: 'USD', timeZone: 'America/Caracas' },
+  CR: { name: 'Costa Rica', currencyCode: 'USD', timeZone: 'America/Costa_Rica' },
+  PA: { name: 'Panamá', currencyCode: 'USD', timeZone: 'America/Panama' },
+  DO: { name: 'República Dominicana', currencyCode: 'USD', timeZone: 'America/Santo_Domingo' },
+  GT: { name: 'Guatemala', currencyCode: 'USD', timeZone: 'America/Guatemala' },
+  HN: { name: 'Honduras', currencyCode: 'USD', timeZone: 'America/Tegucigalpa' },
+  SV: { name: 'El Salvador', currencyCode: 'USD', timeZone: 'America/El_Salvador' },
+  NI: { name: 'Nicaragua', currencyCode: 'USD', timeZone: 'America/Managua' },
+  PR: { name: 'Puerto Rico', currencyCode: 'USD', timeZone: 'America/Puerto_Rico' },
 };
 
 export const SELECTABLE_COUNTRIES = [
@@ -78,6 +80,7 @@ export function resolveCountryPricing(rawCountryCode?: string | null): CountryPr
       isSpain: true,
       isInternational: false,
       currency: null,
+      timeZone: 'Europe/Madrid',
     };
   }
 
@@ -90,6 +93,7 @@ export function resolveCountryPricing(rawCountryCode?: string | null): CountryPr
     isSpain: false,
     isInternational: true,
     currency,
+    timeZone: entry?.timeZone || 'America/Bogota',
     taxNotice: entry?.taxNotice,
   };
 }
@@ -138,4 +142,74 @@ export function formatApproxLocalCurrency(
   liveRate?: number
 ): string {
   return `aprox. ${formatLocalAmount(eurAmount, currency, liveRate)}`;
+}
+
+export interface LocalScheduleInfo {
+  weekdays: string;
+  saturday: string;
+  spainWeekdays: string;
+  spainSaturday: string;
+  timeZone: string;
+}
+
+function getTimeZoneOffsetMinutes(timeZone: string, date: Date): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+
+  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+  const hour = get('hour') === 24 ? 0 : get('hour');
+  const wallUtc = Date.UTC(get('year'), get('month') - 1, get('day'), hour, get('minute'));
+  return Math.round((wallUtc - date.getTime()) / 60000);
+}
+
+function formatMinutesAsTime(totalMinutes: number): string {
+  const normalized = ((totalMinutes % 1440) + 1440) % 1440;
+  const h = Math.floor(normalized / 60);
+  const m = normalized % 60;
+  return `${h}:${String(m).padStart(2, '0')}`;
+}
+
+/**
+ * Translates Pepa's Europe/Madrid business hours into the visitor's target IANA timezone,
+ * automatically accounting for current daylight saving time differences.
+ */
+export function getLocalScheduleForTimeZone(
+  targetTimeZone: string,
+  now: Date = new Date()
+): LocalScheduleInfo {
+  const spainWeekdays = '9:00 – 14:00 y 17:00 – 21:00';
+  const spainSaturday = '10:00 – 14:00';
+
+  let diffMinutes = 0;
+  try {
+    const madridOffset = getTimeZoneOffsetMinutes('Europe/Madrid', now);
+    const targetOffset = getTimeZoneOffsetMinutes(targetTimeZone, now);
+    diffMinutes = targetOffset - madridOffset;
+  } catch {
+    return {
+      weekdays: spainWeekdays,
+      saturday: spainSaturday,
+      spainWeekdays,
+      spainSaturday,
+      timeZone: 'Europe/Madrid',
+    };
+  }
+
+  const fmtRange = (startMin: number, endMin: number) =>
+    `${formatMinutesAsTime(startMin + diffMinutes)} – ${formatMinutesAsTime(endMin + diffMinutes)}`;
+
+  return {
+    weekdays: `${fmtRange(9 * 60, 14 * 60)} y ${fmtRange(17 * 60, 21 * 60)}`,
+    saturday: fmtRange(10 * 60, 14 * 60),
+    spainWeekdays,
+    spainSaturday,
+    timeZone: targetTimeZone,
+  };
 }
