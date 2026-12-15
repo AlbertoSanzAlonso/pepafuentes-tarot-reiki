@@ -481,14 +481,14 @@ const pricingContext = {
                       <p class="text-[11px] sm:text-xs text-cobre font-medium">{service.subtitle}</p>
                     </div>
 
-                    <div class="py-0 -my-1 border-y border-cobre/15">
+                    <div class="py-0 sm:py-2 -my-1 sm:my-0 border-y border-cobre/15">
                       {localAmount ? (
                         <div class="flex items-baseline gap-1.5">
-                          <span class="font-serif text-[3.5rem] sm:text-[3.75rem] leading-[0.88] font-semibold text-verde">{localAmount}</span>
+                          <span class="font-serif text-[3.5rem] sm:text-[2.75rem] leading-[0.88] sm:leading-none font-semibold text-verde">{localAmount}</span>
                         </div>
                       ) : (
                         <div class="flex items-baseline gap-1.5">
-                          <span class="font-serif text-[3.5rem] sm:text-[3.75rem] leading-[0.88] font-semibold text-verde">{effectiveEur} €</span>
+                          <span class="font-serif text-[3.5rem] sm:text-[2.75rem] leading-[0.88] sm:leading-none font-semibold text-verde">{effectiveEur} €</span>
                         </div>
                       )}
                     </div>
