@@ -73,6 +73,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-anchor: none;
     background-color: var(--color-crema);
     color: var(--color-verde);
     font-family: var(--font-sans);
@@ -172,7 +173,7 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tarot-card-inner.is-flipped {
@@ -551,7 +552,7 @@
   margin-inline: auto;
   touch-action: pan-y;
   user-select: none;
-  transition: min-height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: min-height 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #oracle-fan-stage .oracle-fan-card {
@@ -566,12 +567,8 @@
   --fan-scale: 1;
   transform: translate3d(var(--fan-x), var(--fan-y), 0) rotate(var(--fan-rot)) scale(var(--fan-scale));
   transition:
-    top 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    left 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.35s ease,
-    filter 0.35s ease;
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease;
 }
 
 /* Mobile (< 640px): Centered deck with 2 cards peeking out on the right */
@@ -622,14 +619,14 @@
   transform: translate3d(-115%, 10px, 0) rotate(-14deg) scale(0.95);
   opacity: 0;
   z-index: 45;
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
 }
 
 #oracle-fan-stage .oracle-fan-card.is-passing-right {
   transform: translate3d(175%, 10px, 0) rotate(16deg) scale(0.94);
   opacity: 0;
   z-index: 45;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease 0.04s;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease 0.02s;
 }
 
 /* Selected card emerges from among all cards */
@@ -638,14 +635,12 @@
 }
 
 #oracle-fan-stage.has-selection .oracle-fan-card[data-selected="true"] {
-  top: 10px;
-  left: calc(50% - 115px);
-  width: 230px;
+  top: 6px;
   transform-origin: center center;
-  --fan-x: 0px;
-  --fan-y: 0px;
+  --fan-x: 9px;
+  --fan-y: 4px;
   --fan-rot: 0deg;
-  --fan-scale: 1.04;
+  --fan-scale: 1.12;
   opacity: 1;
   z-index: 60;
 }
@@ -658,11 +653,10 @@
 
 #oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="0"],
 #oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="1"] {
-  opacity: 1;
-  filter: grayscale(0.35) blur(0.4px);
+  opacity: 0.72;
 }
-#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="0"] { top: 20px; --fan-x: -22px; --fan-rot: -6deg; --fan-scale: 0.94; }
-#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="1"] { top: 20px; --fan-x: 22px; --fan-rot: 6deg; --fan-scale: 0.94; }
+#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="0"] { --fan-x: -22px; --fan-y: 20px; --fan-rot: -6deg; --fan-scale: 0.94; }
+#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="1"] { --fan-x: 22px; --fan-y: 20px; --fan-rot: 6deg; --fan-scale: 0.94; }
 
 /* Destello de luz (Light burst + golden aura + diagonal sweep) */
 .oracle-light-burst {
@@ -683,7 +677,7 @@
 }
 
 .oracle-fan-card[data-selected="true"] .oracle-light-burst {
-  animation: oracleLightBurst 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: oracleLightBurst 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes oracleLightBurst {
@@ -723,7 +717,7 @@
 }
 
 .oracle-fan-card[data-selected="true"] .oracle-light-sweep {
-  animation: oracleLightSweep 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+  animation: oracleLightSweep 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
 }
 
 @keyframes oracleLightSweep {
@@ -742,8 +736,13 @@
 
 /* Desktop / Tablet (>= 640px): 7 cards fanned horizontally in a wide arc */
 @media (min-width: 640px) {
+  .tarot-card-inner {
+    transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
   #oracle-fan-stage {
     min-height: 440px;
+    transition: min-height 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   #oracle-fan-stage .oracle-fan-card {
@@ -751,6 +750,22 @@
     left: calc(50% - 115px);
     width: 230px;
     transform-origin: center 140%;
+    transition:
+      top 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      left 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.35s ease,
+      filter 0.35s ease;
+  }
+
+  .oracle-fan-card[data-selected="true"] .oracle-light-burst {
+    animation-duration: 1.15s;
+  }
+
+  .oracle-fan-card[data-selected="true"] .oracle-light-sweep {
+    animation-duration: 1.1s;
+    animation-delay: 0.25s;
   }
 
   #oracle-fan-stage:not(.has-selection) .oracle-fan-card[data-fan-pos] {

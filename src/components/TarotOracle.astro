@@ -329,8 +329,8 @@
         frontCard.style.transition = '';
         window.setTimeout(() => {
           isCycling = false;
-        }, 160);
-      }, 270);
+        }, 90);
+      }, 190);
     } else if (frontCard) {
       frontCard.classList.add('is-passing-left');
       window.setTimeout(() => {
@@ -339,8 +339,8 @@
         applyFanPositions();
         window.setTimeout(() => {
           isCycling = false;
-        }, 160);
-      }, 210);
+        }, 90);
+      }, 160);
     } else {
       deckOffset = (deckOffset + 1) % total;
       applyFanPositions();
@@ -378,19 +378,25 @@
       actionsBox?.classList.remove('hidden');
 
       if (fanStage && window.matchMedia('(max-width: 639px)').matches) {
-        window.requestAnimationFrame(() => {
-          const rect = fanStage.getBoundingClientRect();
-          const headerHeight = document.getElementById('main-header')?.getBoundingClientRect().height ?? 0;
-          const visibleCenter = headerHeight + (window.innerHeight - headerHeight) / 2;
-          // On mobile, .has-selection places the 220x330px selected card at top: 12px inside #oracle-fan-stage
-          const cardCenterY = rect.top + window.scrollY + 12 + 165;
-          const targetTop = Math.max(0, cardCenterY - visibleCenter);
+        const rect = fanStage.getBoundingClientRect();
+        const headerHeight = document.getElementById('main-header')?.getBoundingClientRect().height ?? 0;
+        const cardTop = rect.top + 6;
+        const cardBottom = cardTop + 340;
+        let delta = 0;
+
+        if (cardTop < headerHeight + 8) {
+          delta = cardTop - (headerHeight + 12);
+        } else if (cardBottom > window.innerHeight - 12) {
+          delta = cardBottom - (window.innerHeight - 16);
+        }
+
+        if (Math.abs(delta) > 4) {
           const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
           window.scrollTo({
-            top: targetTop,
+            top: Math.max(0, window.scrollY + delta),
             behavior: prefersReducedMotion ? 'auto' : 'smooth',
           });
-        });
+        }
       }
     });
   });
