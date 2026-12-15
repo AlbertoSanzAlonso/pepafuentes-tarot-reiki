@@ -593,15 +593,15 @@
   top: 15px;
   --fan-x: 32px;
   --fan-rot: 6deg;
-  opacity: 0.96;
+  opacity: 0.92;
   z-index: 20;
 }
 #oracle-fan-stage:not(.has-selection) .oracle-fan-card[data-fan-pos="3"],
 #oracle-fan-stage:not(.has-selection) .oracle-fan-card[data-fan-pos="4"],
 #oracle-fan-stage:not(.has-selection) .oracle-fan-card[data-fan-pos="5"],
 #oracle-fan-stage:not(.has-selection) .oracle-fan-card[data-fan-pos="6"] {
-  top: 18px;
-  --fan-x: 36px;
+  top: 15px;
+  --fan-x: 32px;
   --fan-rot: 6deg;
   opacity: 0;
   pointer-events: none;
@@ -626,20 +626,10 @@
 }
 
 #oracle-fan-stage .oracle-fan-card.is-passing-right {
-  transform: translate3d(125px, 6px, 0) rotate(11deg) scale(0.98);
-  opacity: 1;
+  transform: translate3d(175%, 10px, 0) rotate(16deg) scale(0.94);
+  opacity: 0;
   z-index: 45;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-#oracle-fan-stage .oracle-fan-card.is-tucking-right {
-  top: 18px;
-  --fan-x: 36px;
-  --fan-rot: 6deg;
-  --fan-scale: 0.95;
-  opacity: 0.92;
-  z-index: 5;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease 0.08s;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease 0.04s;
 }
 
 /* Shuffling animation */

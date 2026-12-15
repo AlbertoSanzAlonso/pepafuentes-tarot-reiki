@@ -73,7 +73,7 @@
                   class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none z-10"
                 />
 
-                <span class="absolute top-[7.2%] left-1/2 -translate-x-1/2 z-20 text-[10px] tracking-[0.28em] uppercase text-dorado/90 font-semibold">
+                <span class="absolute top-[8.85%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 text-[10px] leading-none tracking-[0.28em] uppercase text-dorado/90 font-semibold">
                   {handRoman}
                 </span>
 
@@ -93,7 +93,7 @@
                   <span class="font-serif italic text-crema/90 text-xs sm:text-sm text-center">Pulsa para revelar</span>
                 </div>
 
-                <span class="absolute bottom-[7%] left-1/2 -translate-x-1/2 z-20 text-verde-dark text-xs font-bold">✦</span>
+                <span class="absolute top-[92.0%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 text-verde-dark text-xs leading-none font-bold">✦</span>
               </div>
             </div>
 
@@ -122,7 +122,7 @@
                   class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none z-10"
                 />
 
-                <span class="oracle-roman absolute top-[7.2%] left-1/2 -translate-x-1/2 z-20 text-[11px] font-bold tracking-[0.25em] uppercase text-cobre">
+                <span class="oracle-roman absolute top-[8.85%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 text-[10px] sm:text-[11px] leading-none font-bold tracking-[0.25em] uppercase text-cobre">
                   XVII
                 </span>
 
@@ -139,7 +139,7 @@
                   </span>
                 </div>
 
-                <span class="absolute bottom-[7%] left-1/2 -translate-x-1/2 z-20 text-verde-dark text-xs font-bold">✦</span>
+                <span class="absolute top-[92.0%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 text-verde-dark text-xs leading-none font-bold">✦</span>
               </div>
             </div>
           </button>
@@ -160,14 +160,10 @@
         >
           Reservar lectura de Tarot
         </a>
-        <button
-          id="oracle-reset"
-          type="button"
-          class="inline-flex items-center gap-2 border border-cobre/40 hover:border-verde text-verde text-sm font-semibold px-6 py-3 rounded-full transition-colors cursor-pointer"
-        >
-          Barajar de nuevo
-        </button>
       </div>
+      <p class="text-xs tracking-[0.14em] uppercase text-cobre/85">
+        Pulsa fuera de la carta para volver al mazo
+      </p>
     </div>
   </div>
 </section>
@@ -266,7 +262,6 @@
   const fanHint = document.getElementById('oracle-fan-hint');
   const shuffleBtn = document.getElementById('oracle-shuffle-btn');
   const actionsBox = document.getElementById('oracle-actions');
-  const resetBtn = document.getElementById('oracle-reset');
 
   let hasPicked = false;
   let isShuffling = false;
@@ -337,15 +332,16 @@
     if (frontCard && direction === 'right') {
       frontCard.classList.add('is-passing-right');
       window.setTimeout(() => {
-        frontCard.classList.add('is-tucking-right');
+        frontCard.style.transition = 'none';
         frontCard.classList.remove('is-passing-right');
-        deckOffset = (deckOffset - 1 + total) % total;
+        deckOffset = (deckOffset + 1) % total;
         applyFanPositions();
+        void frontCard.offsetWidth;
+        frontCard.style.transition = '';
         window.setTimeout(() => {
-          frontCard.classList.remove('is-tucking-right');
           isCycling = false;
-        }, 250);
-      }, 180);
+        }, 160);
+      }, 270);
     } else if (frontCard) {
       frontCard.classList.add('is-passing-left');
       window.setTimeout(() => {
@@ -357,9 +353,7 @@
         }, 160);
       }, 210);
     } else {
-      deckOffset = direction === 'left'
-        ? (deckOffset + 1) % total
-        : (deckOffset - 1 + total) % total;
+      deckOffset = (deckOffset + 1) % total;
       applyFanPositions();
       isCycling = false;
     }
@@ -497,8 +491,39 @@
     swipeStartY = null;
   });
 
+  function returnCardToDeck() {
+    if (!hasPicked) return;
+    hasPicked = false;
+    fanStage?.classList.remove('has-selection');
+    fanCards.forEach((fanCard) => {
+      fanCard.removeAttribute('data-selected');
+      fanCard.removeAttribute('data-hand-pos');
+    });
+    applyFanPositions();
+    cards.forEach((card) => {
+      card.classList.remove('is-flipped', 'pointer-events-none');
+      card.disabled = false;
+    });
+    if (fanHint) fanHint.innerHTML = defaultHintHtml;
+    shuffleBtn?.classList.remove('hidden');
+    shuffleBtn?.classList.add('inline-flex');
+    actionsBox?.classList.add('hidden');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!hasPicked) return;
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+    if (target.closest('.oracle-fan-card[data-selected="true"]')) return;
+    if (target.closest('#oracle-actions a')) return;
+    returnCardToDeck();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && hasPicked) returnCardToDeck();
+  });
+
   shuffleBtn?.addEventListener('click', () => shuffleWithAnimation());
-  resetBtn?.addEventListener('click', () => shuffleWithAnimation());
 
   assignCards();
 </script>
