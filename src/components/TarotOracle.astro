@@ -270,6 +270,7 @@
 
   let hasPicked = false;
   let isShuffling = false;
+  let isCycling = false;
   let justSwiped = false;
   let deckOffset = 0;
 
@@ -296,10 +297,13 @@
 
   function assignCards() {
     deckOffset = 0;
+    isCycling = false;
     fanStage?.classList.remove('has-selection');
     fanCards.forEach((fanCard) => {
       fanCard.removeAttribute('data-selected');
       fanCard.removeAttribute('data-hand-pos');
+      fanCard.classList.remove('is-dragging', 'is-passing-left', 'is-passing-right');
+      fanCard.style.transform = '';
     });
     applyFanPositions();
     cards.forEach((card, idx) => {
@@ -324,12 +328,32 @@
   }
 
   function cycleDeck(direction: 'left' | 'right') {
-    if (hasPicked || isShuffling) return;
+    if (hasPicked || isShuffling || isCycling) return;
+    isCycling = true;
+
+    const frontCard = fanCards.find((c) => c.getAttribute('data-fan-pos') === '0');
     const total = fanCards.length;
-    deckOffset = direction === 'left'
-      ? (deckOffset + 1) % total
-      : (deckOffset - 1 + total) % total;
-    applyFanPositions();
+    const passClass = direction === 'left' ? 'is-passing-left' : 'is-passing-right';
+
+    if (frontCard) {
+      frontCard.classList.add(passClass);
+      window.setTimeout(() => {
+        frontCard.classList.remove(passClass);
+        deckOffset = direction === 'left'
+          ? (deckOffset + 1) % total
+          : (deckOffset - 1 + total) % total;
+        applyFanPositions();
+        window.setTimeout(() => {
+          isCycling = false;
+        }, 160);
+      }, 210);
+    } else {
+      deckOffset = direction === 'left'
+        ? (deckOffset + 1) % total
+        : (deckOffset - 1 + total) % total;
+      applyFanPositions();
+      isCycling = false;
+    }
   }
 
   function shuffleWithAnimation() {
@@ -400,24 +424,48 @@
     });
   });
 
-  // Lateral swipe to shuffle on mobile/touch & pointer devices
+  // Lateral swipe to pass front card to the back on mobile, or shuffle on desktop
   let swipeStartX: number | null = null;
   let swipeStartY: number | null = null;
+  let activeDragCard: HTMLElement | null = null;
+
+  function resetDragCard() {
+    if (activeDragCard) {
+      activeDragCard.classList.remove('is-dragging');
+      activeDragCard.style.transform = '';
+      activeDragCard = null;
+    }
+  }
 
   fanStage?.addEventListener('pointerdown', (e) => {
-    if (hasPicked || isShuffling) return;
+    if (hasPicked || isShuffling || isCycling) return;
     swipeStartX = e.clientX;
     swipeStartY = e.clientY;
+    if (window.matchMedia('(max-width: 639px)').matches) {
+      activeDragCard = fanCards.find((c) => c.getAttribute('data-fan-pos') === '0') ?? null;
+    }
+  });
+
+  fanStage?.addEventListener('pointermove', (e) => {
+    if (swipeStartX === null || swipeStartY === null || !activeDragCard || hasPicked || isShuffling || isCycling) return;
+    const dx = e.clientX - swipeStartX;
+    const dy = e.clientY - swipeStartY;
+    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+      activeDragCard.classList.add('is-dragging');
+      activeDragCard.style.transform = `translate3d(${dx}px, ${Math.abs(dx) * 0.05}px, 0) rotate(${dx * 0.06}deg)`;
+    }
   });
 
   fanStage?.addEventListener('pointerup', (e) => {
-    if (swipeStartX === null || swipeStartY === null || hasPicked || isShuffling) {
+    if (swipeStartX === null || swipeStartY === null || hasPicked || isShuffling || isCycling) {
+      resetDragCard();
       swipeStartX = null;
       swipeStartY = null;
       return;
     }
     const dx = e.clientX - swipeStartX;
     const dy = e.clientY - swipeStartY;
+    resetDragCard();
     swipeStartX = null;
     swipeStartY = null;
 
@@ -435,6 +483,7 @@
   });
 
   fanStage?.addEventListener('pointercancel', () => {
+    resetDragCard();
     swipeStartX = null;
     swipeStartY = null;
   });

@@ -613,6 +613,25 @@
   --fan-scale: 1.02;
 }
 
+#oracle-fan-stage .oracle-fan-card.is-dragging {
+  transition: none;
+  z-index: 45;
+}
+
+#oracle-fan-stage .oracle-fan-card.is-passing-left {
+  transform: translate3d(-115%, 10px, 0) rotate(-14deg) scale(0.95);
+  opacity: 0;
+  z-index: 45;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+#oracle-fan-stage .oracle-fan-card.is-passing-right {
+  transform: translate3d(115%, 10px, 0) rotate(14deg) scale(0.95);
+  opacity: 0;
+  z-index: 45;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
 /* Shuffling animation */
 #oracle-fan-stage.is-shuffling .oracle-fan-card {
   animation: oracleShuffleRight 0.58s cubic-bezier(0.45, 0, 0.25, 1) both;
