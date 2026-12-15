@@ -28,19 +28,12 @@
       </p>
     </div>
 
-    <!-- Prompt / Shuffle Bar -->
+    <!-- Prompt Bar -->
     <div id="oracle-fan-controls" class="flex flex-wrap items-center justify-center gap-3 mb-8 min-h-[38px] reveal">
       <span id="oracle-fan-hint" class="text-xs font-semibold uppercase tracking-[0.2em] text-cobre text-center">
         <span class="sm:hidden">✦ Desliza para pasar cartas · Pulsa para elegir ✦</span>
         <span class="hidden sm:inline">✦ Toca una carta para sacarla de la mano ✦</span>
       </span>
-      <button
-        id="oracle-shuffle-btn"
-        type="button"
-        class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-crema/90 border border-dorado/60 text-verde hover:bg-dorado/15 text-xs font-semibold tracking-wide transition-colors cursor-pointer shadow-sm"
-      >
-        <span aria-hidden="true">✦</span> Barajar
-      </button>
     </div>
 
     <!-- Unified Stacked Hand Stage (Mobile right-peeking vertical stack & Desktop horizontal fan) -->
@@ -260,11 +253,9 @@
   const fanCards = Array.from(document.querySelectorAll<HTMLElement>('#oracle-fan-stage .oracle-fan-card'));
   const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('#oracle-fan-stage .oracle-card-btn'));
   const fanHint = document.getElementById('oracle-fan-hint');
-  const shuffleBtn = document.getElementById('oracle-shuffle-btn');
   const actionsBox = document.getElementById('oracle-actions');
 
   let hasPicked = false;
-  let isShuffling = false;
   let isCycling = false;
   let justSwiped = false;
   let deckOffset = 0;
@@ -317,13 +308,11 @@
     });
     hasPicked = false;
     if (fanHint) fanHint.innerHTML = defaultHintHtml;
-    shuffleBtn?.classList.remove('hidden');
-    shuffleBtn?.classList.add('inline-flex');
     actionsBox?.classList.add('hidden');
   }
 
   function cycleDeck(direction: 'left' | 'right') {
-    if (hasPicked || isShuffling || isCycling) return;
+    if (hasPicked || isCycling) return;
     isCycling = true;
 
     const frontCard = fanCards.find((c) => c.getAttribute('data-fan-pos') === '0');
@@ -359,28 +348,9 @@
     }
   }
 
-  function shuffleWithAnimation() {
-    if (isShuffling) return;
-    isShuffling = true;
-    currentDraw = shuffleDeck();
-    assignCards();
-
-    if (fanStage) {
-      fanStage.classList.remove('is-shuffling');
-      void fanStage.offsetWidth;
-      fanStage.classList.add('is-shuffling');
-      window.setTimeout(() => {
-        fanStage.classList.remove('is-shuffling');
-        isShuffling = false;
-      }, 620);
-    } else {
-      isShuffling = false;
-    }
-  }
-
   cards.forEach((card, pickedIdx) => {
     card.addEventListener('click', () => {
-      if (hasPicked || isShuffling || justSwiped) return;
+      if (hasPicked || justSwiped) return;
       hasPicked = true;
 
       fanStage?.classList.add('has-selection');
@@ -405,8 +375,6 @@
       });
 
       if (fanHint) fanHint.textContent = '✦ Tu carta ha hablado ✦';
-      shuffleBtn?.classList.add('hidden');
-      shuffleBtn?.classList.remove('inline-flex');
       actionsBox?.classList.remove('hidden');
 
       if (fanStage && window.matchMedia('(max-width: 639px)').matches) {
@@ -441,7 +409,7 @@
   }
 
   fanStage?.addEventListener('pointerdown', (e) => {
-    if (hasPicked || isShuffling || isCycling) return;
+    if (hasPicked || isCycling) return;
     swipeStartX = e.clientX;
     swipeStartY = e.clientY;
     if (window.matchMedia('(max-width: 639px)').matches) {
@@ -450,7 +418,7 @@
   });
 
   fanStage?.addEventListener('pointermove', (e) => {
-    if (swipeStartX === null || swipeStartY === null || !activeDragCard || hasPicked || isShuffling || isCycling) return;
+    if (swipeStartX === null || swipeStartY === null || !activeDragCard || hasPicked || isCycling) return;
     const dx = e.clientX - swipeStartX;
     const dy = e.clientY - swipeStartY;
     if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
@@ -460,7 +428,7 @@
   });
 
   fanStage?.addEventListener('pointerup', (e) => {
-    if (swipeStartX === null || swipeStartY === null || hasPicked || isShuffling || isCycling) {
+    if (swipeStartX === null || swipeStartY === null || hasPicked || isCycling) {
       resetDragCard();
       swipeStartX = null;
       swipeStartY = null;
@@ -472,16 +440,12 @@
     swipeStartX = null;
     swipeStartY = null;
 
-    if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+    if (window.matchMedia('(max-width: 639px)').matches && Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy) * 1.1) {
       justSwiped = true;
       window.setTimeout(() => {
         justSwiped = false;
       }, 250);
-      if (window.matchMedia('(max-width: 639px)').matches) {
-        cycleDeck(dx < 0 ? 'left' : 'right');
-      } else {
-        shuffleWithAnimation();
-      }
+      cycleDeck(dx < 0 ? 'left' : 'right');
     }
   });
 
@@ -505,8 +469,6 @@
       card.disabled = false;
     });
     if (fanHint) fanHint.innerHTML = defaultHintHtml;
-    shuffleBtn?.classList.remove('hidden');
-    shuffleBtn?.classList.add('inline-flex');
     actionsBox?.classList.add('hidden');
   }
 
@@ -522,8 +484,6 @@
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && hasPicked) returnCardToDeck();
   });
-
-  shuffleBtn?.addEventListener('click', () => shuffleWithAnimation());
 
   assignCards();
 </script>

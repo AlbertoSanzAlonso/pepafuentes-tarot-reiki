@@ -337,9 +337,6 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
                 <>
                   <li><strong class="text-crema">Lunes a Viernes:</strong> {localSchedule.weekdays}</li>
                   <li><strong class="text-crema">Sábados:</strong> {localSchedule.saturday}</li>
-                  <li class="pt-1 text-xs text-crema/60">
-                    Hora local de {countryName} (España: L–V {localSchedule.spainWeekdays} · Sáb {localSchedule.spainSaturday})
-                  </li>
                 </>
               ) : (
                 <>

@@ -608,7 +608,7 @@
   z-index: 10;
 }
 
-#oracle-fan-stage:not(.has-selection):not(.is-shuffling) .oracle-fan-card:hover {
+#oracle-fan-stage:not(.has-selection) .oracle-fan-card:hover {
   --fan-y: -8px;
   --fan-scale: 1.02;
 }
@@ -630,29 +630,6 @@
   opacity: 0;
   z-index: 45;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease 0.04s;
-}
-
-/* Shuffling animation */
-#oracle-fan-stage.is-shuffling .oracle-fan-card {
-  animation: oracleShuffleRight 0.58s cubic-bezier(0.45, 0, 0.25, 1) both;
-}
-#oracle-fan-stage.is-shuffling .oracle-fan-card:nth-child(odd) {
-  animation-name: oracleShuffleLeft;
-}
-#oracle-fan-stage.is-shuffling .oracle-fan-card:nth-child(3n) {
-  animation-delay: 0.05s;
-}
-
-@keyframes oracleShuffleLeft {
-  0% { transform: translate3d(var(--fan-x), 0, 0) rotate(var(--fan-rot)) scale(1); }
-  45% { transform: translate3d(calc(var(--fan-x) - 42px), -10px, 0) rotate(calc(var(--fan-rot) - 6deg)) scale(0.96); }
-  100% { transform: translate3d(var(--fan-x), 0, 0) rotate(var(--fan-rot)) scale(1); }
-}
-
-@keyframes oracleShuffleRight {
-  0% { transform: translate3d(var(--fan-x), 0, 0) rotate(var(--fan-rot)) scale(1); }
-  45% { transform: translate3d(calc(var(--fan-x) + 42px), 10px, 0) rotate(calc(var(--fan-rot) + 6deg)) scale(0.97); }
-  100% { transform: translate3d(var(--fan-x), 0, 0) rotate(var(--fan-rot)) scale(1); }
 }
 
 /* Selected card emerges from among all cards */
@@ -824,7 +801,7 @@
     z-index: 40;
   }
 
-  #oracle-fan-stage:not(.has-selection):not(.is-shuffling) .oracle-fan-card:hover {
+  #oracle-fan-stage:not(.has-selection) .oracle-fan-card:hover {
     --fan-y: -22px;
     --fan-scale: 1.04;
     z-index: 50;
@@ -862,7 +839,6 @@
 @media (prefers-reduced-motion: reduce) {
   #oracle-fan-stage,
   #oracle-fan-stage .oracle-fan-card,
-  #oracle-fan-stage.is-shuffling .oracle-fan-card,
   .oracle-fan-card[data-selected="true"] .oracle-light-burst,
   .oracle-fan-card[data-selected="true"] .oracle-light-sweep {
     animation: none;
