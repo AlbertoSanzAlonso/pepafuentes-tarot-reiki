@@ -53,7 +53,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 <section
   id="reservar"
   data-pricing-context={JSON.stringify(pricingContext)}
-  class="relative overflow-hidden py-20 bg-crema-dark/45 border-y border-cobre/15"
+  class="relative overflow-hidden py-20 bg-crema-dark/45"
 >
   <img
     src="/images/watermarks/watermark-4.webp"
@@ -65,8 +65,19 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     decoding="async"
     alt=""
     aria-hidden="true"
+    style="-webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 14%, #000 32%, #000 68%, rgba(0, 0, 0, 0.45) 86%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 14%, #000 32%, #000 68%, rgba(0, 0, 0, 0.45) 86%, transparent 100%);"
     class="absolute inset-0 w-full h-full min-h-[1000px] lg:min-h-full object-cover object-top opacity-[0.14] mix-blend-multiply pointer-events-none select-none"
   />
+  <div
+    class="pointer-events-none absolute inset-x-0 top-0 z-[1] h-24 sm:h-36"
+    style="background: linear-gradient(to bottom, rgba(247, 238, 219, 0.95) 0%, rgba(247, 238, 219, 0.55) 45%, rgba(247, 238, 219, 0) 100%);"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-24 sm:h-36"
+    style="background: linear-gradient(to top, rgba(251, 245, 232, 0.95) 0%, rgba(251, 245, 232, 0.55) 45%, rgba(251, 245, 232, 0) 100%);"
+    aria-hidden="true"
+  ></div>
   <div class="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
     <div class="text-center max-w-2xl mx-auto mb-12">
       <span class="inline-block text-xs font-semibold tracking-[0.22em] uppercase text-cobre mb-2">
