@@ -355,12 +355,6 @@ const pricingContext = {
         </p>
       </div>
 
-      {countryPricing.taxNotice && (
-        <div class="max-w-3xl mx-auto mb-10 rounded-2xl bg-crema-dark/80 text-verde/85 px-5 py-3.5 border border-cobre/25 text-xs text-center reveal">
-          * {countryPricing.taxNotice}
-        </div>
-      )}
-
       <!-- Tablet-only Magician's Hand prompt / reset bar -->
       <div id="services-fan-controls" class="hidden md:flex lg:hidden items-center justify-center gap-4 mb-8 min-h-[38px]">
         <span id="services-fan-hint" class="text-xs font-semibold uppercase tracking-[0.2em] text-cobre">
@@ -430,15 +424,10 @@ const pricingContext = {
 
                     <div class="mb-6 pb-5 border-b border-cobre/15">
                       {localAmount ? (
-                        <>
-                          <div class="flex items-baseline gap-2 flex-wrap">
-                            <span class="font-serif text-4xl sm:text-5xl font-semibold text-verde">{localAmount}</span>
-                            <span class="text-xs text-verde/60">aprox.</span>
-                          </div>
-                          <p class="text-xs text-cobre mt-1">
-                            Solo online
-                          </p>
-                        </>
+                        <div class="flex items-baseline gap-2 flex-wrap">
+                          <span class="font-serif text-4xl sm:text-5xl font-semibold text-verde">{localAmount}</span>
+                          <span class="text-xs text-verde/60">aprox.</span>
+                        </div>
                       ) : (
                         <div class="flex items-baseline gap-2">
                           <span class="font-serif text-5xl font-semibold text-verde">{effectiveEur} €</span>
