@@ -681,7 +681,7 @@
 
 #oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="0"],
 #oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="1"] {
-  opacity: 0.28;
+  opacity: 1;
   filter: grayscale(0.35) blur(0.4px);
 }
 #oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="0"] { top: 20px; --fan-x: -22px; --fan-rot: -6deg; --fan-scale: 0.94; }
@@ -848,7 +848,7 @@
   }
 
   #oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"] {
-    opacity: 0.32;
+    opacity: 1;
   }
 
   #oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="0"] { top: 48px; --fan-x: -200px; --fan-rot: -14deg; --fan-scale: 0.88; }
