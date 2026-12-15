@@ -271,6 +271,7 @@
   let hasPicked = false;
   let isShuffling = false;
   let justSwiped = false;
+  let deckOffset = 0;
 
   const defaultHintHtml = fanHint?.innerHTML ?? '';
 
@@ -285,16 +286,27 @@
 
   let currentDraw = shuffleDeck();
 
-  function assignCards() {
-    fanStage?.classList.remove('has-selection');
+  function applyFanPositions() {
+    const total = fanCards.length;
     fanCards.forEach((fanCard, idx) => {
+      const pos = (idx - deckOffset + total) % total;
+      fanCard.setAttribute('data-fan-pos', String(pos));
+    });
+  }
+
+  function assignCards() {
+    deckOffset = 0;
+    fanStage?.classList.remove('has-selection');
+    fanCards.forEach((fanCard) => {
       fanCard.removeAttribute('data-selected');
       fanCard.removeAttribute('data-hand-pos');
-      fanCard.setAttribute('data-fan-pos', String(idx));
     });
+    applyFanPositions();
     cards.forEach((card, idx) => {
       const data = currentDraw[idx];
       if (!data) return;
+      const preload = new Image();
+      preload.src = data.image;
       const watermark = card.querySelector('.oracle-watermark') as HTMLImageElement | null;
       if (watermark) watermark.src = data.image;
       card.querySelector('.oracle-roman')!.textContent = data.roman;
@@ -311,20 +323,27 @@
     actionsBox?.classList.add('hidden');
   }
 
-  function shuffleWithAnimation(direction?: 'left' | 'right') {
+  function cycleDeck(direction: 'left' | 'right') {
+    if (hasPicked || isShuffling) return;
+    const total = fanCards.length;
+    deckOffset = direction === 'left'
+      ? (deckOffset + 1) % total
+      : (deckOffset - 1 + total) % total;
+    applyFanPositions();
+  }
+
+  function shuffleWithAnimation() {
     if (isShuffling) return;
     isShuffling = true;
     currentDraw = shuffleDeck();
     assignCards();
 
     if (fanStage) {
-      fanStage.classList.remove('is-shuffling', 'swipe-left', 'swipe-right');
+      fanStage.classList.remove('is-shuffling');
       void fanStage.offsetWidth;
-      if (direction === 'left') fanStage.classList.add('swipe-left');
-      if (direction === 'right') fanStage.classList.add('swipe-right');
       fanStage.classList.add('is-shuffling');
       window.setTimeout(() => {
-        fanStage.classList.remove('is-shuffling', 'swipe-left', 'swipe-right');
+        fanStage.classList.remove('is-shuffling');
         isShuffling = false;
       }, 620);
     } else {
@@ -402,12 +421,16 @@
     swipeStartX = null;
     swipeStartY = null;
 
-    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+    if (Math.abs(dx) > 32 && Math.abs(dx) > Math.abs(dy) * 1.1) {
       justSwiped = true;
       window.setTimeout(() => {
         justSwiped = false;
       }, 250);
-      shuffleWithAnimation(dx < 0 ? 'left' : 'right');
+      if (window.matchMedia('(max-width: 639px)').matches) {
+        cycleDeck(dx < 0 ? 'left' : 'right');
+      } else {
+        shuffleWithAnimation();
+      }
     }
   });
 

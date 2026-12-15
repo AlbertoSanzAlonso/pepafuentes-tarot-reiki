@@ -106,7 +106,12 @@ const pricingContext = {
     fetchpriority="high"
   />
   <!-- Hero Section -->
-  <section id="inicio" class="candle-glow relative overflow-hidden bg-verde text-crema pt-8 pb-20 sm:pt-12 sm:pb-24 lg:pt-60 lg:pb-72">
+  <section id="inicio" class="relative overflow-hidden bg-verde text-crema pt-8 pb-20 sm:pt-12 sm:pb-24 lg:pt-60 lg:pb-72">
+    <canvas
+      id="hero-trail-canvas"
+      aria-hidden="true"
+      class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-[1]"
+    ></canvas>
     <img
       id="hero-watermark"
       src="/images/watermarks/watermark-1.webp"
@@ -186,62 +191,103 @@ const pricingContext = {
         var pepaMobile = document.getElementById('hero-watermark-pepa-mobile');
         if (pepaMobile && pepaMobile.complete) pepaMobile.style.opacity = '0.34';
 
-        // Pixel-accurate hover detection over Pepa's figure without blocking hero interactions
-        var heroSection = document.getElementById('inicio');
-        if (pepa && heroSection && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-          var alphaData = null;
-          var maskW = 240;
-          var maskH = 0;
+        // Subtle candlelight wake trail in hero
+        var hero = document.getElementById('inicio');
+        var canvas = document.getElementById('hero-trail-canvas');
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-          function buildAlphaMap() {
-            if (alphaData || !pepa.naturalWidth || !pepa.naturalHeight) return;
-            try {
-              maskH = Math.max(1, Math.round(maskW * (pepa.naturalHeight / pepa.naturalWidth)));
-              var canvas = document.createElement('canvas');
-              canvas.width = maskW;
-              canvas.height = maskH;
-              var ctx = canvas.getContext('2d', { willReadFrequently: true });
-              if (!ctx) return;
-              ctx.drawImage(pepa, 0, 0, maskW, maskH);
-              alphaData = ctx.getImageData(0, 0, maskW, maskH).data;
-            } catch (e) {
-              alphaData = null;
+        if (hero && canvas && !reducedMotion && finePointer) {
+          var ctx = canvas.getContext('2d');
+          if (ctx) {
+            var width = 0;
+            var height = 0;
+            var dpr = 1;
+            var points = [];
+            var rafId = null;
+            var lastX = null;
+            var lastY = null;
+
+            function syncSize(rect) {
+              var r = rect || hero.getBoundingClientRect();
+              if (r.width <= 0 || r.height <= 0) return;
+              if (Math.abs(r.width - width) < 0.5 && Math.abs(r.height - height) < 0.5) return;
+              dpr = Math.min(window.devicePixelRatio || 1, 2);
+              width = r.width;
+              height = r.height;
+              canvas.width = Math.max(1, Math.round(width * dpr));
+              canvas.height = Math.max(1, Math.round(height * dpr));
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             }
+
+            syncSize();
+            if ('ResizeObserver' in window) {
+              new ResizeObserver(function () { syncSize(); }).observe(hero);
+            }
+            window.addEventListener('resize', function () { syncSize(); }, { passive: true });
+
+            function spawnTrail(x, y) {
+              var now = performance.now();
+              if (lastX !== null && lastY !== null) {
+                var dx = x - lastX;
+                var dy = y - lastY;
+                var dist = Math.hypot(dx, dy);
+                var steps = Math.min(10, Math.max(1, Math.floor(dist / 14)));
+                for (var i = 1; i <= steps; i++) {
+                  var t = i / steps;
+                  points.push({
+                    x: lastX + dx * t,
+                    y: lastY + dy * t,
+                    born: now,
+                    life: 700,
+                  });
+                }
+              } else {
+                points.push({ x: x, y: y, born: now, life: 700 });
+              }
+              lastX = x;
+              lastY = y;
+              if (!rafId) rafId = requestAnimationFrame(render);
+            }
+
+            function render(now) {
+              ctx.clearRect(0, 0, width, height);
+              points = points.filter(function (p) { return now - p.born < p.life; });
+
+              // Soft, subtle candlelight wake
+              for (var i = 0; i < points.length; i++) {
+                var p = points[i];
+                var alpha = Math.max(0, 1 - (now - p.born) / p.life);
+                var radius = 110 + (1 - alpha) * 45;
+                var grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+                grad.addColorStop(0, 'rgba(228, 169, 51, ' + (alpha * 0.055).toFixed(4) + ')');
+                grad.addColorStop(0.5, 'rgba(228, 169, 51, ' + (alpha * 0.022).toFixed(4) + ')');
+                grad.addColorStop(1, 'rgba(228, 169, 51, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+                ctx.fill();
+              }
+
+              if (points.length > 0) {
+                rafId = requestAnimationFrame(render);
+              } else {
+                rafId = null;
+              }
+            }
+
+            hero.addEventListener('mousemove', function (e) {
+              if (window.innerWidth < 1024) return;
+              var rect = canvas.getBoundingClientRect();
+              syncSize(rect);
+              spawnTrail(e.clientX - rect.left, e.clientY - rect.top);
+            }, { passive: true });
+
+            hero.addEventListener('mouseleave', function () {
+              lastX = null;
+              lastY = null;
+            });
           }
-
-          if (pepa.complete) {
-            buildAlphaMap();
-          } else {
-            pepa.addEventListener('load', buildAlphaMap, { once: true });
-          }
-
-          heroSection.addEventListener('mousemove', function (e) {
-            if (!alphaData || !pepa.naturalWidth || window.innerWidth < 1024) return;
-            var rect = pepa.getBoundingClientRect();
-            if (rect.width <= 0 || rect.height <= 0) return;
-            if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
-              pepa.classList.remove('is-hovered');
-              return;
-            }
-            var scale = Math.max(rect.width / pepa.naturalWidth, rect.height / pepa.naturalHeight);
-            var rw = pepa.naturalWidth * scale;
-            var rh = pepa.naturalHeight * scale;
-            var offsetX = (rect.width - rw) / 2;
-            var u = (e.clientX - rect.left - offsetX) / rw;
-            var v = (e.clientY - rect.top) / rh;
-            if (u < 0 || u >= 1 || v < 0 || v >= 1) {
-              pepa.classList.remove('is-hovered');
-              return;
-            }
-            var px = Math.min(maskW - 1, Math.max(0, Math.floor(u * maskW)));
-            var py = Math.min(maskH - 1, Math.max(0, Math.floor(v * maskH)));
-            var alpha = alphaData[(py * maskW + px) * 4 + 3];
-            pepa.classList.toggle('is-hovered', alpha > 24);
-          }, { passive: true });
-
-          heroSection.addEventListener('mouseleave', function () {
-            pepa.classList.remove('is-hovered');
-          });
         }
       })();
     </script>
@@ -444,7 +490,6 @@ const pricingContext = {
                       ) : (
                         <div class="flex items-baseline gap-1.5">
                           <span class="font-serif text-3xl sm:text-4xl font-semibold text-verde">{effectiveEur} €</span>
-                          <span class="text-[11px] text-verde/60">sesión completa</span>
                         </div>
                       )}
                     </div>
