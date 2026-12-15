@@ -63,7 +63,7 @@ const countryPricing = resolveCountryPricing(queryCountry || vercelCountry || 'E
 const exchangeData = countryPricing.isInternational ? await getExchangeRates() : null;
 const liveRate =
   countryPricing.currency && exchangeData
-    ? exchangeData.rates[countryPricing.currency.code] ?? countryPricing.currency.fallbackRate
+    ? exchangeData.rates[countryPricing.currency.code]
     : undefined;
 
 const localSchedule = countryPricing.isInternational
@@ -385,7 +385,7 @@ const pricingContext = {
             isOnlineTarot ? 'online' : 'presencial'
           );
           const localAmount =
-            countryPricing.isInternational && isOnlineTarot && countryPricing.currency
+            countryPricing.isInternational && isOnlineTarot && countryPricing.currency && liveRate && liveRate > 0
               ? formatLocalAmount(effectiveEur, countryPricing.currency, liveRate)
               : null;
 

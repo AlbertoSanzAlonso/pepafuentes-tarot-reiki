@@ -41,7 +41,10 @@ const initialPriceEur = getEffectivePriceEur(
   'online'
 );
 const initialLocalAmount =
-  pricingContext.isInternational && pricingContext.currency
+  pricingContext.isInternational &&
+  pricingContext.currency &&
+  pricingContext.liveRate &&
+  pricingContext.liveRate > 0
     ? formatLocalAmount(initialPriceEur, pricingContext.currency, pricingContext.liveRate)
     : null;
 const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
@@ -123,7 +126,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                   );
                   const presencialEur = service.price;
                   const cardLocal =
-                    pricingContext.isInternational && service.id.startsWith('tarot-') && pricingContext.currency
+                    pricingContext.isInternational &&
+                    service.id.startsWith('tarot-') &&
+                    pricingContext.currency &&
+                    pricingContext.liveRate &&
+                    pricingContext.liveRate > 0
                       ? formatLocalAmount(onlineEur, pricingContext.currency, pricingContext.liveRate)
                       : null;
 
@@ -520,7 +527,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 <script>
   interface CurrencyConfig {
     code: string;
-    fallbackRate: number;
     roundStep: number;
   }
 
@@ -540,9 +546,16 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   );
 
   function formatApproxLocal(eurAmount: number): string {
-    if (!pricingContext.isInternational || !pricingContext.currency) return '';
-    const { code, fallbackRate, roundStep } = pricingContext.currency;
-    const rate = pricingContext.liveRate && pricingContext.liveRate > 0 ? pricingContext.liveRate : fallbackRate;
+    if (
+      !pricingContext.isInternational ||
+      !pricingContext.currency ||
+      !pricingContext.liveRate ||
+      pricingContext.liveRate <= 0
+    ) {
+      return '';
+    }
+    const { code, roundStep } = pricingContext.currency;
+    const rate = pricingContext.liveRate;
     const rounded = Math.round((eurAmount * rate) / roundStep) * roundStep;
     const formatted = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 0 }).format(rounded);
     return `${formatted} ${code}`;

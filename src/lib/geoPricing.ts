@@ -1,8 +1,6 @@
 export interface CurrencyConfig {
   code: string;
   symbol?: string;
-  /** Approximate fallback rate relative to 1 EUR (used if live API is unavailable) */
-  fallbackRate: number;
   /** Rounding step for clean "aprox." display */
   roundStep: number;
 }
@@ -18,24 +16,21 @@ export interface CountryPricingInfo {
 }
 
 export const CURRENCIES: Record<string, CurrencyConfig> = {
-  ARS: { code: 'ARS', fallbackRate: 1766.67, roundStep: 100 },
-  MXN: { code: 'MXN', fallbackRate: 21.33, roundStep: 10 },
-  COP: { code: 'COP', fallbackRate: 3766.67, roundStep: 100 },
-  PEN: { code: 'PEN', fallbackRate: 3.73, roundStep: 1 },
-  CLP: { code: 'CLP', fallbackRate: 1103.33, roundStep: 100 },
-  UYU: { code: 'UYU', fallbackRate: 44.67, roundStep: 10 },
-  USD: { code: 'USD', fallbackRate: 1.07, roundStep: 1 },
+  ARS: { code: 'ARS', roundStep: 100 },
+  MXN: { code: 'MXN', roundStep: 10 },
+  COP: { code: 'COP', roundStep: 100 },
+  PEN: { code: 'PEN', roundStep: 1 },
+  CLP: { code: 'CLP', roundStep: 100 },
+  UYU: { code: 'UYU', roundStep: 10 },
+  USD: { code: 'USD', roundStep: 1 },
 };
+
+export const INTERNATIONAL_TAX_NOTICE =
+  'Los pagos internacionales con tarjeta pueden incluir impuestos o comisiones; el importe final puede ser mayor.';
 
 export const COUNTRY_MAP: Record<string, { name: string; currencyCode?: string; timeZone: string; taxNotice?: string }> = {
   ES: { name: 'España', timeZone: 'Europe/Madrid' },
-  AR: {
-    name: 'Argentina',
-    currencyCode: 'ARS',
-    timeZone: 'America/Argentina/Buenos_Aires',
-    taxNotice:
-      'En Argentina, pagar con tarjeta una compra del extranjero lleva impuestos, así que el importe final en pesos puede ser mayor que el equivalente mostrado.',
-  },
+  AR: { name: 'Argentina', currencyCode: 'ARS', timeZone: 'America/Argentina/Buenos_Aires' },
   MX: { name: 'México', currencyCode: 'MXN', timeZone: 'America/Mexico_City' },
   CO: { name: 'Colombia', currencyCode: 'COP', timeZone: 'America/Bogota' },
   PE: { name: 'Perú', currencyCode: 'PEN', timeZone: 'America/Lima' },
@@ -94,7 +89,7 @@ export function resolveCountryPricing(rawCountryCode?: string | null): CountryPr
     isInternational: true,
     currency,
     timeZone: entry?.timeZone || 'America/Bogota',
-    taxNotice: entry?.taxNotice,
+    taxNotice: entry?.taxNotice || INTERNATIONAL_TAX_NOTICE,
   };
 }
 
@@ -122,10 +117,9 @@ export function getEffectivePriceEur(
 export function formatLocalAmount(
   eurAmount: number,
   currency: CurrencyConfig,
-  liveRate?: number
+  liveRate: number
 ): string {
-  const rate = liveRate && liveRate > 0 ? liveRate : currency.fallbackRate;
-  const raw = eurAmount * rate;
+  const raw = eurAmount * liveRate;
   const rounded = Math.round(raw / currency.roundStep) * currency.roundStep;
   const formattedNumber = new Intl.NumberFormat('es-ES', {
     maximumFractionDigits: 0,
@@ -139,7 +133,7 @@ export function formatLocalAmount(
 export function formatApproxLocalCurrency(
   eurAmount: number,
   currency: CurrencyConfig,
-  liveRate?: number
+  liveRate: number
 ): string {
   return `aprox. ${formatLocalAmount(eurAmount, currency, liveRate)}`;
 }

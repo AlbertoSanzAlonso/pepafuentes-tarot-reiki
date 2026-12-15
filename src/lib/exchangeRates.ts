@@ -1,5 +1,3 @@
-import { CURRENCIES } from './geoPricing';
-
 const CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
 const EXCHANGE_API_URL = 'https://open.er-api.com/v6/latest/EUR';
 
@@ -11,17 +9,14 @@ interface CachedRates {
 
 let cache: CachedRates | null = null;
 
-function getFallbackRates(): Record<string, number> {
-  const fallback: Record<string, number> = { EUR: 1 };
-  for (const [code, cfg] of Object.entries(CURRENCIES)) {
-    fallback[code] = cfg.fallbackRate;
-  }
-  return fallback;
+function getEmptyRates(): Record<string, number> {
+  return { EUR: 1 };
 }
 
 /**
- * Fetches live EUR exchange rates with 12h in-memory cache and safe fallback
- * to the approximate reference rates if the external API is unreachable.
+ * Fetches live EUR exchange rates with 12h in-memory cache.
+ * If the external API is unreachable and no cached live rate exists,
+ * returns only EUR so the UI falls back to displaying prices in euros.
  */
 export async function getExchangeRates(): Promise<{
   rates: Record<string, number>;
@@ -46,7 +41,7 @@ export async function getExchangeRates(): Promise<{
     const data = (await res.json()) as { result?: string; rates?: Record<string, number> };
 
     if (data?.result === 'success' && data.rates) {
-      const merged = { ...getFallbackRates(), ...data.rates, EUR: 1 };
+      const merged = { ...data.rates, EUR: 1 };
       cache = { rates: merged, fetchedAt: now, isLive: true };
       return {
         rates: merged,
@@ -56,10 +51,10 @@ export async function getExchangeRates(): Promise<{
     }
     throw new Error('Unexpected API payload');
   } catch {
-    const fallback = cache?.rates || getFallbackRates();
+    const cachedRates = cache?.rates || getEmptyRates();
     const isLive = cache?.isLive || false;
     return {
-      rates: fallback,
+      rates: cachedRates,
       isLive,
       updatedAt: new Date(cache?.fetchedAt || now).toISOString(),
     };
