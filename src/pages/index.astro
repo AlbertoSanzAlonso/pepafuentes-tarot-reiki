@@ -434,7 +434,7 @@ const pricingContext = {
           return (
             <div class="reveal flex service-fan-card" data-fan-index={idx} data-fan-pos={idx}>
               <article class="foil-card group w-full aspect-[2/3] flex flex-col justify-between bg-crema/95 rounded-2xl shadow-md hover:-translate-y-1.5 hover:shadow-[0_20px_40px_-14px_rgba(15,53,33,0.22)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden relative">
-                <div class="relative z-10 h-full flex flex-col justify-between px-[18%] pt-[18.5%] pb-[18%] card-texture overflow-hidden">
+                <div class="relative z-10 h-full flex flex-col justify-between px-[17.5%] sm:px-[18%] pt-[19.5%] sm:pt-[18.5%] pb-[18.5%] sm:pb-[18%] card-texture overflow-hidden">
                   {wmName && (
                     <img
                       src={`/images/watermarks/${wmName}.webp`}
@@ -460,13 +460,13 @@ const pricingContext = {
                     class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none z-20"
                   />
 
-                  <span class="absolute top-[7%] left-1/2 -translate-x-1/2 z-30 text-[11px] font-bold uppercase tracking-[0.25em] text-cobre">
+                  <span class="absolute top-[8.85%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 text-[10px] sm:text-[11px] leading-none font-bold uppercase tracking-[0.25em] text-cobre">
                     {ROMAN_NUMERALS[idx]}
                   </span>
 
-                  <div class="relative z-10 flex-1 flex flex-col justify-between min-h-0 pb-2">
+                  <div class="relative z-10 flex-1 flex flex-col justify-between min-h-0 pb-1.5 sm:pb-2">
                     <div>
-                      <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <div class="flex items-center justify-between gap-2 mb-1 sm:mb-1.5">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-cobre">
                           {service.durationMinutes} min
                         </span>
@@ -481,21 +481,21 @@ const pricingContext = {
                       <p class="text-[11px] sm:text-xs text-cobre font-medium">{service.subtitle}</p>
                     </div>
 
-                    <div class="py-2.5 sm:py-2 border-y border-cobre/15">
+                    <div class="py-0 -my-1 border-y border-cobre/15">
                       {localAmount ? (
                         <div class="flex items-baseline gap-1.5">
-                          <span class="font-serif text-4xl sm:text-[2.75rem] leading-none font-semibold text-verde">{localAmount}</span>
+                          <span class="font-serif text-[3.5rem] sm:text-[3.75rem] leading-[0.88] font-semibold text-verde">{localAmount}</span>
                         </div>
                       ) : (
                         <div class="flex items-baseline gap-1.5">
-                          <span class="font-serif text-4xl sm:text-[2.75rem] leading-none font-semibold text-verde">{effectiveEur} €</span>
+                          <span class="font-serif text-[3.5rem] sm:text-[3.75rem] leading-[0.88] font-semibold text-verde">{effectiveEur} €</span>
                         </div>
                       )}
                     </div>
 
-                    <p class="text-[11.5px] sm:text-xs text-verde/80 leading-relaxed">{service.description}</p>
+                    <p class="text-[11px] sm:text-xs text-verde/80 leading-snug sm:leading-relaxed">{service.description}</p>
 
-                    <ul class="space-y-1.5">
+                    <ul class="space-y-1 sm:space-y-1.5">
                       {service.highlights.map((rawItem) => {
                         const item = countryPricing.isInternational
                           ? rawItem
@@ -503,7 +503,7 @@ const pricingContext = {
                               .replace(' · 24h presencial', '')
                           : rawItem;
                         return (
-                          <li class="flex items-start gap-1.5 text-[11px] text-verde/85 leading-snug">
+                          <li class="flex items-start gap-1.5 text-[10.5px] sm:text-[11px] text-verde/85 leading-snug">
                             <span class="text-dorado font-bold mt-0.5">✦</span>
                             <span>{item}</span>
                           </li>
@@ -515,12 +515,12 @@ const pricingContext = {
                   <a
                     href="#reservar"
                     data-select-service={service.id}
-                    class="service-select-trigger relative z-30 block w-full text-center bg-verde hover:bg-dorado text-crema hover:text-verde text-xs font-semibold py-2 rounded-full transition-all duration-300 ease-out shadow-sm hover:shadow-md hover:-translate-y-0.5 border border-dorado/30"
+                    class="service-select-trigger relative z-30 block w-full text-center bg-verde hover:bg-dorado text-crema hover:text-verde text-xs font-semibold py-1.5 sm:py-2 rounded-full transition-all duration-300 ease-out shadow-sm hover:shadow-md hover:-translate-y-0.5 border border-dorado/30"
                   >
                     Reservar {service.name.split('·')[0].trim()}
                   </a>
 
-                  <span class="absolute bottom-[6.8%] left-1/2 -translate-x-1/2 z-30 text-verde-dark text-xs font-bold pointer-events-none">✦</span>
+                  <span class="absolute top-[92.0%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 text-verde-dark text-xs leading-none font-bold pointer-events-none">✦</span>
                 </div>
               </article>
             </div>
@@ -775,8 +775,10 @@ const pricingContext = {
                           <span class="block font-serif text-2xl font-semibold text-verde group-hover:text-cobre transition-colors duration-300 leading-tight">
                             {w.title}
                           </span>
-                          <span class="block text-xs font-medium text-cobre/85 mt-1">
-                            {w.dateDisplay} · {w.priceEarly} €
+                          <span class="flex items-baseline gap-2 mt-0.5">
+                            <span class="text-xs font-medium text-cobre/85">{w.dateDisplay}</span>
+                            <span class="text-cobre/40">·</span>
+                            <span class="font-serif text-2xl font-semibold text-cobre leading-none">{w.priceEarly} €</span>
                           </span>
                           {isLast && (
                             <span class="inline-block mt-2.5 text-[11px] font-semibold tracking-[0.16em] uppercase text-verde/65">
