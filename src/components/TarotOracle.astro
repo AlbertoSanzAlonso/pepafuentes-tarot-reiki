@@ -100,6 +100,14 @@
             <!-- Back (Revealed Message) -->
             <div class="tarot-face tarot-face-back rounded-2xl bg-crema card-texture shadow-2xl overflow-hidden flex flex-col">
               <div class="w-full h-full relative overflow-hidden flex flex-col items-center justify-center px-[14%] py-[15%] text-center">
+                <img
+                  src="/images/cartas/la-estrella.webp"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                  aria-hidden="true"
+                  class="oracle-watermark absolute inset-0 w-full h-full object-cover object-center opacity-[0.14] mix-blend-multiply pointer-events-none select-none"
+                />
                 <div class="oracle-light-sweep" aria-hidden="true"></div>
                 <img
                   src="/images/marco-carta-640w.webp"
@@ -171,72 +179,84 @@
       title: 'La Estrella',
       message: 'Incluso en mitad del ruido, tu brújula interior sigue intacta. Confía en lo que ya sientes en silencio.',
       keyword: 'Claridad · Protección',
+      image: '/images/cartas/la-estrella.webp',
     },
     {
       roman: 'II',
       title: 'La Papisa',
       message: 'No hace falta correr ni forzar respuestas. Lo que hoy parece oculto se revelará cuando bajes el ritmo.',
       keyword: 'Intuición · Escucha',
+      image: '/images/cartas/la-papisa.webp',
     },
     {
       roman: 'I',
       title: 'El Mago',
       message: 'Ya tienes en tus manos los recursos que necesitas para dar el siguiente paso. El momento empieza al elegirte.',
       keyword: 'Impulso · Creatividad',
+      image: '/images/cartas/el-mago.webp',
     },
     {
       roman: 'XIV',
       title: 'La Templanza',
       message: 'Tu cuerpo y tu mente piden armonía, no perfección. Permítete soltar lo que ya cumplió su ciclo.',
       keyword: 'Equilibrio · Sanación',
+      image: '/images/cartas/la-templanza.webp',
     },
     {
       roman: 'XIX',
       title: 'El Sol',
       message: 'Después de atravesar el miedo llega la luz limpia. Abre espacio para recibir con gratitud y sin culpa.',
       keyword: 'Verdad · Vitalidad',
+      image: '/images/cartas/el-sol.webp',
     },
     {
       roman: 'III',
       title: 'La Emperatriz',
       message: 'Nutre lo que quieres ver florecer. Cuidarte a ti misma no es un lujo: es la raíz de todo lo demás.',
       keyword: 'Abundancia · Cuidado',
+      image: '/images/cartas/la-emperatriz.webp',
     },
     {
       roman: 'VI',
       title: 'Los Enamorados',
       message: 'No decidas desde la prisa ni desde el miedo. Cuando escuchas tu verdad, la elección se vuelve serena.',
       keyword: 'Elección · Coherencia',
+      image: '/images/cartas/los-enamorados.webp',
     },
     {
       roman: 'VIII',
       title: 'La Fuerza',
       message: 'La verdadera fortaleza no impone ni empuja: sostiene con calma, ternura y firmeza lo que eres.',
       keyword: 'Serenidad · Coraje',
+      image: '/images/cartas/la-fuerza.webp',
     },
     {
       roman: 'IX',
       title: 'El Ermitaño',
       message: 'Retirarte un momento del ruido no es huir: es encender tu propia luz para ver con honestidad.',
       keyword: 'Silencio · Sabiduría',
+      image: '/images/cartas/el-ermitano.webp',
     },
     {
       roman: 'X',
       title: 'La Rueda de la Fortuna',
       message: 'Todo movimiento trae una nueva oportunidad. Acompaña el cambio sin resistirte a lo que ya está girando.',
       keyword: 'Ciclos · Confianza',
+      image: '/images/cartas/la-rueda-de-la-fortuna.webp',
     },
     {
       roman: 'XVIII',
       title: 'La Luna',
       message: 'No todo necesita entenderse hoy con la cabeza. Atravesar la incertidumbre también afina tu intuición.',
       keyword: 'Misterio · Sensibilidad',
+      image: '/images/cartas/la-luna.webp',
     },
     {
       roman: 'XXI',
       title: 'El Mundo',
       message: 'Algo en ti está listo para integrarse y cerrarse con gratitud. Reconoce todo el camino que ya has recorrido.',
       keyword: 'Plenitud · Cierre',
+      image: '/images/cartas/el-mundo.webp',
     },
   ];
 
@@ -275,6 +295,8 @@
     cards.forEach((card, idx) => {
       const data = currentDraw[idx];
       if (!data) return;
+      const watermark = card.querySelector('.oracle-watermark') as HTMLImageElement | null;
+      if (watermark) watermark.src = data.image;
       card.querySelector('.oracle-roman')!.textContent = data.roman;
       card.querySelector('.oracle-title')!.textContent = data.title;
       card.querySelector('.oracle-message')!.textContent = data.message;

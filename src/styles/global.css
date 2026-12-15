@@ -381,20 +381,15 @@
   }
 }
 
-/* Hero Pepa figure: subtle clarity boost and shadow depth on hover */
+/* Hero Pepa figure: clarity boost and shadow depth always active once loaded */
 .hero-pepa-img {
   opacity: 0;
   filter: contrast(1) brightness(1) drop-shadow(0 0 0 rgba(5, 22, 13, 0));
   transition: opacity 420ms ease-out, filter 420ms ease-out;
 }
 .hero-pepa-img.is-loaded {
-  opacity: 0.20;
-}
-@media (hover: hover) and (pointer: fine) {
-  .hero-pepa-img.is-loaded.is-hovered {
-    opacity: 0.36;
-    filter: contrast(1.08) brightness(1.05) drop-shadow(0 16px 30px rgba(5, 22, 13, 0.65));
-  }
+  opacity: 0.36;
+  filter: contrast(1.08) brightness(1.05) drop-shadow(0 16px 30px rgba(5, 22, 13, 0.65));
 }
 
 /* Legal hero bottom fade to transparent matching h-36 sm:h-48 lg:h-64 */
@@ -547,12 +542,12 @@
   }
 }
 
-/* Oracle Magician's Hand Fanned Deck + Mobile Right-Peeking Stack + Light Burst */
+/* Oracle Magician's Hand Fanned Deck + Compact Mobile Horizontal Fan + Light Burst */
 #oracle-fan-stage {
   position: relative;
   width: 100%;
   max-width: 780px;
-  min-height: 600px;
+  min-height: 310px;
   margin-inline: auto;
   touch-action: pan-y;
   user-select: none;
@@ -562,9 +557,9 @@
 #oracle-fan-stage .oracle-fan-card {
   position: absolute;
   top: 0;
-  right: -38px;
-  width: 220px;
-  transform-origin: right center;
+  left: calc(50% - 90px);
+  width: 180px;
+  transform-origin: center 135%;
   --fan-x: 0px;
   --fan-y: 0px;
   --fan-rot: 0deg;
@@ -572,60 +567,61 @@
   transform: translate3d(var(--fan-x), var(--fan-y), 0) rotate(var(--fan-rot)) scale(var(--fan-scale));
   transition:
     top 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    right 0.65s cubic-bezier(0.22, 1, 0.36, 1),
     left 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.65s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.45s ease,
     filter 0.45s ease;
 }
 
-/* Mobile (< 640px): 7 cards arranged vertically peeking from the right side */
+/* Mobile (< 640px): 7 cards centered at the same height in a compact horizontal fan */
 #oracle-fan-stage:not(.has-selection) .oracle-fan-card[data-fan-pos="0"] {
-  top: 0px;
-  --fan-x: -24px;
-  --fan-rot: -7deg;
+  top: 16px;
+  --fan-x: -66px;
+  --fan-rot: -12deg;
   z-index: 10;
 }
 #oracle-fan-stage:not(.has-selection) .oracle-fan-card[data-fan-pos="1"] {
-  top: 44px;
-  --fan-x: -14px;
-  --fan-rot: -4.5deg;
+  top: 10px;
+  --fan-x: -44px;
+  --fan-rot: -8deg;
   z-index: 15;
 }
 #oracle-fan-stage:not(.has-selection) .oracle-fan-card[data-fan-pos="2"] {
-  top: 88px;
-  --fan-x: -6px;
-  --fan-rot: -2deg;
+  top: 5px;
+  --fan-x: -22px;
+  --fan-rot: -4deg;
   z-index: 20;
 }
 #oracle-fan-stage:not(.has-selection) .oracle-fan-card[data-fan-pos="3"] {
-  top: 132px;
+  top: 2px;
   --fan-x: 0px;
   --fan-rot: 0deg;
   z-index: 25;
 }
 #oracle-fan-stage:not(.has-selection) .oracle-fan-card[data-fan-pos="4"] {
-  top: 176px;
-  --fan-x: -6px;
-  --fan-rot: 2deg;
+  top: 5px;
+  --fan-x: 22px;
+  --fan-rot: 4deg;
   z-index: 30;
 }
 #oracle-fan-stage:not(.has-selection) .oracle-fan-card[data-fan-pos="5"] {
-  top: 220px;
-  --fan-x: -14px;
-  --fan-rot: 4.5deg;
+  top: 10px;
+  --fan-x: 44px;
+  --fan-rot: 8deg;
   z-index: 35;
 }
 #oracle-fan-stage:not(.has-selection) .oracle-fan-card[data-fan-pos="6"] {
-  top: 264px;
-  --fan-x: -24px;
-  --fan-rot: 7deg;
+  top: 16px;
+  --fan-x: 66px;
+  --fan-rot: 12deg;
   z-index: 40;
 }
 
 #oracle-fan-stage:not(.has-selection):not(.is-shuffling) .oracle-fan-card:hover {
-  --fan-x: -44px;
-  --fan-scale: 1.03;
+  --fan-y: -14px;
+  --fan-scale: 1.04;
+  z-index: 50;
 }
 
 /* Shuffling animation (supports lateral swipe direction) */
@@ -647,42 +643,42 @@
 
 @keyframes oracleShuffleLeft {
   0% { transform: translate3d(var(--fan-x), 0, 0) rotate(var(--fan-rot)) scale(1); }
-  45% { transform: translate3d(calc(var(--fan-x) - 52px), -14px, 0) rotate(calc(var(--fan-rot) - 6deg)) scale(0.96); }
+  45% { transform: translate3d(calc(var(--fan-x) - 42px), -10px, 0) rotate(calc(var(--fan-rot) - 6deg)) scale(0.96); }
   100% { transform: translate3d(var(--fan-x), 0, 0) rotate(var(--fan-rot)) scale(1); }
 }
 
 @keyframes oracleShuffleRight {
   0% { transform: translate3d(var(--fan-x), 0, 0) rotate(var(--fan-rot)) scale(1); }
-  45% { transform: translate3d(calc(var(--fan-x) + 46px), 12px, 0) rotate(calc(var(--fan-rot) + 6deg)) scale(0.97); }
+  45% { transform: translate3d(calc(var(--fan-x) + 42px), 10px, 0) rotate(calc(var(--fan-rot) + 6deg)) scale(0.97); }
   100% { transform: translate3d(var(--fan-x), 0, 0) rotate(var(--fan-rot)) scale(1); }
 }
 
 @keyframes oracleSwipeLeft {
   0% { transform: translate3d(var(--fan-x), 0, 0) rotate(var(--fan-rot)) scale(1); }
-  40% { transform: translate3d(calc(var(--fan-x) - 85px), -10px, 0) rotate(calc(var(--fan-rot) - 9deg)) scale(0.95); opacity: 0.75; }
+  40% { transform: translate3d(calc(var(--fan-x) - 70px), -8px, 0) rotate(calc(var(--fan-rot) - 8deg)) scale(0.95); opacity: 0.75; }
   100% { transform: translate3d(var(--fan-x), 0, 0) rotate(var(--fan-rot)) scale(1); opacity: 1; }
 }
 
 @keyframes oracleSwipeRight {
   0% { transform: translate3d(var(--fan-x), 0, 0) rotate(var(--fan-rot)) scale(1); }
-  40% { transform: translate3d(calc(var(--fan-x) + 85px), 10px, 0) rotate(calc(var(--fan-rot) + 9deg)) scale(0.95); opacity: 0.75; }
+  40% { transform: translate3d(calc(var(--fan-x) + 70px), 8px, 0) rotate(calc(var(--fan-rot) + 8deg)) scale(0.95); opacity: 0.75; }
   100% { transform: translate3d(var(--fan-x), 0, 0) rotate(var(--fan-rot)) scale(1); opacity: 1; }
 }
 
 /* Selected card emerges from among all cards */
 #oracle-fan-stage.has-selection {
-  min-height: 440px;
+  min-height: 365px;
 }
 
 #oracle-fan-stage.has-selection .oracle-fan-card[data-selected="true"] {
-  top: 28px;
-  right: calc(50% - 120px);
-  width: 240px;
+  top: 12px;
+  left: calc(50% - 110px);
+  width: 220px;
   transform-origin: center center;
   --fan-x: 0px;
   --fan-y: 0px;
   --fan-rot: 0deg;
-  --fan-scale: 1.05;
+  --fan-scale: 1.04;
   z-index: 60;
 }
 
@@ -693,12 +689,12 @@
   z-index: 10;
 }
 
-#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="0"] { top: 20px; --fan-x: 20px; --fan-rot: -8deg; --fan-scale: 0.86; }
-#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="1"] { top: 58px; --fan-x: 34px; --fan-rot: -4deg; --fan-scale: 0.86; }
-#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="2"] { top: 96px; --fan-x: 42px; --fan-rot: 0deg; --fan-scale: 0.86; }
-#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="3"] { top: 134px; --fan-x: 38px; --fan-rot: 4deg; --fan-scale: 0.86; }
-#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="4"] { top: 172px; --fan-x: 28px; --fan-rot: 7deg; --fan-scale: 0.86; }
-#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="5"] { top: 210px; --fan-x: 18px; --fan-rot: 10deg; --fan-scale: 0.86; }
+#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="0"] { top: 28px; --fan-x: -72px; --fan-rot: -13deg; --fan-scale: 0.88; }
+#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="1"] { top: 22px; --fan-x: -50px; --fan-rot: -8deg; --fan-scale: 0.88; }
+#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="2"] { top: 18px; --fan-x: -28px; --fan-rot: -4deg; --fan-scale: 0.88; }
+#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="3"] { top: 18px; --fan-x: 28px; --fan-rot: 4deg; --fan-scale: 0.88; }
+#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="4"] { top: 22px; --fan-x: 50px; --fan-rot: 8deg; --fan-scale: 0.88; }
+#oracle-fan-stage.has-selection .oracle-fan-card[data-selected="false"][data-hand-pos="5"] { top: 28px; --fan-x: 72px; --fan-rot: 13deg; --fan-scale: 0.88; }
 
 /* Destello de luz (Light burst + golden aura + diagonal sweep) */
 .oracle-light-burst {
