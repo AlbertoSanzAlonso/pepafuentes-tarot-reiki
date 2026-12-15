@@ -302,7 +302,7 @@
     fanCards.forEach((fanCard) => {
       fanCard.removeAttribute('data-selected');
       fanCard.removeAttribute('data-hand-pos');
-      fanCard.classList.remove('is-dragging', 'is-passing-left', 'is-passing-right');
+      fanCard.classList.remove('is-dragging', 'is-passing-left', 'is-passing-right', 'is-tucking-right');
       fanCard.style.transform = '';
     });
     applyFanPositions();
@@ -333,15 +333,24 @@
 
     const frontCard = fanCards.find((c) => c.getAttribute('data-fan-pos') === '0');
     const total = fanCards.length;
-    const passClass = direction === 'left' ? 'is-passing-left' : 'is-passing-right';
 
-    if (frontCard) {
-      frontCard.classList.add(passClass);
+    if (frontCard && direction === 'right') {
+      frontCard.classList.add('is-passing-right');
       window.setTimeout(() => {
-        frontCard.classList.remove(passClass);
-        deckOffset = direction === 'left'
-          ? (deckOffset + 1) % total
-          : (deckOffset - 1 + total) % total;
+        frontCard.classList.add('is-tucking-right');
+        frontCard.classList.remove('is-passing-right');
+        deckOffset = (deckOffset - 1 + total) % total;
+        applyFanPositions();
+        window.setTimeout(() => {
+          frontCard.classList.remove('is-tucking-right');
+          isCycling = false;
+        }, 250);
+      }, 180);
+    } else if (frontCard) {
+      frontCard.classList.add('is-passing-left');
+      window.setTimeout(() => {
+        frontCard.classList.remove('is-passing-left');
+        deckOffset = (deckOffset + 1) % total;
         applyFanPositions();
         window.setTimeout(() => {
           isCycling = false;
