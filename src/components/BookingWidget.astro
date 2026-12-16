@@ -406,8 +406,56 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                     type="date"
                     autocomplete="bday"
                     required
-                    class="w-full rounded-xl border border-cobre/30 bg-white/80 px-4 py-2.5 text-sm text-verde focus:border-verde focus:outline-none"
+                    class="block lg:hidden w-full rounded-xl border border-cobre/30 bg-white/80 px-4 py-2.5 text-sm text-verde focus:border-verde focus:outline-none"
                   />
+                  <div id="birthdate-desktop-fields" class="hidden lg:grid grid-cols-[4.5rem_1fr_5.5rem] gap-2">
+                    <input
+                      id="client-birthdate-day"
+                      name="bday-day"
+                      type="text"
+                      inputmode="numeric"
+                      pattern="[0-9]{1,2}"
+                      maxlength="2"
+                      autocomplete="bday-day"
+                      aria-label="Día de nacimiento"
+                      placeholder="Día"
+                      class="w-full rounded-xl border border-cobre/30 bg-white/80 px-3 py-2.5 text-sm text-center text-verde focus:border-verde focus:outline-none"
+                    />
+                    <select
+                      id="client-birthdate-month"
+                      name="bday-month"
+                      autocomplete="bday-month"
+                      aria-label="Mes de nacimiento"
+                      class="w-full rounded-xl border border-cobre/30 bg-white/80 px-3 py-2.5 text-sm text-verde focus:border-verde focus:outline-none"
+                    >
+                      <option value="">Mes</option>
+                      <option value="01">Enero</option>
+                      <option value="02">Febrero</option>
+                      <option value="03">Marzo</option>
+                      <option value="04">Abril</option>
+                      <option value="05">Mayo</option>
+                      <option value="06">Junio</option>
+                      <option value="07">Julio</option>
+                      <option value="08">Agosto</option>
+                      <option value="09">Septiembre</option>
+                      <option value="10">Octubre</option>
+                      <option value="11">Noviembre</option>
+                      <option value="12">Diciembre</option>
+                    </select>
+                    <input
+                      id="client-birthdate-year"
+                      name="bday-year"
+                      type="text"
+                      inputmode="numeric"
+                      pattern="[0-9]{4}"
+                      maxlength="4"
+                      autocomplete="bday-year"
+                      aria-label="Año de nacimiento"
+                      placeholder="Año"
+                      class="w-full rounded-xl border border-cobre/30 bg-white/80 px-3 py-2.5 text-sm text-center text-verde focus:border-verde focus:outline-none"
+                    />
+                  </div>
+                  <p class="hidden lg:block mt-1 text-[11px] text-verde/60">Ejemplo: 15 · Abril · 1958</p>
                 </div>
               </div>
               </div>
@@ -728,9 +776,80 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   const paymentBtns = document.querySelectorAll('.payment-btn');
   const birthdateWrapper = document.getElementById('birthdate-wrapper')!;
   const birthdateInput = document.getElementById('client-birthdate') as HTMLInputElement;
+  const birthdateDayInput = document.getElementById('client-birthdate-day') as HTMLInputElement;
+  const birthdateMonthSelect = document.getElementById('client-birthdate-month') as HTMLSelectElement;
+  const birthdateYearInput = document.getElementById('client-birthdate-year') as HTMLInputElement;
   const advanceNotice = document.getElementById('advance-notice')!;
   const bookingForm = document.getElementById('booking-form') as HTMLFormElement;
   const confirmationBox = document.getElementById('booking-confirmation')!;
+  const birthdateMobileMq = window.matchMedia('(max-width: 1023px)');
+
+  function syncBirthdateFromDateInput() {
+    const match = birthdateInput.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match) return;
+    if (birthdateYearInput) birthdateYearInput.value = match[1];
+    if (birthdateMonthSelect) birthdateMonthSelect.value = match[2];
+    if (birthdateDayInput) birthdateDayInput.value = String(Number(match[3]));
+  }
+
+  function syncBirthdateRequired() {
+    const isMobile = birthdateMobileMq.matches;
+    const req = selectedService.requiresBirth;
+    if (birthdateInput) birthdateInput.required = req && isMobile;
+    if (birthdateDayInput) birthdateDayInput.required = req && !isMobile;
+    if (birthdateMonthSelect) birthdateMonthSelect.required = req && !isMobile;
+    if (birthdateYearInput) birthdateYearInput.required = req && !isMobile;
+  }
+
+  function syncBirthdateHidden() {
+    if (!birthdateDayInput || !birthdateMonthSelect || !birthdateYearInput) return;
+    birthdateDayInput.value = birthdateDayInput.value.replace(/\D/g, '').slice(0, 2);
+    birthdateYearInput.value = birthdateYearInput.value.replace(/\D/g, '').slice(0, 4);
+    birthdateDayInput.setCustomValidity('');
+    birthdateMonthSelect.setCustomValidity('');
+    birthdateYearInput.setCustomValidity('');
+
+    const d = birthdateDayInput.value.trim();
+    const m = birthdateMonthSelect.value.trim();
+    const y = birthdateYearInput.value.trim();
+    if (d && m && y.length === 4) {
+      birthdateInput.value = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+    } else {
+      birthdateInput.value = '';
+    }
+  }
+
+  function validateBirthdateFields(): boolean {
+    syncBirthdateHidden();
+    const dayNum = Number(birthdateDayInput.value);
+    const monthNum = Number(birthdateMonthSelect.value);
+    const yearNum = Number(birthdateYearInput.value);
+    const maxYear = new Date().getFullYear();
+
+    if (!birthdateDayInput.value || dayNum < 1 || dayNum > 31) {
+      birthdateDayInput.setCustomValidity('Escribe un día del 1 al 31.');
+      return birthdateDayInput.reportValidity();
+    }
+    if (!birthdateMonthSelect.value || monthNum < 1 || monthNum > 12) {
+      birthdateMonthSelect.setCustomValidity('Elige un mes.');
+      return birthdateMonthSelect.reportValidity();
+    }
+    if (birthdateYearInput.value.length !== 4 || yearNum < 1910 || yearNum > maxYear) {
+      birthdateYearInput.setCustomValidity(`Escribe el año con 4 cifras (ej: 1958).`);
+      return birthdateYearInput.reportValidity();
+    }
+
+    const checkDate = new Date(yearNum, monthNum - 1, dayNum);
+    if (
+      checkDate.getFullYear() !== yearNum ||
+      checkDate.getMonth() !== monthNum - 1 ||
+      checkDate.getDate() !== dayNum
+    ) {
+      birthdateDayInput.setCustomValidity('Ese día no existe en el mes elegido.');
+      return birthdateDayInput.reportValidity();
+    }
+    return true;
+  }
 
   const CLIENT_STORAGE_KEY = 'pepa_booking_client';
   const CLIENT_FIELD_MAP = [
@@ -766,6 +885,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           el.value = saved[key];
         }
       }
+      syncBirthdateFromDateInput();
     } catch {
       // Ignore storage errors
     }
@@ -776,6 +896,26 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     el?.addEventListener('input', saveClientData);
     el?.addEventListener('change', saveClientData);
   }
+  birthdateInput?.addEventListener('input', syncBirthdateFromDateInput);
+  birthdateInput?.addEventListener('change', syncBirthdateFromDateInput);
+  for (const el of [birthdateDayInput, birthdateMonthSelect, birthdateYearInput]) {
+    el?.addEventListener('input', () => {
+      syncBirthdateHidden();
+      saveClientData();
+    });
+    el?.addEventListener('change', () => {
+      syncBirthdateHidden();
+      saveClientData();
+    });
+  }
+  birthdateDayInput?.addEventListener('input', (e) => {
+    const inputEv = e as InputEvent;
+    if (birthdateDayInput.value.length === 2 && inputEv.inputType !== 'deleteContentBackward') {
+      birthdateMonthSelect?.focus();
+    }
+  });
+  birthdateMobileMq.addEventListener('change', syncBirthdateRequired);
+  syncBirthdateRequired();
   restoreSavedClientData();
 
   function getPaymentLabel(code: string): string {
@@ -899,10 +1039,16 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   function validateStep(step: number): boolean {
     if (step === 3) {
       const ids = ['client-name', 'client-email', 'client-phone'];
-      if (selectedService.requiresBirth) ids.push('client-birthdate');
       for (const id of ids) {
         const input = document.getElementById(id) as HTMLInputElement | null;
         if (input && !input.reportValidity()) {
+          return false;
+        }
+      }
+      if (selectedService.requiresBirth) {
+        if (birthdateMobileMq.matches) {
+          if (!birthdateInput.reportValidity()) return false;
+        } else if (!validateBirthdateFields()) {
           return false;
         }
       }
@@ -1042,11 +1188,10 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       // Birthdate field
       if (selectedService.requiresBirth) {
         birthdateWrapper.classList.remove('hidden');
-        birthdateInput.required = true;
       } else {
         birthdateWrapper.classList.add('hidden');
-        birthdateInput.required = false;
       }
+      syncBirthdateRequired();
 
       updateSummary();
 
@@ -1347,6 +1492,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
   bookingForm.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (selectedService.requiresBirth && !birthdateMobileMq.matches && !validateBirthdateFields()) {
+      return;
+    }
     const name = (document.getElementById('client-name') as HTMLInputElement).value.trim();
     const email = (document.getElementById('client-email') as HTMLInputElement).value.trim();
     const phone = getFullPhoneNumber();
