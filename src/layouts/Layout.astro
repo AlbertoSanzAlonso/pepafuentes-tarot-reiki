@@ -6,6 +6,7 @@ import type { LocalScheduleInfo } from '../lib/geoPricing';
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
   isInternational?: boolean;
   countryName?: string;
   localSchedule?: LocalScheduleInfo;
@@ -15,19 +16,18 @@ const {
   isInternational = false,
   countryName = 'España',
   localSchedule,
+  noindex = false,
   title = isInternational
-    ? 'Pepa Fuentes · Tarot | Consultas Online'
-    : 'Pepa Fuentes · Tarot y Reiki | Consultas Online, Presenciales y Talleres',
+    ? 'Pepa Fuentes · Tarot Online | Consultas por Videollamada'
+    : 'Pepa Fuentes · Tarot Online, Reiki y Talleres en Málaga',
   description = isInternational
-    ? 'Una identidad que une la sabiduría del Tarot con la energía sanadora del Reiki. Reserva tu consulta de Tarot online.'
-    : 'Una identidad que une la sabiduría del Tarot con la energía sanadora del Reiki. Reserva tu consulta online o presencial en Alhaurín de la Torre y descubre los talleres 2027.',
+    ? 'Consultas de Tarot online con Pepa Fuentes. Una identidad que une la sabiduría del Tarot con la energía sanadora del Reiki. Reserva tu sesión por videollamada.'
+    : 'Consultas de Tarot online y presenciales, sesiones de Reiki y talleres 2027 en Alhaurín de la Torre (Málaga). Reserva tu sesión con Pepa Fuentes.',
 } = Astro.props;
 
 const siteOrigin = Astro.site ?? new URL('https://pepafuentes-tarot-reiki.vercel.app');
 const canonicalURL = new URL(Astro.url.pathname, siteOrigin);
 const ogImageURL = new URL('/images/logo-pepa-fuentes.webp', siteOrigin);
-
-Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-catalog"');
 ---
 
 <!doctype html>
@@ -37,6 +37,7 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#0F3521" />
     <link rel="canonical" href={canonicalURL.toString()} />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
@@ -49,22 +50,18 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL.toString()} />
     <meta property="og:image" content={ogImageURL.toString()} />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:image:width" content="640" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="Pepa Fuentes · Tarot y Reiki" />
+    <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL.toString()} />
     <link rel="icon" type="image/png" href="/images/favicon.png" />
+    <link rel="apple-touch-icon" href="/images/logo-pepa-fuentes-email.png" />
     <link rel="preload" href="/fonts/cormorant-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/plus-jakarta-sans-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/cormorant-garamond-italic-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link
-      rel="preload"
-      as="image"
-      href="/images/watermarks/watermark-4.webp"
-      imagesrcset="/images/watermarks/watermark-4-480w.webp 480w, /images/watermarks/watermark-4-800w.webp 800w, /images/watermarks/watermark-4.webp 1600w"
-      imagesizes="100vw"
-      fetchpriority="high"
-    />
     <script is:inline>
       try {
         if (
@@ -99,8 +96,7 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
           sizes="100vw"
           width="1600"
           height="1200"
-          fetchpriority="high"
-          decoding="sync"
+          decoding="async"
           alt=""
           aria-hidden="true"
           style="opacity: 0; transition: opacity 350ms ease-out;"
@@ -120,7 +116,8 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
             src="/images/logo-pepa-fuentes-96w.webp"
             srcset="/images/logo-pepa-fuentes-96w.webp 96w, /images/logo-pepa-fuentes-128w.webp 128w"
             sizes="44px"
-            alt="Pepa Fuentes Tarot y Reiki"
+            alt=""
+            aria-hidden="true"
             width="96"
             height="96"
             decoding="async"
@@ -130,7 +127,7 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
             src="/images/letras-pepa-fuentes-280w.webp"
             srcset="/images/letras-pepa-fuentes-200w.webp 200w, /images/letras-pepa-fuentes-280w.webp 280w, /images/letras-pepa-fuentes.webp 400w"
             sizes="(max-width: 640px) 130px, 146px"
-            alt="Pepa Fuentes - Tarot y Reiki"
+            alt="Pepa Fuentes · Tarot y Reiki"
             width="280"
             height="69"
             decoding="async"
@@ -332,13 +329,25 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
                 </span>
                 <span>Facebook · Pepa Fuentes</span>
               </a>
+              <a
+                href="tel:+34663885683"
+                aria-label="Teléfono +34 663 885 683"
+                class="inline-flex items-center gap-2.5 text-crema/85 hover:text-dorado transition-colors group"
+              >
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full border border-dorado/30 text-dorado group-hover:border-dorado transition-colors shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                </span>
+                <span>+34 663 885 683</span>
+              </a>
             </div>
           </div>
 
           <div>
-            <h3 class="font-serif text-xl font-semibold text-dorado mb-4">
+            <h2 class="font-serif text-xl font-semibold text-dorado mb-4">
               {isInternational ? `Horario (${countryName})` : 'Horario y Ubicación'}
-            </h3>
+            </h2>
             <ul class="space-y-2 text-sm text-crema/80">
               {isInternational && localSchedule ? (
                 <>
@@ -611,45 +620,20 @@ Astro.response.headers.append('Link', '</.well-known/ai-catalog.json>; rel="ai-c
       }
       window.addEventListener('scroll', updateScrollTopBtn, { passive: true });
 
-      // Hide floating action buttons when reaching the footer or step-1 "Siguiente" on mobile
+      // Hide floating action buttons when reaching the footer
       const floatingActions = document.getElementById('floating-actions');
       const footerEl = document.querySelector('footer');
-      const bookingStep1NextBtn = document.querySelector('.booking-next-btn[data-next-step="2"]');
-      if (floatingActions && 'IntersectionObserver' in window) {
-        let isOverFooter = false;
-        let isOverBookingNext = false;
-        const mobileMq = window.matchMedia('(max-width: 1023px)');
-
-        const syncFloatingActionsVisibility = () => {
-          const shouldHide = isOverFooter || (isOverBookingNext && mobileMq.matches);
-          floatingActions.classList.toggle('opacity-0', shouldHide);
-          floatingActions.classList.toggle('pointer-events-none', shouldHide);
-          floatingActions.classList.toggle('translate-y-3', shouldHide);
-        };
-
-        if (footerEl) {
-          const footerObserver = new IntersectionObserver(
-            (entries) => {
-              isOverFooter = entries.some((entry) => entry.isIntersecting);
-              syncFloatingActionsVisibility();
-            },
-            { threshold: 0, rootMargin: '0px 0px -24px 0px' }
-          );
-          footerObserver.observe(footerEl);
-        }
-
-        if (bookingStep1NextBtn) {
-          const bookingNextObserver = new IntersectionObserver(
-            (entries) => {
-              isOverBookingNext = entries.some((entry) => entry.isIntersecting);
-              syncFloatingActionsVisibility();
-            },
-            { threshold: 0, rootMargin: '-55% 0px 0px 0px' }
-          );
-          bookingNextObserver.observe(bookingStep1NextBtn);
-        }
-
-        mobileMq.addEventListener?.('change', syncFloatingActionsVisibility);
+      if (floatingActions && footerEl && 'IntersectionObserver' in window) {
+        const footerObserver = new IntersectionObserver(
+          (entries) => {
+            const overFooter = entries.some((entry) => entry.isIntersecting);
+            floatingActions.classList.toggle('opacity-0', overFooter);
+            floatingActions.classList.toggle('pointer-events-none', overFooter);
+            floatingActions.classList.toggle('translate-y-3', overFooter);
+          },
+          { threshold: 0, rootMargin: '0px 0px -24px 0px' }
+        );
+        footerObserver.observe(footerEl);
       }
       updateScrollTopBtn();
       scrollTopBtn?.addEventListener('click', () => {
