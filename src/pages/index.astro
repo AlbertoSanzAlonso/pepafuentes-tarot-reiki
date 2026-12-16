@@ -526,7 +526,7 @@ const structuredData = {
 
                     <p class="text-[12px] sm:text-xs text-verde/80 leading-snug sm:leading-relaxed mt-1 sm:mt-0">{service.description}</p>
 
-                    <ul class="space-y-1 sm:space-y-1.5">
+                    <ul class="space-y-1 sm:space-y-1.5 lg:space-y-1">
                       {service.highlights.map((rawItem) => {
                         const item = countryPricing.isInternational
                           ? rawItem
@@ -534,7 +534,7 @@ const structuredData = {
                               .replace(' · 24h presencial', '')
                           : rawItem;
                         return (
-                          <li class="flex items-start gap-1.5 text-[11.5px] sm:text-[11px] text-verde/85 leading-snug">
+                          <li class="flex items-start gap-1.5 text-[11.5px] sm:text-[11px] lg:text-[9.5px] xl:text-[10px] text-verde/85 leading-snug lg:leading-tight">
                             <span class="text-dorado font-bold mt-0.5">✦</span>
                             <span>{item}</span>
                           </li>
