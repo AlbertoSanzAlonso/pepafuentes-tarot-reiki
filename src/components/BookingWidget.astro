@@ -120,25 +120,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           </button>
           <div class="grid grid-cols-1 lg:grid-cols-12 lg:h-full">
         <!-- Left: Interactive Form -->
-        <div class="lg:col-span-8 p-4 sm:p-10 flex flex-col relative">
-          <!-- Fixed centered logo watermark (desktop) -->
-          <div
-            aria-hidden="true"
-            class="hidden lg:flex absolute inset-0 z-0 items-center justify-center pointer-events-none select-none overflow-hidden"
-          >
-            <img
-              src="/images/logo-pepa-fuentes.webp"
-              srcset="/images/logo-pepa-fuentes-256w.webp 256w, /images/logo-pepa-fuentes.webp 640w"
-              sizes="320px"
-              width="640"
-              height="640"
-              decoding="async"
-              alt=""
-              class="w-72 h-72 xl:w-80 xl:h-80 object-contain opacity-[0.20]"
-            />
-          </div>
+        <div class="lg:col-span-8 p-4 sm:p-10 flex flex-col">
           <!-- Step Indicator -->
-          <div id="mobile-step-header" class="mb-4 sm:mb-6 relative z-10">
+          <div id="mobile-step-header" class="mb-4 sm:mb-6">
             <div class="flex items-center justify-between gap-2 mb-2">
               <span id="mobile-step-label" class="text-[11px] font-bold uppercase tracking-[0.2em] text-cobre">
                 <span class="lg:hidden">I de V · Servicio</span>
@@ -155,6 +139,24 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               ))}
             </div>
           </div>
+
+          <div class="relative flex-1 flex flex-col">
+            <!-- Fixed centered logo watermark (desktop, centered below step indicator) -->
+            <div
+              aria-hidden="true"
+              class="hidden lg:flex absolute inset-0 z-0 items-center justify-center pointer-events-none select-none overflow-hidden"
+            >
+              <img
+                src="/images/logo-pepa-fuentes.webp"
+                srcset="/images/logo-pepa-fuentes-256w.webp 256w, /images/logo-pepa-fuentes.webp 640w"
+                sizes="320px"
+                width="640"
+                height="640"
+                decoding="async"
+                alt=""
+                class="w-72 h-72 xl:w-80 xl:h-80 object-contain opacity-[0.20]"
+              />
+            </div>
 
           <form id="booking-form" autocomplete="on" class="grid grid-cols-1 grid-rows-[1fr] flex-1 relative z-10">
             <!-- 1. Service Selection -->
@@ -617,74 +619,73 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <!-- 5. Mobile Summary & Pay -->
             <div
               data-step="5"
-              class="booking-step isolate lg:hidden col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative"
+              class="booking-step isolate lg:hidden col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none rounded-2xl border border-dorado/45 bg-crema p-3.5 sm:p-5 shadow-md relative"
             >
-              <div class="space-y-4">
-                <div class="relative overflow-hidden rounded-2xl bg-verde text-crema p-6 flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="relative overflow-hidden rounded-2xl bg-verde text-crema p-4 sm:p-5 flex flex-col justify-between">
                   <div class="absolute inset-0 flower-of-life-pattern opacity-[0.07] pointer-events-none select-none" aria-hidden="true"></div>
                   <div class="relative z-10">
-                    <span class="text-[11px] uppercase tracking-[0.2em] text-dorado font-semibold">Resumen de tu cita</span>
-                    <p class="font-serif text-2xl font-semibold mt-2 mb-5" id="mobile-summary-service">Tarot · Consulta de 1 hora</p>
+                    <span class="text-[10px] uppercase tracking-[0.2em] text-dorado font-semibold">Resumen de tu cita</span>
+                    <p class="font-serif text-xl sm:text-2xl font-semibold leading-snug mt-1 mb-3" id="mobile-summary-service">Tarot · Consulta de 1 hora</p>
 
-                    <dl class="space-y-3 text-sm border-t border-crema/15 pt-4">
-                      <div class="flex justify-between items-start gap-4">
+                    <dl class="space-y-2 text-xs sm:text-sm border-t border-crema/15 pt-3">
+                      <div class="flex justify-between items-start gap-3">
                         <dt class="text-crema/70 shrink-0">Modalidad</dt>
-                        <dd class="font-medium text-right" id="mobile-summary-modality">Online (Zoom / Videollamada)</dd>
+                        <dd class="font-medium text-right" id="mobile-summary-modality">Online</dd>
                       </div>
-                      <div class="flex justify-between items-start gap-4">
+                      <div class="flex justify-between items-start gap-3">
                         <dt class="text-crema/70 shrink-0">Duración</dt>
                         <dd class="font-medium text-right" id="mobile-summary-duration">60 minutos</dd>
                       </div>
-                      <div class="flex justify-between items-start gap-4">
+                      <div class="flex justify-between items-start gap-3">
                         <dt class="text-crema/70 shrink-0">Día y hora</dt>
                         <dd class="font-medium text-right">A convenir por WhatsApp</dd>
                       </div>
-                      <div class="flex justify-between items-start gap-4">
+                      <div class="flex justify-between items-start gap-3">
                         <dt class="text-crema/70 shrink-0">Pago</dt>
                         <dd class="font-medium text-right" id="mobile-summary-payment">{pricingContext.isInternational ? 'Tarjeta' : 'Bizum'}</dd>
                       </div>
                     </dl>
                   </div>
 
-                  <div class="relative z-10 mt-6 pt-5 border-t border-crema/15">
-                    <div class="flex items-baseline justify-between mb-1 gap-2">
-                      <span class="text-crema/80 text-sm">Total a pagar</span>
-                      <span class="font-serif text-3xl font-semibold text-dorado text-right"><span id="mobile-summary-price">{initialDisplayPrice}</span></span>
+                  <div class="relative z-10 mt-3.5 pt-3 border-t border-crema/15">
+                    <div class="flex items-baseline justify-between mb-0.5 gap-2">
+                      <span class="text-crema/80 text-xs sm:text-sm">Total a pagar</span>
+                      <span class="font-serif text-2xl sm:text-3xl font-semibold text-dorado text-right"><span id="mobile-summary-price">{initialDisplayPrice}</span></span>
                     </div>
-                    <p id="mobile-summary-approx-local" class={`text-xs text-dorado/90 text-right mb-2 ${initialLocalAmount ? '' : 'hidden'}`}>
+                    <p id="mobile-summary-approx-local" class={`text-[11px] text-dorado/90 text-right mb-1.5 ${initialLocalAmount ? '' : 'hidden'}`}>
                       {initialLocalAmount ? 'Solo online' : ''}
                     </p>
                     {pricingContext.taxNotice && (
-                      <p class="text-[11px] text-crema/75 leading-snug mb-2">
+                      <p class="text-[11px] text-crema/75 leading-snug mb-1.5">
                         * {pricingContext.taxNotice}
                       </p>
                     )}
                     {pricingContext.isInternational && pricingContext.localSchedule && (
-                      <div class="rounded-xl bg-crema/10 border border-dorado/25 px-3.5 py-2.5 mb-3 text-xs text-crema/85 space-y-0.5">
+                      <div class="rounded-xl bg-crema/10 border border-dorado/25 px-3 py-2 mb-2 text-[11px] text-crema/85 space-y-0.5">
                         <p class="font-semibold text-dorado">Horario de atención ({pricingContext.countryName}):</p>
                         <p>Lunes a Viernes: {pricingContext.localSchedule.weekdays}</p>
                         <p>Sábados: {pricingContext.localSchedule.saturday}</p>
                       </div>
                     )}
-                    <p class="text-xs text-crema/65 leading-relaxed">
+                    <p class="text-[11px] text-crema/65 leading-snug">
                       Acordaremos el día y la hora de tu sesión por WhatsApp tras confirmar la reserva.
                     </p>
                   </div>
                 </div>
 
                 <!-- Policy (mobile) -->
-                <label class="flex items-start gap-3 text-xs text-verde/80 cursor-pointer">
-                  <input id="mobile-policy-check" type="checkbox" class="mt-0.5 accent-verde w-4 h-4 rounded" />
+                <label class="flex items-start gap-2.5 text-[11px] leading-snug text-verde/80 cursor-pointer">
+                  <input id="mobile-policy-check" type="checkbox" class="mt-0.5 accent-verde w-4 h-4 rounded shrink-0" />
                   <span>
                     Acepto la política de cancelación: cambio de día gratuito hasta 24 horas antes. Con menos de 24 horas, o si no me presento, no se devuelve el importe.
                   </span>
                 </label>
               </div>
-              <StepWatermark />
-              <div class="space-y-2.5 mt-4">
+              <div class="space-y-2 mt-3">
                 <button
                   type="submit"
-                  class="w-full bg-cobre hover:bg-cobre-light text-crema font-semibold py-3.5 rounded-full text-base shadow-lg hover:shadow-xl transition-all cursor-pointer"
+                  class="w-full bg-cobre hover:bg-cobre-light text-crema font-semibold py-3 rounded-full text-sm sm:text-base shadow-lg hover:shadow-xl transition-all cursor-pointer"
                 >
                   Confirmar y pagar reserva · <span id="mobile-btn-price">{initialDisplayPrice}</span>
                 </button>
@@ -701,6 +702,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               </div>
             </div>
           </form>
+          </div>
 
           <!-- Confirmation State -->
           <div id="booking-confirmation" class="hidden text-center py-10 space-y-4">
