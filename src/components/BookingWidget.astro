@@ -757,7 +757,8 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
   document.querySelectorAll<HTMLButtonElement>('.booking-next-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const next = Number(btn.dataset.nextStep || 1);
+      const rawNext = Number(btn.dataset.nextStep || 1);
+      const next = rawNext === 2 && selectedService.isWorkshop ? 3 : rawNext;
       if (!validateStep(currentMobileStep)) return;
       goToStep(next);
     });
@@ -765,7 +766,8 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
   document.querySelectorAll<HTMLButtonElement>('.booking-prev-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const prev = Number(btn.dataset.prevStep || 1);
+      const rawPrev = Number(btn.dataset.prevStep || 1);
+      const prev = rawPrev === 2 && selectedService.isWorkshop ? 1 : rawPrev;
       goToStep(prev);
     });
   });
@@ -827,7 +829,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       updateSummary();
 
       if (e.isTrusted) {
-        window.setTimeout(() => goToStep(2), 200);
+        window.setTimeout(() => goToStep(selectedService.isWorkshop ? 3 : 2), 200);
       }
     });
   });
@@ -1221,7 +1223,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     const serviceId = (e as CustomEvent<string>).detail;
     const targetBtn = document.querySelector(`.service-btn[data-service-id="${serviceId}"]`) as HTMLElement | null;
     targetBtn?.click();
-    goToStep(2);
+    goToStep(selectedService.isWorkshop ? 3 : 2);
   });
 
   const urlParams = new URLSearchParams(window.location.search);
