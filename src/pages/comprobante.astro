@@ -1,0 +1,255 @@
+---
+export const prerender = false;
+
+const url = Astro.url;
+const ref = url.searchParams.get('ref') || 'SIN-REF';
+const name = url.searchParams.get('name') || '-';
+const email = url.searchParams.get('email') || '-';
+const phone = url.searchParams.get('phone') || '-';
+const birthdate = url.searchParams.get('birthdate') || '';
+const serviceName = url.searchParams.get('service') || 'Sesión Tarot / Reiki';
+const modalityRaw = url.searchParams.get('modality') || '';
+const price = url.searchParams.get('price') || '';
+const paymentLabel = url.searchParams.get('payment') || 'No especificado';
+const paymentStatus = url.searchParams.get('status') || 'Reserva registrada';
+const issuedAt =
+  url.searchParams.get('date') ||
+  new Date().toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' });
+
+const modalityLabel =
+  modalityRaw === 'online'
+    ? 'Online (Zoom / Videollamada)'
+    : modalityRaw === 'presencial'
+      ? 'Presencial (Alhaurín de la Torre)'
+      : modalityRaw || 'Por confirmar';
+
+const priceText = price ? `${price} €` : 'Consultar';
+const autoPrint = url.searchParams.get('print') === '1';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Comprobante {ref} · Pepa Fuentes</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 16mm;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Georgia, 'Times New Roman', serif;
+        background: #fbf5e8;
+        color: #284231;
+        padding: 28px 16px;
+      }
+      .actions {
+        max-width: 680px;
+        margin: 0 auto 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        font-family: Arial, sans-serif;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #284231;
+        color: #fbf5e8;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      .btn-outline {
+        background: transparent;
+        color: #284231;
+        border: 1px solid #c47447;
+      }
+      .card {
+        max-width: 680px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid #e5d8c0;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(40, 66, 49, 0.08);
+      }
+      .header {
+        background: #284231;
+        color: #fbf5e8;
+        padding: 28px 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .header small {
+        display: block;
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #d4af37;
+        margin-bottom: 6px;
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 25px;
+        font-weight: 600;
+      }
+      .logo {
+        width: 60px;
+        height: 60px;
+        object-fit: contain;
+      }
+      .body {
+        padding: 28px 32px;
+        font-family: Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      .status {
+        background: #fbf5e8;
+        border-left: 4px solid #c47447;
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin-bottom: 22px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+      }
+      td {
+        padding: 8px 0;
+        border-bottom: 1px solid #f0e6d2;
+        vertical-align: top;
+      }
+      td.label {
+        width: 40%;
+        color: #5b6e61;
+      }
+      td.val {
+        font-weight: 600;
+        color: #284231;
+      }
+      .footer {
+        border-top: 1px solid #e5d8c0;
+        padding-top: 14px;
+        font-size: 12px;
+        color: #5b6e61;
+      }
+      @media print {
+        body {
+          background: #ffffff;
+          padding: 0;
+        }
+        .actions {
+          display: none !important;
+        }
+        .card {
+          box-shadow: none;
+          border: 1px solid #d9ccb4;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="actions">
+      <a href="/" class="btn btn-outline">← Volver a la web</a>
+      <button type="button" class="btn" id="print-btn">Guardar PDF / Imprimir</button>
+    </div>
+
+    <div class="card">
+      <div class="header">
+        <div>
+          <small>Pepa Fuentes · Tarot &amp; Reiki</small>
+          <h1>Comprobante de reserva</h1>
+        </div>
+        <img class="logo" src="/images/logo-pepa-fuentes-192w.webp" alt="Pepa Fuentes" />
+      </div>
+      <div class="body">
+        <div class="status">
+          <strong>Estado de la cita:</strong> Pendiente de concretar día y hora por WhatsApp (+34 663 885 683).
+        </div>
+        <table>
+          <tr>
+            <td class="label">Referencia</td>
+            <td class="val" style="color:#C47447;">{ref}</td>
+          </tr>
+          <tr>
+            <td class="label">Fecha de emisión</td>
+            <td class="val">{issuedAt}</td>
+          </tr>
+          <tr>
+            <td class="label">Servicio</td>
+            <td class="val">{serviceName}</td>
+          </tr>
+          <tr>
+            <td class="label">Modalidad</td>
+            <td class="val">{modalityLabel}</td>
+          </tr>
+          <tr>
+            <td class="label">Importe</td>
+            <td class="val">{priceText}</td>
+          </tr>
+          <tr>
+            <td class="label">Método de pago</td>
+            <td class="val">{paymentLabel}</td>
+          </tr>
+          <tr>
+            <td class="label">Estado del pago</td>
+            <td class="val">{paymentStatus}</td>
+          </tr>
+        </table>
+        <table>
+          <tr>
+            <td class="label">Cliente</td>
+            <td class="val">{name}</td>
+          </tr>
+          <tr>
+            <td class="label">Email</td>
+            <td class="val">{email}</td>
+          </tr>
+          <tr>
+            <td class="label">Teléfono</td>
+            <td class="val">{phone}</td>
+          </tr>
+          {
+            birthdate && (
+              <tr>
+                <td class="label">Fecha de nacimiento</td>
+                <td class="val">{birthdate}</td>
+              </tr>
+            )
+          }
+        </table>
+        <div class="footer">
+          Política de cancelación: cambio de día gratuito hasta 24 horas antes. Contacto: pepa.tarotyreiki@gmail.com · +34 663 885 683.
+        </div>
+      </div>
+    </div>
+
+    <script define:vars={{ autoPrint }}>
+      document.getElementById('print-btn')?.addEventListener('click', () => {
+        window.print();
+      });
+      if (autoPrint) {
+        window.addEventListener('load', () => {
+          setTimeout(() => window.print(), 300);
+        });
+      }
+    </script>
+  </body>
+</html>
