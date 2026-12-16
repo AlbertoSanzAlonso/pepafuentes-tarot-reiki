@@ -99,7 +99,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       <PaymentBadges variant="light" isInternational={pricingContext.isInternational} class="justify-center mt-5" />
     </div>
 
-    <div id="booking-modal-slot">
+    <div id="booking-modal-slot" class="scroll-mt-24">
       <div
         id="booking-modal-backdrop"
         class="booking-modal-backdrop"
@@ -490,7 +490,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                   4. Método de pago {pricingContext.isInternational ? '(cobro en euros)' : ''}
                 </label>
                 <div
-                  class={`grid grid-cols-2 gap-2.5 sm:gap-3 ${pricingContext.isInternational ? 'sm:grid-cols-2' : 'sm:grid-cols-4'}`}
+                  class={`grid grid-cols-1 gap-2.5 sm:gap-3 ${pricingContext.isInternational ? 'sm:grid-cols-2' : 'sm:grid-cols-4'}`}
                   id="payment-options"
                 >
                   {!pricingContext.isInternational && (
@@ -1836,7 +1836,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     }
     goToStep(1);
     if (bookingMobileMq.matches) {
-      widgetEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+      bookingModalSlot?.scrollIntoView({ behavior: 'auto', block: 'center' });
       openBookingModal();
     } else {
       bookingModalCard?.scrollIntoView({ behavior: 'smooth', block: 'center' });
