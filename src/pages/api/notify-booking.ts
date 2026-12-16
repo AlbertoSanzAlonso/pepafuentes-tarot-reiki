@@ -88,7 +88,7 @@ function buildCalendarUrl(siteOrigin: string, data: NormalizedBooking): string {
 }
 
 function buildEmailHeader(siteOrigin: string, eyebrow: string, title: string): string {
-  const logoUrl = `${siteOrigin}/images/logo-pepa-fuentes-192w.webp`;
+  const logoUrl = `${siteOrigin}/images/logo-pepa-fuentes-email.png`;
 
   return `
     <div style="background-color:#284231; background-image:linear-gradient(160deg, #2e4d39 0%, #1d3225 100%); color:#FBF5E8; padding:32px 28px 26px; text-align:center; border-bottom:3px solid #D4AF37;">
