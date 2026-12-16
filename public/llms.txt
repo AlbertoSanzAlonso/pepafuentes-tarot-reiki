@@ -4,8 +4,8 @@
 
 ## Páginas principales
 
-- [Inicio, Servicios, Reservas y Talleres 2027](https://pepafuentes-tarot-reiki.vercel.app/): Información completa de consultas, reserva directa en un paso (día y hora concretados por WhatsApp), ciclo de talleres 2027, historia personal y preguntas frecuentes.
-- [Aviso Legal, Privacidad y Cookies](https://pepafuentes-tarot-reiki.vercel.app/aviso-legal): Información legal, política de privacidad y política de cookies.
+- [Inicio, Servicios, Reservas y Talleres 2027](https://www.pepafuentestarotyreiki.com/): Información completa de consultas, reserva directa en un paso (día y hora concretados por WhatsApp), ciclo de talleres 2027, historia personal y preguntas frecuentes.
+- [Aviso Legal, Privacidad y Cookies](https://www.pepafuentestarotyreiki.com/aviso-legal): Información legal, política de privacidad y política de cookies.
 
 ## Servicios y tarifas (España / base EUR)
 

@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import vercel from '@astrojs/vercel';
 
 export default defineConfig({
-  site: 'https://pepafuentes-tarot-reiki.vercel.app',
+  site: 'https://www.pepafuentestarotyreiki.com',
   adapter: vercel(),
   build: {
     inlineStylesheets: 'always',

@@ -309,7 +309,7 @@ export const POST: APIRoute = async ({ request }) => {
       validEnvSiteUrl ||
       headerOrigin ||
       validRequestOrigin ||
-      'https://pepafuentes-tarot-reiki.vercel.app'
+      'https://www.pepafuentestarotyreiki.com'
     ).replace(/\/$/, '');
 
     const transporter = nodemailer.createTransport({

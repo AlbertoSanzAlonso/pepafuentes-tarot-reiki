@@ -1,12 +1,12 @@
 {
   "name": "Pepa Fuentes · Tarot y Reiki",
   "description": "Consultas individuales de Tarot (online y presenciales), sesiones presenciales de Reiki y talleres mensuales 2027 en Alhaurín de la Torre, Málaga.",
-  "url": "https://pepafuentes-tarot-reiki.vercel.app/",
+  "url": "https://www.pepafuentestarotyreiki.com/",
   "version": "1.0.0",
-  "documentationUrl": "https://pepafuentes-tarot-reiki.vercel.app/llms.txt",
+  "documentationUrl": "https://www.pepafuentestarotyreiki.com/llms.txt",
   "provider": {
     "organization": "Pepa Fuentes · Tarot y Reiki",
-    "url": "https://pepafuentes-tarot-reiki.vercel.app/"
+    "url": "https://www.pepafuentestarotyreiki.com/"
   },
   "capabilities": {
     "streaming": false,

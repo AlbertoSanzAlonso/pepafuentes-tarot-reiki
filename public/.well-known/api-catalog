@@ -1,20 +1,20 @@
 {
   "linkset": [
     {
-      "anchor": "https://pepafuentes-tarot-reiki.vercel.app/",
+      "anchor": "https://www.pepafuentestarotyreiki.com/",
       "service-doc": [
         {
-          "href": "https://pepafuentes-tarot-reiki.vercel.app/llms.txt",
+          "href": "https://www.pepafuentestarotyreiki.com/llms.txt",
           "type": "text/plain"
         }
       ],
       "describedby": [
         {
-          "href": "https://pepafuentes-tarot-reiki.vercel.app/.well-known/ai-catalog.json",
+          "href": "https://www.pepafuentestarotyreiki.com/.well-known/ai-catalog.json",
           "type": "application/json"
         },
         {
-          "href": "https://pepafuentes-tarot-reiki.vercel.app/.well-known/agent.json",
+          "href": "https://www.pepafuentestarotyreiki.com/.well-known/agent.json",
           "type": "application/json"
         }
       ]

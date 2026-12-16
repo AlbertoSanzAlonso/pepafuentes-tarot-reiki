@@ -2,14 +2,14 @@
   "specVersion": "1.0",
   "host": {
     "displayName": "Pepa Fuentes · Tarot y Reiki",
-    "identifier": "did:web:pepafuentes-tarot-reiki.vercel.app"
+    "identifier": "did:web:www.pepafuentestarotyreiki.com"
   },
   "entries": [
     {
-      "identifier": "urn:air:pepafuentes-tarot-reiki.vercel.app:doc:llms",
+      "identifier": "urn:air:www.pepafuentestarotyreiki.com:doc:llms",
       "displayName": "Pepa Fuentes · Información para LLMs",
       "type": "text/plain",
-      "url": "https://pepafuentes-tarot-reiki.vercel.app/llms.txt",
+      "url": "https://www.pepafuentestarotyreiki.com/llms.txt",
       "description": "Resumen estructurado de consultas de Tarot (online y presencial), sesiones de Reiki, talleres mensuales 2027, tarifas, horarios y contacto.",
       "representativeQueries": [
         "tarifas y duración de consultas de tarot y reiki de Pepa Fuentes",
@@ -19,10 +19,10 @@
       "tags": ["tarot", "reiki", "alhaurin-de-la-torre", "reservas", "talleres"]
     },
     {
-      "identifier": "urn:air:pepafuentes-tarot-reiki.vercel.app:agent:card",
+      "identifier": "urn:air:www.pepafuentestarotyreiki.com:agent:card",
       "displayName": "Pepa Fuentes · Ficha de Agente",
       "type": "application/a2a-agent-card+json",
-      "url": "https://pepafuentes-tarot-reiki.vercel.app/.well-known/agent.json",
+      "url": "https://www.pepafuentestarotyreiki.com/.well-known/agent.json",
       "description": "Descriptor de capacidades e información pública de Pepa Fuentes · Tarot y Reiki según el formato A2A Agent Card.",
       "representativeQueries": [
         "información de contacto y servicios de Pepa Fuentes Tarot y Reiki"
@@ -31,13 +31,13 @@
       "tags": ["a2a", "tarot", "reiki"]
     },
     {
-      "identifier": "urn:air:pepafuentes-tarot-reiki.vercel.app:catalog:api",
+      "identifier": "urn:air:www.pepafuentestarotyreiki.com:catalog:api",
       "displayName": "Pepa Fuentes · API Catalog (RFC 9727)",
       "type": "application/linkset+json",
-      "url": "https://pepafuentes-tarot-reiki.vercel.app/.well-known/api-catalog",
+      "url": "https://www.pepafuentestarotyreiki.com/.well-known/api-catalog",
       "description": "Índice de enlaces de documentación y recursos legibles por máquina.",
       "representativeQueries": [
-        "recursos y documentación técnica de pepafuentes-tarot-reiki.vercel.app"
+        "recursos y documentación técnica de www.pepafuentestarotyreiki.com"
       ],
       "tags": ["api-catalog", "linkset"]
     }

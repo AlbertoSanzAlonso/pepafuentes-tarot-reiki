@@ -4,6 +4,6 @@
     "version": "1.0.0",
     "description": "Sitio informativo y de reservas de Pepa Fuentes · Tarot y Reiki. No expone herramientas MCP activas; consulta llms.txt para documentación."
   },
-  "documentationUrl": "https://pepafuentes-tarot-reiki.vercel.app/llms.txt",
+  "documentationUrl": "https://www.pepafuentestarotyreiki.com/llms.txt",
   "capabilities": {}
 }
