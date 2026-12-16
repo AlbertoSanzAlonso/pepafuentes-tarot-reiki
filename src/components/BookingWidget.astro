@@ -193,7 +193,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                             {cardLocal || `${onlineEur} €`}
                           </span>
                         </div>
-                        <p class={`text-[11px] sm:text-xs leading-snug ${idx === 0 ? 'text-crema/80' : 'text-verde/70'}`}>
+                        <p class="text-[11px] sm:text-xs leading-snug opacity-80">
                           {service.durationMinutes} min · {pricingContext.isInternational ? 'Online' : service.modalities.length === 2 ? 'Online / Presencial' : 'Solo Presencial'}
                         </p>
                       </button>
