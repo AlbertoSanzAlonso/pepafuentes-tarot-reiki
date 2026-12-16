@@ -1204,10 +1204,19 @@ const pricingContext = {
 
   // Connect service card CTA buttons directly to BookingWidget pre-selection
   document.querySelectorAll<HTMLAnchorElement>('.service-select-trigger').forEach((link) => {
-    link.addEventListener('click', () => {
+    link.addEventListener('click', (e) => {
       const serviceId = link.dataset.selectService;
       if (serviceId) {
         window.dispatchEvent(new CustomEvent('pepa:select-service', { detail: serviceId }));
+      }
+      if (window.matchMedia('(max-width: 1023px)').matches) {
+        const bookingFormCard = document.getElementById('reservar-formulario');
+        if (bookingFormCard) {
+          e.preventDefault();
+          requestAnimationFrame(() => {
+            bookingFormCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
       }
     });
   });
