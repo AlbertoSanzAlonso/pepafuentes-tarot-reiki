@@ -942,100 +942,26 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
   let lastConfirmedBooking: WhatsAppBookingPayload | null = null;
 
-  function escapeReceiptHtml(value: string): string {
-    return value
-      .replaceAll('&', '&amp;')
-      .replaceAll('<', '&lt;')
-      .replaceAll('>', '&gt;')
-      .replaceAll('"', '&quot;')
-      .replaceAll("'", '&#39;');
-  }
-
   function openPrintableReceipt(data: WhatsAppBookingPayload) {
-    const win = window.open('', '_blank', 'width=820,height=960');
-    if (!win) {
-      window.print();
-      return;
-    }
-    const modalityLabel =
-      data.modality === 'online'
-        ? 'Online (Zoom / Videollamada)'
-        : data.modality === 'presencial'
-          ? 'Presencial (Alhaurín de la Torre)'
-          : data.modality || 'Por confirmar';
-    const priceText = typeof data.price === 'number' ? `${data.price} €` : 'Consultar';
-    const issueDate = new Date().toLocaleString('es-ES', {
-      dateStyle: 'long',
-      timeStyle: 'short',
+    const params = new URLSearchParams({
+      ref: data.ref,
+      name: data.name || '-',
+      email: data.email || '-',
+      phone: data.phone || '-',
+      service: data.serviceName || 'Sesión Tarot / Reiki',
+      modality: data.modality || '',
+      price: typeof data.price === 'number' ? String(data.price) : '',
+      payment: data.paymentLabel || '',
+      status: data.paymentStatusNote || 'Reserva registrada',
+      print: '1',
     });
-
-    const html = `<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8" />
-  <title>Comprobante ${escapeReceiptHtml(data.ref)} · Pepa Fuentes</title>
-  <style>
-    @page { size: A4; margin: 16mm; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: Georgia, serif; background: #FBF5E8; color: #284231; padding: 24px; }
-    .card { max-width: 680px; margin: 0 auto; background: #fff; border: 1px solid #e5d8c0; border-radius: 16px; overflow: hidden; }
-    .header { background: #284231; color: #FBF5E8; padding: 26px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .header small { display: block; font-family: Arial, sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #D4AF37; margin-bottom: 6px; }
-    .header h1 { margin: 0; font-size: 24px; font-weight: 600; }
-    .logo { width: 56px; height: 56px; object-fit: contain; }
-    .body { padding: 28px 32px; font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; }
-    .status { background: #FBF5E8; border-left: 4px solid #C47447; padding: 12px 16px; border-radius: 6px; margin-bottom: 22px; }
-    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-    td { padding: 8px 0; border-bottom: 1px solid #f0e6d2; vertical-align: top; }
-    td.label { width: 40%; color: #5b6e61; }
-    td.val { font-weight: 600; color: #284231; }
-    .footer { border-top: 1px solid #e5d8c0; padding-top: 14px; font-size: 12px; color: #5b6e61; }
-    @media print { body { background: #fff; padding: 0; } .card { border: 1px solid #d9ccb4; } }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div class="header">
-      <div>
-        <small>Pepa Fuentes · Tarot &amp; Reiki</small>
-        <h1>Comprobante de reserva</h1>
-      </div>
-      <img class="logo" src="${window.location.origin}/images/logo-pepa-fuentes-192w.webp" alt="Pepa Fuentes" />
-    </div>
-    <div class="body">
-      <div class="status">
-        <strong>Estado de la cita:</strong> Pendiente de concretar día y hora por WhatsApp (+34 663 885 683).
-      </div>
-      <table>
-        <tr><td class="label">Referencia</td><td class="val" style="color:#C47447;">${escapeReceiptHtml(data.ref)}</td></tr>
-        <tr><td class="label">Fecha de emisión</td><td class="val">${escapeReceiptHtml(issueDate)}</td></tr>
-        <tr><td class="label">Servicio</td><td class="val">${escapeReceiptHtml(data.serviceName || 'Sesión')}</td></tr>
-        <tr><td class="label">Modalidad</td><td class="val">${escapeReceiptHtml(modalityLabel)}</td></tr>
-        <tr><td class="label">Importe</td><td class="val">${escapeReceiptHtml(priceText)}</td></tr>
-        <tr><td class="label">Método de pago</td><td class="val">${escapeReceiptHtml(data.paymentLabel)}</td></tr>
-        <tr><td class="label">Estado del pago</td><td class="val">${escapeReceiptHtml(data.paymentStatusNote)}</td></tr>
-      </table>
-      <table>
-        <tr><td class="label">Cliente</td><td class="val">${escapeReceiptHtml(data.name || '-')}</td></tr>
-        <tr><td class="label">Email</td><td class="val">${escapeReceiptHtml(data.email || '-')}</td></tr>
-        <tr><td class="label">Teléfono</td><td class="val">${escapeReceiptHtml(data.phone || '-')}</td></tr>
-        ${data.birthdate ? `<tr><td class="label">Fecha de nacimiento</td><td class="val">${escapeReceiptHtml(data.birthdate)}</td></tr>` : ''}
-      </table>
-      <div class="footer">
-        Política de cancelación: cambio de día gratuito hasta 24 horas antes. Contacto: pepa.tarotyreiki@gmail.com · +34 663 885 683.
-      </div>
-    </div>
-  </div>
-</body>
-</html>`;
-
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
-    win.focus();
-    setTimeout(() => {
-      win.print();
-    }, 300);
+    if (data.birthdate) {
+      params.set('birthdate', data.birthdate);
+    }
+    const win = window.open(`/comprobante?${params.toString()}`, '_blank', 'noopener,noreferrer');
+    if (!win) {
+      window.location.href = `/comprobante?${params.toString()}`;
+    }
   }
 
   async function sendBookingEmails(data: WhatsAppBookingPayload) {

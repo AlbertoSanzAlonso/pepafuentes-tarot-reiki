@@ -33,29 +33,36 @@ const autoPrint = url.searchParams.get('print') === '1';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Comprobante {ref} · Pepa Fuentes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <style>
       @page {
         size: A4;
-        margin: 16mm;
+        margin: 14mm;
       }
       * {
         box-sizing: border-box;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
       body {
         margin: 0;
-        font-family: Georgia, 'Times New Roman', serif;
-        background: #fbf5e8;
+        font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+        background: #f5ecd8;
         color: #284231;
-        padding: 28px 16px;
+        padding: 28px 16px 40px;
       }
       .actions {
         max-width: 680px;
-        margin: 0 auto 16px;
+        margin: 0 auto 18px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 12px;
-        font-family: Arial, sans-serif;
       }
       .btn {
         display: inline-flex;
@@ -64,91 +71,143 @@ const autoPrint = url.searchParams.get('print') === '1';
         background: #284231;
         color: #fbf5e8;
         border: none;
-        padding: 10px 20px;
+        padding: 11px 22px;
         border-radius: 999px;
         font-size: 13px;
         font-weight: 700;
         cursor: pointer;
         text-decoration: none;
+        box-shadow: 0 4px 12px rgba(40, 66, 49, 0.16);
       }
       .btn-outline {
-        background: transparent;
+        background: #fbf5e8;
         color: #284231;
-        border: 1px solid #c47447;
+        border: 1px solid rgba(196, 116, 71, 0.45);
+        box-shadow: none;
       }
       .card {
         max-width: 680px;
         margin: 0 auto;
         background: #ffffff;
-        border: 1px solid #e5d8c0;
-        border-radius: 18px;
+        border: 1px solid rgba(212, 175, 55, 0.45);
+        border-radius: 22px;
         overflow: hidden;
-        box-shadow: 0 10px 30px rgba(40, 66, 49, 0.08);
+        box-shadow: 0 18px 45px rgba(40, 66, 49, 0.12);
       }
       .header {
-        background: #284231;
+        background-color: #284231;
+        background-image:
+          linear-gradient(135deg, rgba(40, 66, 49, 0.9), rgba(24, 43, 31, 0.96)),
+          url('/images/watermarks/geometria-sagrada-640w.webp');
+        background-size: cover;
+        background-position: center;
         color: #fbf5e8;
-        padding: 28px 32px;
+        padding: 32px 34px 28px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
+        gap: 20px;
+        border-bottom: 3px solid #d4af37;
       }
-      .header small {
+      .eyebrow {
         display: block;
-        font-family: Arial, sans-serif;
         font-size: 11px;
-        letter-spacing: 2px;
+        letter-spacing: 2.4px;
         text-transform: uppercase;
         color: #d4af37;
+        font-weight: 700;
         margin-bottom: 6px;
       }
       .header h1 {
         margin: 0;
-        font-size: 25px;
-        font-weight: 600;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1.1;
+        color: #fbf5e8;
+      }
+      .ref-pill {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 5px 14px;
+        border-radius: 999px;
+        background: rgba(251, 245, 232, 0.1);
+        border: 1px solid rgba(212, 175, 55, 0.55);
+        color: #d4af37;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
       }
       .logo {
-        width: 60px;
-        height: 60px;
+        width: 78px;
+        height: 78px;
         object-fit: contain;
+        border-radius: 999px;
+        border: 2px solid rgba(212, 175, 55, 0.6);
+        background: rgba(251, 245, 232, 0.08);
+        padding: 4px;
+        flex-shrink: 0;
       }
       .body {
-        padding: 28px 32px;
-        font-family: Arial, sans-serif;
+        padding: 28px 34px 32px;
         font-size: 14px;
         line-height: 1.6;
       }
       .status {
         background: #fbf5e8;
+        border: 1px solid rgba(196, 116, 71, 0.28);
         border-left: 4px solid #c47447;
-        padding: 12px 16px;
-        border-radius: 6px;
+        padding: 13px 16px;
+        border-radius: 10px;
         margin-bottom: 22px;
+        color: #284231;
+      }
+      .section-box {
+        background: #fbf5e8;
+        border: 1px solid #eadec6;
+        border-radius: 16px;
+        padding: 18px 22px;
+        margin-bottom: 20px;
+      }
+      .section-title {
+        margin: 0 0 10px;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 19px;
+        font-weight: 700;
+        color: #284231;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .section-title span {
+        color: #d4af37;
+        font-size: 14px;
       }
       table {
         width: 100%;
         border-collapse: collapse;
-        margin-bottom: 20px;
       }
       td {
         padding: 8px 0;
-        border-bottom: 1px solid #f0e6d2;
+        border-bottom: 1px solid #efe4cf;
         vertical-align: top;
+      }
+      tr:last-child td {
+        border-bottom: none;
       }
       td.label {
         width: 40%;
         color: #5b6e61;
+        font-size: 13px;
       }
       td.val {
         font-weight: 600;
         color: #284231;
       }
-      .footer {
-        border-top: 1px solid #e5d8c0;
-        padding-top: 14px;
-        font-size: 12px;
-        color: #5b6e61;
+      .price-val {
+        font-size: 17px;
+        font-weight: 700;
+        color: #c47447;
       }
       @media print {
         body {
@@ -160,7 +219,7 @@ const autoPrint = url.searchParams.get('print') === '1';
         }
         .card {
           box-shadow: none;
-          border: 1px solid #d9ccb4;
+          border: 1px solid #d4af37;
         }
       }
     </style>
@@ -174,8 +233,9 @@ const autoPrint = url.searchParams.get('print') === '1';
     <div class="card">
       <div class="header">
         <div>
-          <small>Pepa Fuentes · Tarot &amp; Reiki</small>
+          <span class="eyebrow">Pepa Fuentes · Tarot &amp; Reiki</span>
           <h1>Comprobante de reserva</h1>
+          <span class="ref-pill">Referencia: {ref}</span>
         </div>
         <img class="logo" src="/images/logo-pepa-fuentes-192w.webp" alt="Pepa Fuentes" />
       </div>
@@ -183,60 +243,61 @@ const autoPrint = url.searchParams.get('print') === '1';
         <div class="status">
           <strong>Estado de la cita:</strong> Pendiente de concretar día y hora por WhatsApp (+34 663 885 683).
         </div>
-        <table>
-          <tr>
-            <td class="label">Referencia</td>
-            <td class="val" style="color:#C47447;">{ref}</td>
-          </tr>
-          <tr>
-            <td class="label">Fecha de emisión</td>
-            <td class="val">{issuedAt}</td>
-          </tr>
-          <tr>
-            <td class="label">Servicio</td>
-            <td class="val">{serviceName}</td>
-          </tr>
-          <tr>
-            <td class="label">Modalidad</td>
-            <td class="val">{modalityLabel}</td>
-          </tr>
-          <tr>
-            <td class="label">Importe</td>
-            <td class="val">{priceText}</td>
-          </tr>
-          <tr>
-            <td class="label">Método de pago</td>
-            <td class="val">{paymentLabel}</td>
-          </tr>
-          <tr>
-            <td class="label">Estado del pago</td>
-            <td class="val">{paymentStatus}</td>
-          </tr>
-        </table>
-        <table>
-          <tr>
-            <td class="label">Cliente</td>
-            <td class="val">{name}</td>
-          </tr>
-          <tr>
-            <td class="label">Email</td>
-            <td class="val">{email}</td>
-          </tr>
-          <tr>
-            <td class="label">Teléfono</td>
-            <td class="val">{phone}</td>
-          </tr>
-          {
-            birthdate && (
-              <tr>
-                <td class="label">Fecha de nacimiento</td>
-                <td class="val">{birthdate}</td>
-              </tr>
-            )
-          }
-        </table>
-        <div class="footer">
-          Política de cancelación: cambio de día gratuito hasta 24 horas antes. Contacto: pepa.tarotyreiki@gmail.com · +34 663 885 683.
+
+        <div class="section-box">
+          <h2 class="section-title"><span>✦</span> Detalles de la sesión</h2>
+          <table>
+            <tr>
+              <td class="label">Servicio</td>
+              <td class="val">{serviceName}</td>
+            </tr>
+            <tr>
+              <td class="label">Modalidad</td>
+              <td class="val">{modalityLabel}</td>
+            </tr>
+            <tr>
+              <td class="label">Importe</td>
+              <td class="val price-val">{priceText}</td>
+            </tr>
+            <tr>
+              <td class="label">Método de pago</td>
+              <td class="val">{paymentLabel}</td>
+            </tr>
+            <tr>
+              <td class="label">Estado del pago</td>
+              <td class="val">{paymentStatus}</td>
+            </tr>
+            <tr>
+              <td class="label">Fecha de emisión</td>
+              <td class="val">{issuedAt}</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="section-box" style="margin-bottom:0;">
+          <h2 class="section-title"><span>✦</span> Datos del cliente</h2>
+          <table>
+            <tr>
+              <td class="label">Nombre</td>
+              <td class="val">{name}</td>
+            </tr>
+            <tr>
+              <td class="label">Email</td>
+              <td class="val">{email}</td>
+            </tr>
+            <tr>
+              <td class="label">Teléfono</td>
+              <td class="val">{phone}</td>
+            </tr>
+            {
+              birthdate && (
+                <tr>
+                  <td class="label">Fecha de nacimiento</td>
+                  <td class="val">{birthdate}</td>
+                </tr>
+              )
+            }
+          </table>
         </div>
       </div>
     </div>
