@@ -26,14 +26,15 @@ const pillClass =
   )}
 
   <!-- Tarjeta bancaria -->
-  <span class={pillClass} role="img" title="Tarjeta bancaria (TPV Redsys)" aria-label="Tarjeta bancaria">
-    <svg class="w-10 h-[18px]" viewBox="0 0 36 22" fill="none" aria-hidden="true">
+  <span class={`${pillClass} gap-1.5`} role="img" title="Tarjeta bancaria (TPV Redsys)" aria-label="Tarjeta bancaria">
+    <svg class="w-6 h-[18px] shrink-0" viewBox="0 0 36 22" fill="none" aria-hidden="true">
       <rect x="1" y="1" width="34" height="20" rx="3.5" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7" />
       <line x1="1" y1="7" x2="35" y2="7" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7" />
       <rect x="5" y="11" width="6.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.75" />
       <circle cx="24" cy="14" r="3.4" fill="currentColor" fill-opacity="0.4" />
       <circle cx="28" cy="14" r="3.4" fill="currentColor" fill-opacity="0.85" />
     </svg>
+    <span class="text-xs font-semibold leading-none">Tarjeta</span>
   </span>
 
   <!-- PayPal (logo completo) -->
@@ -47,13 +48,14 @@ const pillClass =
 
   {!isInternational && (
     <!-- Transferencia bancaria (solo España) -->
-    <span class={pillClass} role="img" title="Transferencia bancaria (España)" aria-label="Transferencia bancaria">
-      <svg class="w-6 h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <span class={`${pillClass} gap-1.5`} role="img" title="Transferencia bancaria (España)" aria-label="Transferencia bancaria">
+      <svg class="w-4 h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 10h18" />
         <path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8" />
         <path d="M2 20h20" />
         <path d="M12 3 2 8v2h20V8L12 3Z" />
       </svg>
+      <span class="text-xs font-semibold leading-none">Transferencia</span>
     </span>
   )}
 </div>
