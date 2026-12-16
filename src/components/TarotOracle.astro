@@ -93,6 +93,8 @@
               <div class="w-full h-full relative overflow-hidden flex flex-col items-center justify-center px-[14%] py-[15%] text-center">
                 <img
                   src="/images/cartas/la-estrella.webp"
+                  width="380"
+                  height="570"
                   decoding="async"
                   fetchpriority="low"
                   alt=""
@@ -118,9 +120,9 @@
                 </span>
 
                 <div class="relative z-20 space-y-2.5 sm:space-y-3 my-auto">
-                  <h3 class="oracle-title font-serif text-2xl sm:text-3xl font-semibold text-verde">
+                  <p class="oracle-title font-serif text-2xl sm:text-3xl font-semibold text-verde">
                     La Estrella
-                  </h3>
+                  </p>
                   <div class="w-10 h-px bg-dorado mx-auto"></div>
                   <p class="oracle-message text-xs sm:text-sm text-verde/85 leading-relaxed">
                     Mensaje de la carta.
@@ -291,8 +293,6 @@
     cards.forEach((card, idx) => {
       const data = currentDraw[idx];
       if (!data) return;
-      const preload = new Image();
-      preload.src = data.image;
       const watermark = card.querySelector('.oracle-watermark') as HTMLImageElement | null;
       if (watermark) watermark.src = data.image;
       card.querySelector('.oracle-roman')!.textContent = data.roman;
@@ -305,6 +305,29 @@
     hasPicked = false;
     if (fanHint) fanHint.innerHTML = defaultHintHtml;
     actionsBox?.classList.add('hidden');
+  }
+
+  function preloadDrawnCards() {
+    currentDraw.forEach((data) => {
+      const preload = new Image();
+      preload.src = data.image;
+    });
+  }
+
+  const oracleSection = document.getElementById('oraculo');
+  if (oracleSection && 'IntersectionObserver' in window) {
+    const preloadObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          preloadDrawnCards();
+          preloadObserver.disconnect();
+        }
+      },
+      { rootMargin: '250px 0px' }
+    );
+    preloadObserver.observe(oracleSection);
+  } else {
+    preloadDrawnCards();
   }
 
   function cycleDeck(direction: 'left' | 'right') {

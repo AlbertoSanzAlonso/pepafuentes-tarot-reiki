@@ -1,0 +1,43 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Página no encontrada · Pepa Fuentes Tarot y Reiki"
+  description="La página que buscas no existe o ha cambiado de ubicación."
+  noindex={true}
+>
+  <section class="relative overflow-hidden py-24 sm:py-32 bg-crema">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 text-center space-y-6">
+      <span class="inline-block text-xs font-semibold tracking-[0.24em] uppercase text-cobre">
+        Error 404
+      </span>
+      <h1 class="font-serif text-4xl sm:text-5xl font-semibold text-verde">
+        Esta carta no está en el mazo
+      </h1>
+      <p class="text-base text-verde/80 leading-relaxed">
+        La dirección que has visitado no existe o ya no está disponible. Puedes volver al inicio, consultar los servicios de Tarot y Reiki o reservar tu sesión directamente.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <a
+          href="/"
+          class="inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-sm font-semibold px-7 py-3 rounded-full transition-colors shadow-sm"
+        >
+          Volver al inicio
+        </a>
+        <a
+          href="/#servicios"
+          class="inline-flex items-center justify-center border border-cobre/40 hover:border-verde text-verde text-sm font-semibold px-7 py-3 rounded-full transition-colors"
+        >
+          Ver servicios
+        </a>
+        <a
+          href="/#reservar-formulario"
+          class="inline-flex items-center justify-center bg-dorado hover:bg-dorado-light text-verde text-sm font-bold px-7 py-3 rounded-full transition-colors shadow-sm"
+        >
+          Reservar cita
+        </a>
+      </div>
+    </div>
+  </section>
+</Layout>

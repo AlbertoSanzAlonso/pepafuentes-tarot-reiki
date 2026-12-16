@@ -145,9 +145,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               class="booking-step col-start-1 row-start-1 flex flex-col justify-between opacity-100 pointer-events-auto z-10 rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
             >
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2.5 sm:mb-3">
+                <p class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2.5 sm:mb-3">
                   1. Elige tu servicio
-                </label>
+                </p>
                 <div
                   class="grid grid-cols-2 gap-2.5 sm:gap-3"
                   id="service-options"
@@ -237,9 +237,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             >
               <div>
                 <div id="modality-step-content">
-                  <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2.5 sm:mb-3">
+                  <p class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2.5 sm:mb-3">
                     2. Modalidad
-                  </label>
+                  </p>
                   <div class={`grid grid-cols-1 gap-2.5 sm:gap-3 ${pricingContext.isInternational ? '' : 'sm:grid-cols-2'}`} id="modality-options">
                     <button
                       type="button"
@@ -267,9 +267,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
                 {upcomingWorkshops.length > 0 && (
                   <div id="workshop-step-content" class="hidden">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2.5 sm:mb-3">
+                    <p class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2.5 sm:mb-3">
                       2. Elige tu taller 2027
-                    </label>
+                    </p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2" id="workshop-options">
                       {upcomingWorkshops.map((w) => {
                         const workshopPrice = w.earlySpotsLeft > 0 ? w.priceEarly : w.priceRegular;
@@ -334,9 +334,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               class="booking-step col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
             >
               <div class="space-y-3 sm:space-y-4">
-                <label class="block text-xs font-bold uppercase tracking-wider text-cobre">
+                <p class="block text-xs font-bold uppercase tracking-wider text-cobre">
                   3. Tus datos
-                </label>
+                </p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div>
                   <label for="client-name" class="block text-xs font-medium text-verde/80 mb-1">Nombre completo *</label>
@@ -597,7 +597,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h3 class="font-serif text-3xl font-semibold text-verde">¡Reserva confirmada!</h3>
+            <p class="font-serif text-3xl font-semibold text-verde">¡Reserva confirmada!</p>
             <p class="text-sm text-verde/80 max-w-md mx-auto" id="confirmation-details"></p>
             <p class="text-xs text-cobre font-semibold" id="confirmation-ref"></p>
             <p class="text-xs text-verde/70 hidden" id="email-status-note"></p>
@@ -659,7 +659,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           <div class="absolute inset-0 flower-of-life-pattern opacity-[0.07] pointer-events-none select-none" aria-hidden="true"></div>
           <div class="relative z-10">
             <span class="text-[11px] uppercase tracking-[0.2em] text-dorado font-semibold">Resumen de tu cita</span>
-            <h3 class="font-serif text-2xl font-semibold mt-2 mb-6" id="summary-service">Tarot · Consulta de 1 hora</h3>
+            <p class="font-serif text-2xl font-semibold mt-2 mb-6" id="summary-service">Tarot · Consulta de 1 hora</p>
 
             <dl class="space-y-4 text-sm border-t border-crema/15 pt-5">
               <div class="flex justify-between items-start gap-4">

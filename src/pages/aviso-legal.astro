@@ -1,11 +1,32 @@
 ---
 import Layout from '../layouts/Layout.astro';
+
+const siteOrigin = (Astro.site ?? new URL('https://pepafuentes-tarot-reiki.vercel.app')).toString().replace(/\/$/, '');
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'Inicio',
+      item: `${siteOrigin}/`,
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Aviso Legal, Privacidad y Cookies',
+      item: `${siteOrigin}/aviso-legal`,
+    },
+  ],
+};
 ---
 
 <Layout
   title="Aviso Legal, Privacidad y Cookies · Pepa Fuentes Tarot y Reiki"
   description="Información legal, política de privacidad y política de cookies de Pepa Fuentes · Tarot y Reiki en Alhaurín de la Torre, Málaga."
 >
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(breadcrumbLd)} />
   <!-- Marca de agua fija centrada del logo -->
   <div
     aria-hidden="true"

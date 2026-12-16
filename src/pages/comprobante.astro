@@ -55,6 +55,9 @@ const calendarHref = isWorkshop
         ref,
       }).toString()}`
   : '';
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+Astro.response.headers.set('Cache-Control', 'private, no-store, max-age=0');
 ---
 
 <!doctype html>
@@ -62,14 +65,23 @@ const calendarHref = isWorkshop
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
     <title>Comprobante {ref} · Pepa Fuentes</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
     <style>
+      @font-face {
+        font-family: 'Cormorant Garamond';
+        font-style: normal;
+        font-weight: 500 700;
+        font-display: swap;
+        src: url(/fonts/cormorant-garamond-normal-latin.woff2) format('woff2');
+      }
+      @font-face {
+        font-family: 'Plus Jakarta Sans';
+        font-style: normal;
+        font-weight: 400 700;
+        font-display: swap;
+        src: url(/fonts/plus-jakarta-sans-normal-latin.woff2) format('woff2');
+      }
       @page {
         size: A4;
         margin: 0;
@@ -359,7 +371,7 @@ const calendarHref = isWorkshop
           <h1>Comprobante de reserva</h1>
           <span class="ref-pill">Referencia: {ref}</span>
         </div>
-        <img class="logo" src="/images/logo-pepa-fuentes-email.png" alt="Pepa Fuentes" />
+        <img class="logo" src="/images/logo-pepa-fuentes-email.png" alt="Pepa Fuentes" width="78" height="78" />
       </div>
       <div class="body">
         <div class="status">
