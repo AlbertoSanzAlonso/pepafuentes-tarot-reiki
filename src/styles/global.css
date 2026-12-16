@@ -468,13 +468,8 @@
   }
 }
 
-/* Hero Pepa figure: clarity boost and shadow depth always active once loaded */
+/* Hero Pepa figure: clarity boost and shadow depth */
 .hero-pepa-img {
-  opacity: 0;
-  filter: contrast(1) brightness(1) drop-shadow(0 0 0 rgba(5, 22, 13, 0));
-  transition: opacity 420ms ease-out, filter 420ms ease-out;
-}
-.hero-pepa-img.is-loaded {
   opacity: 0.36;
   filter: contrast(1.08) brightness(1.05) drop-shadow(0 16px 30px rgba(5, 22, 13, 0.65));
 }

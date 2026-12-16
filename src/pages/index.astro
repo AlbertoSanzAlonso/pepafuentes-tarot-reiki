@@ -226,7 +226,16 @@ const structuredData = {
     as="image"
     href="/images/watermarks/watermark-hero.webp"
     imagesrcset="/images/watermarks/watermark-hero-480w.webp 480w, /images/watermarks/watermark-hero-800w.webp 800w, /images/watermarks/watermark-hero.webp 1600w"
-    imagesizes="(min-width: 1280px) 75vw, 79vw"
+    imagesizes="(min-width: 1280px) 75vw, (min-width: 1024px) 79vw, 100vw"
+    fetchpriority="high"
+  />
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href="/images/watermarks/watermark-1.webp"
+    imagesrcset="/images/watermarks/watermark-1-480w.webp 480w, /images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
+    imagesizes="100vw"
     fetchpriority="high"
   />
   <!-- Hero Section -->
@@ -244,7 +253,7 @@ const structuredData = {
       width="1600"
       height="1200"
       fetchpriority="high"
-      decoding="async"
+      decoding="sync"
       alt=""
       aria-hidden="true"
       class="absolute inset-0 w-full h-full object-cover object-top opacity-[0.12] mix-blend-luminosity pointer-events-none select-none"
@@ -269,7 +278,6 @@ const structuredData = {
           fetchpriority="high"
           decoding="sync"
           alt=""
-          onload="this.classList.add('is-loaded')"
           class="hero-pepa-img relative w-full h-full object-cover object-top"
         />
         </div>
@@ -308,12 +316,6 @@ const structuredData = {
       </div>
     </div>
 
-    <script is:inline>
-      (function () {
-        var pepa = document.getElementById('hero-watermark-pepa');
-        if (pepa && pepa.complete) pepa.classList.add('is-loaded');
-      })();
-    </script>
     <div class="absolute inset-0 opacity-10 pointer-events-none">
       <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-dorado blur-3xl"></div>
       <div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-cobre blur-3xl"></div>
