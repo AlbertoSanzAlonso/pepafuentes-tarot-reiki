@@ -1689,7 +1689,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       mobileStepHeader?.classList.remove('hidden');
     }
     goToStep(1);
-    openBookingModal();
+    if (bookingMobileMq.matches) {
+      openBookingModal();
+    } else {
+      bookingModalCard?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
   });
 
   const urlParams = new URLSearchParams(window.location.search);
