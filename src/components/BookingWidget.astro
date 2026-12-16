@@ -100,8 +100,8 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       <div class="grid grid-cols-1 lg:grid-cols-12">
         <!-- Left: Interactive Form -->
         <div class="lg:col-span-8 p-4 sm:p-10">
-          <!-- Mobile Card Step Indicator -->
-          <div id="mobile-step-header" class="lg:hidden mb-4">
+          <!-- Step Indicator -->
+          <div id="mobile-step-header" class="mb-4 sm:mb-6">
             <div class="flex items-center justify-between gap-2 mb-2">
               <span id="mobile-step-label" class="text-[11px] font-bold uppercase tracking-[0.2em] text-cobre">
                 I de IV · Servicio
@@ -118,11 +118,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             </div>
           </div>
 
-          <form id="booking-form" class="grid grid-cols-1 lg:block lg:space-y-8">
+          <form id="booking-form" class="grid grid-cols-1">
             <!-- 1. Service Selection -->
             <div
               data-step="1"
-              class="booking-step col-start-1 row-start-1 flex flex-col justify-between opacity-100 pointer-events-auto z-10 lg:visible lg:opacity-100 lg:pointer-events-auto lg:z-auto lg:block rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+              class="booking-step col-start-1 row-start-1 flex flex-col justify-between opacity-100 pointer-events-auto z-10 rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
             >
               <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2.5 sm:mb-3">
@@ -216,7 +216,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 </div>
               )}
               </div>
-              <div class="mt-4 flex justify-end lg:hidden">
+              <div class="mt-4 sm:mt-6 flex justify-end">
                 <button
                   type="button"
                   data-next-step="2"
@@ -231,7 +231,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <!-- 2. Modality -->
             <div
               data-step="2"
-              class="booking-step col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none lg:visible lg:opacity-100 lg:pointer-events-auto lg:z-auto lg:block rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+              class="booking-step col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
             >
               <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2.5 sm:mb-3">
@@ -261,7 +261,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                     : 'El día y la hora se acordarán por WhatsApp (antelación mínima: 4 horas para Tarot online · 24 horas presencial).'}
                 </p>
               </div>
-              <div class="mt-4 flex items-center justify-between gap-3 lg:hidden">
+              <div class="mt-4 sm:mt-6 flex items-center justify-between gap-3">
                 <button
                   type="button"
                   data-prev-step="1"
@@ -284,7 +284,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <!-- 3. Client Details -->
             <div
               data-step="3"
-              class="booking-step col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none lg:visible lg:opacity-100 lg:pointer-events-auto lg:z-auto lg:block rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:border-t lg:border-cobre/15 lg:bg-transparent lg:p-0 lg:pt-2 lg:shadow-none"
+              class="booking-step col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
             >
               <div class="space-y-3 sm:space-y-4">
                 <label class="block text-xs font-bold uppercase tracking-wider text-cobre">
@@ -334,7 +334,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 </div>
               </div>
               </div>
-              <div class="pt-3 flex items-center justify-between gap-3 lg:hidden">
+              <div class="pt-3 sm:pt-5 flex items-center justify-between gap-3">
                 <button
                   type="button"
                   data-prev-step="2"
@@ -357,10 +357,10 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <!-- 4. Payment Method & Confirm -->
             <div
               data-step="4"
-              class="booking-step col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none lg:visible lg:opacity-100 lg:pointer-events-auto lg:z-auto lg:block rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+              class="booking-step col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
             >
               <div class="space-y-4 lg:space-y-6">
-              <div class="space-y-2.5 sm:space-y-3 lg:pt-2 lg:border-t lg:border-cobre/15">
+              <div class="space-y-2.5 sm:space-y-3">
                 <label class="block text-xs font-bold uppercase tracking-wider text-cobre">
                   4. Método de pago {pricingContext.isInternational ? '(cobro en euros)' : ''}
                 </label>
@@ -452,7 +452,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 >
                   Confirmar y pagar reserva · <span id="btn-price">{initialDisplayPrice}</span>
                 </button>
-                <div class="flex justify-start lg:hidden">
+                <div class="flex justify-start">
                   <button
                     type="button"
                     data-prev-step="3"
@@ -814,7 +814,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
       updateSummary();
 
-      if (window.innerWidth < 1024 && e.isTrusted) {
+      if (e.isTrusted) {
         window.setTimeout(() => goToStep(2), 200);
       }
     });
@@ -850,7 +850,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       const el = btn as HTMLButtonElement;
       if (el.disabled) return;
       selectModality(el.dataset.modality!);
-      if (window.innerWidth < 1024 && e.isTrusted) {
+      if (e.isTrusted) {
         window.setTimeout(() => goToStep(3), 200);
       }
     });
@@ -1252,9 +1252,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     const serviceId = (e as CustomEvent<string>).detail;
     const targetBtn = document.querySelector(`.service-btn[data-service-id="${serviceId}"]`) as HTMLElement | null;
     targetBtn?.click();
-    if (window.innerWidth < 1024) {
-      goToStep(2);
-    }
+    goToStep(2);
   });
 
   const urlParams = new URLSearchParams(window.location.search);

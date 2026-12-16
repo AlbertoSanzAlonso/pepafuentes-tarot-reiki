@@ -183,7 +183,7 @@ export const POST: APIRoute = async ({ request }) => {
     const fromEmail =
       import.meta.env.BOOKING_FROM_EMAIL ||
       process.env.BOOKING_FROM_EMAIL ||
-      'Pepa Fuentes <onboarding@resend.dev>';
+      'Pepa Fuentes <reservas@pepafuentestarotyreiki.com>';
 
     const normalized = { ...body, ref, name, email, phone, serviceName };
 
