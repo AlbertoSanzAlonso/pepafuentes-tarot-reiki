@@ -308,6 +308,10 @@
 }
 
 @media (max-width: 1023px) {
+  .booking-step.invisible {
+    display: none;
+  }
+
   .booking-modal-backdrop.is-open #booking-summary-card {
     display: none;
   }
