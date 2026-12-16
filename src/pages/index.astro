@@ -218,7 +218,8 @@ const pricingContext = {
           </p>
           <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-2.5 sm:gap-4 pt-1 lg:pt-2">
             <a
-              href="#reservar"
+              href="#reservar-formulario"
+              data-open-booking-modal
               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-dorado hover:bg-dorado-light text-verde font-bold text-sm lg:text-base px-6 py-3 lg:px-8 lg:py-4 rounded-full transition-all duration-300 ease-out shadow-lg hover:shadow-xl hover:-translate-y-0.5"
             >
               Reservar sesión ahora
@@ -418,7 +419,7 @@ const pricingContext = {
                   </div>
 
                   <a
-                    href="#reservar"
+                    href="#reservar-formulario"
                     data-select-service={service.id}
                     class="service-select-trigger relative z-30 block w-full text-center bg-verde hover:bg-dorado text-crema hover:text-verde text-[13px] sm:text-xs font-semibold py-2.5 sm:py-2 rounded-full transition-all duration-300 ease-out shadow-sm hover:shadow-md hover:-translate-y-0.5 border border-dorado/30"
                   >
@@ -603,7 +604,7 @@ const pricingContext = {
                               </div>
                             </div>
                             <a
-                              href="#reservar"
+                              href="#reservar-formulario"
                               data-select-service={`taller-${w.id}`}
                               class="service-select-trigger inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-xs sm:text-sm font-semibold px-6 py-3 rounded-full transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md whitespace-nowrap"
                             >
@@ -1092,7 +1093,7 @@ const pricingContext = {
             </div>
             <a
               id="workshop-modal-wa"
-              href="#reservar"
+              href="#reservar-formulario"
               class="service-select-trigger inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-xs font-semibold px-5 py-3 rounded-full transition-colors shadow-sm whitespace-nowrap"
             >
               Reservar plaza

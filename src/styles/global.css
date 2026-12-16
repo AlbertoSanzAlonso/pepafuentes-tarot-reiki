@@ -271,32 +271,43 @@
   transform: translate3d(0, 0, 0) scale(1);
 }
 
-/* Mobile booking form modal */
-@media (max-width: 1023px) {
+/* Booking form modal (desktop & mobile) */
+.booking-modal-backdrop.is-open {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(9, 34, 20, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  animation: bookingBackdropIn 0.25s ease forwards;
+}
+
+.booking-modal-backdrop.is-open .booking-modal-card {
+  width: 100%;
+  max-width: 42rem;
+  max-height: calc(100dvh - 1rem);
+  overflow-y: auto;
+  border-width: 2px;
+  border-color: var(--color-dorado);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+  animation: bookingCardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (min-width: 1024px) {
   .booking-modal-backdrop.is-open {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    background-color: rgba(9, 34, 20, 0.78);
-    backdrop-filter: blur(4px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5rem;
-    animation: bookingBackdropIn 0.25s ease forwards;
+    padding: 1.5rem;
   }
 
   .booking-modal-backdrop.is-open .booking-modal-card {
-    width: 100%;
-    max-width: 42rem;
-    max-height: calc(100dvh - 1rem);
-    overflow-y: auto;
-    border-width: 2px;
-    border-color: var(--color-dorado);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
-    animation: bookingCardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    max-width: 64rem;
+    max-height: calc(100dvh - 3rem);
   }
+}
 
+@media (max-width: 1023px) {
   .booking-modal-backdrop.is-open #booking-summary-card {
     display: none;
   }
@@ -304,25 +315,25 @@
   .booking-modal-backdrop.is-open #mobile-step-header {
     padding-right: 2.75rem;
   }
+}
 
-  @keyframes bookingBackdropIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+@keyframes bookingBackdropIn {
+  from {
+    opacity: 0;
   }
+  to {
+    opacity: 1;
+  }
+}
 
-  @keyframes bookingCardIn {
-    from {
-      opacity: 0;
-      transform: translate3d(0, 24px, 0) scale(0.95);
-    }
-    to {
-      opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-    }
+@keyframes bookingCardIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 

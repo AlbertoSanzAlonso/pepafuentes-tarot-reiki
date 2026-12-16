@@ -113,7 +113,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             id="booking-modal-close"
             type="button"
             aria-label="Cerrar reserva"
-            class="hidden lg:hidden absolute top-3.5 right-3.5 z-30 w-9 h-9 rounded-full bg-crema/95 border border-cobre/30 hover:border-verde text-verde/75 hover:text-verde flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+            class="hidden absolute top-3.5 right-3.5 z-30 w-9 h-9 rounded-full bg-crema/95 border border-cobre/30 hover:border-verde text-verde/75 hover:text-verde flex items-center justify-center transition-colors shadow-sm cursor-pointer"
           >
             ✕
           </button>
@@ -916,8 +916,8 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   const bookingModalCloseBtn = document.getElementById('booking-modal-close');
   const bookingMobileMq = window.matchMedia('(max-width: 1023px)');
 
-  function openBookingModalIfMobile() {
-    if (!bookingMobileMq.matches || !bookingModalBackdrop) return;
+  function openBookingModal() {
+    if (!bookingModalBackdrop) return;
     if (bookingModalSlot && !bookingModalBackdrop.classList.contains('is-open')) {
       bookingModalSlot.style.minHeight = `${bookingModalSlot.offsetHeight}px`;
     }
@@ -928,6 +928,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     bookingModalCloseBtn?.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
     if (bookingModalCard) bookingModalCard.scrollTop = 0;
+  }
+
+  function openBookingModalIfMobile() {
+    if (!bookingMobileMq.matches) return;
+    openBookingModal();
   }
 
   function closeBookingModal() {
@@ -950,9 +955,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   });
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeBookingModal();
-  });
-  bookingMobileMq.addEventListener?.('change', (e) => {
-    if (!e.matches) closeBookingModal();
   });
 
   document.querySelectorAll<HTMLButtonElement>('.booking-next-btn').forEach((btn) => {
@@ -1470,6 +1472,16 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     targetBtn?.click();
     goToStep(selectedService.isWorkshop ? 3 : 2);
     openBookingModalIfMobile();
+  });
+
+  window.addEventListener('pepa:open-booking-modal', () => {
+    if (bookingForm.classList.contains('hidden')) {
+      confirmationBox.classList.add('hidden');
+      bookingForm.classList.remove('hidden');
+      mobileStepHeader?.classList.remove('hidden');
+    }
+    goToStep(1);
+    openBookingModal();
   });
 
   const urlParams = new URLSearchParams(window.location.search);

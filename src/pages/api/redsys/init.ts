@@ -63,8 +63,8 @@ export const POST: APIRoute = async ({ request, url }) => {
       productDescription: `${itemName}${scheduleSuffix}`,
       titular: name,
       merchantUrl: `${base}/api/redsys/notify`,
-      urlOk: `${base}/?pago=ok&ref=${encodeURIComponent(orderId)}#reservar`,
-      urlKo: `${base}/?pago=ko&ref=${encodeURIComponent(orderId)}#reservar`,
+      urlOk: `${base}/?pago=ok&ref=${encodeURIComponent(orderId)}#reservar-formulario`,
+      urlKo: `${base}/?pago=ko&ref=${encodeURIComponent(orderId)}#reservar-formulario`,
       payMethods: paymentMethod === 'bizum' ? 'z' : 'C',
     });
 
