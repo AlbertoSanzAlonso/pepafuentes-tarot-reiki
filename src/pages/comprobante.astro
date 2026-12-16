@@ -1,5 +1,5 @@
 ---
-import { WORKSHOPS_2027 } from '../data/catalog';
+import { SERVICES, WORKSHOPS_2027 } from '../data/catalog';
 import { decodeReceiptToken } from '../lib/receiptToken';
 
 export const prerender = false;
@@ -13,7 +13,9 @@ const name = decoded?.name || url.searchParams.get('n') || url.searchParams.get(
 const email = decoded?.email || url.searchParams.get('e') || url.searchParams.get('email') || '-';
 const phone = decoded?.phone || url.searchParams.get('p') || url.searchParams.get('phone') || '-';
 const birthdate = decoded?.birthdate || url.searchParams.get('bd') || url.searchParams.get('birthdate') || '';
-const serviceName = decoded?.service || url.searchParams.get('s') || url.searchParams.get('service') || 'Sesión Tarot / Reiki';
+const rawService = decoded?.service || url.searchParams.get('s') || url.searchParams.get('service') || '';
+const matchedService = rawService ? SERVICES.find((s) => s.id === rawService) : undefined;
+const serviceName = matchedService?.name || rawService || 'Sesión Tarot / Reiki';
 const modalityRaw = decoded?.modality || url.searchParams.get('m') || url.searchParams.get('modality') || '';
 const price = decoded?.price || url.searchParams.get('pr') || url.searchParams.get('price') || '';
 const paymentLabel = decoded?.payment || url.searchParams.get('pm') || url.searchParams.get('payment') || 'No especificado';

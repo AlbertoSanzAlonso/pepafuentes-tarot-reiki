@@ -56,13 +56,15 @@ function buildReceiptUrl(siteOrigin: string, data: NormalizedBooking): string {
   const workshopId = data.isWorkshop
     ? (data.serviceId || '').replace(/^taller-/, '').trim()
     : '';
+  const serviceValue =
+    !data.isWorkshop && data.serviceId ? data.serviceId : data.serviceName;
 
   const token = encodeReceiptToken({
     ref: data.ref,
     name: data.name,
     email: data.email,
     phone: data.phone,
-    service: data.serviceName,
+    service: serviceValue,
     modality: data.modality || '',
     price: typeof data.price === 'number' ? String(data.price) : '',
     payment: data.paymentLabel || '',

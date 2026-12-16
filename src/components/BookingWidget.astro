@@ -1190,14 +1190,63 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   }
 
   let lastConfirmedBooking: WhatsAppBookingPayload | null = null;
+  let lastReceiptUrl: string | null = null;
 
-  function openPrintableReceipt(data: WhatsAppBookingPayload) {
+  function uint8ArrayToBase64Url(bytes: Uint8Array): string {
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  async function buildCompressedReceiptUrl(data: WhatsAppBookingPayload): Promise<string | null> {
+    if (typeof CompressionStream === 'undefined') return null;
+    try {
+      const workshopId = data.isWorkshop && data.serviceId
+        ? data.serviceId.replace(/^taller-/, '').trim()
+        : '';
+      const serviceValue = !data.isWorkshop && data.serviceId
+        ? data.serviceId
+        : data.serviceName || 'Sesión Tarot / Reiki';
+
+      const compact = [
+        data.ref,
+        data.name || '-',
+        data.email || '-',
+        data.phone || '-',
+        serviceValue,
+        data.modality || '',
+        typeof data.price === 'number' ? String(data.price) : '',
+        data.paymentLabel || '',
+        data.paymentStatusNote || 'Reserva registrada',
+        data.birthdate || '',
+        workshopId,
+        '',
+      ];
+
+      const cs = new CompressionStream('deflate-raw');
+      const writer = cs.writable.getWriter();
+      await writer.write(new TextEncoder().encode(JSON.stringify(compact)));
+      await writer.close();
+      const buffer = await new Response(cs.readable).arrayBuffer();
+      const token = uint8ArrayToBase64Url(new Uint8Array(buffer));
+      return `/comprobante?d=${token}`;
+    } catch {
+      return null;
+    }
+  }
+
+  function buildFallbackReceiptUrl(data: WhatsAppBookingPayload): string {
+    const serviceValue = !data.isWorkshop && data.serviceId
+      ? data.serviceId
+      : data.serviceName || 'Sesión Tarot / Reiki';
     const params = new URLSearchParams({
       r: data.ref,
       n: data.name || '-',
       e: data.email || '-',
       p: data.phone || '-',
-      s: data.serviceName || 'Sesión Tarot / Reiki',
+      s: serviceValue,
       m: data.modality || '',
       pr: typeof data.price === 'number' ? String(data.price) : '',
       pm: data.paymentLabel || '',
@@ -1215,9 +1264,14 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       if (data.workshopHour) params.set('workshopHour', data.workshopHour);
       if (data.workshopDateISO) params.set('workshopDateISO', data.workshopDateISO);
     }
-    const win = window.open(`/comprobante?${params.toString()}`, '_blank', 'noopener,noreferrer');
+    return `/comprobante?${params.toString()}`;
+  }
+
+  function openPrintableReceipt(data: WhatsAppBookingPayload) {
+    const targetUrl = lastReceiptUrl || buildFallbackReceiptUrl(data);
+    const win = window.open(targetUrl, '_blank', 'noopener,noreferrer');
     if (!win) {
-      window.location.href = `/comprobante?${params.toString()}`;
+      window.location.href = targetUrl;
     }
   }
 
@@ -1262,6 +1316,12 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
   function setConfirmedBookingState(data: WhatsAppBookingPayload, options: { sendEmail: boolean }) {
     lastConfirmedBooking = data;
+    lastReceiptUrl = null;
+    void buildCompressedReceiptUrl(data).then((url) => {
+      if (lastConfirmedBooking === data && url) {
+        lastReceiptUrl = url;
+      }
+    });
     document.getElementById('download-receipt-btn')?.classList.remove('hidden');
     if (options.sendEmail) {
       void sendBookingEmails(data);
@@ -1446,6 +1506,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     bookingForm.reset();
     restoreSavedClientData();
     lastConfirmedBooking = null;
+    lastReceiptUrl = null;
     try {
       localStorage.removeItem('pepa_pending_paypal');
     } catch {
