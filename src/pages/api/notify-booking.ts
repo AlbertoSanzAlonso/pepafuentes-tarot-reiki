@@ -168,7 +168,7 @@ function buildClientEmailHtml(siteOrigin: string, receiptUrl: string, data: Norm
           </div>
           ${buildActionButtons(waPepaUrl, 'Escribir por WhatsApp', receiptUrl)}
           <p style="margin:0; font-size:12px; color:#66756b; border-top:1px solid #eee4d1; padding-top:14px;">
-            Recuerda: cambio de día gratuito hasta 24 horas antes. Si tienes cualquier duda puedes responder a este correo o escribir a <a href="mailto:pepa.tarotyreiki@gmail.com" style="color:#C47447;">pepa.tarotyreiki@gmail.com</a>.
+            Recuerda: cambio de día gratuito hasta 24 horas antes. Correo automático de notificaciones; para responder o cualquier duda, escribe a <a href="mailto:pepa.tarotyreiki@gmail.com" style="color:#C47447; font-weight:600;">pepa.tarotyreiki@gmail.com</a> o por WhatsApp.
           </p>
         </div>
       </div>
