@@ -212,11 +212,27 @@ export const POST: APIRoute = async ({ request }) => {
       process.env.BOOKING_FROM_EMAIL ||
       `Pepa Fuentes <${smtpUser}>`;
 
+    const forwardedHost =
+      request.headers.get('x-forwarded-host')?.split(',')[0]?.trim() ||
+      request.headers.get('host')?.trim() ||
+      '';
+    const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() || 'https';
+    const headerOrigin =
+      forwardedHost && !/localhost|127\.0\.0\.1/i.test(forwardedHost)
+        ? `${forwardedProto}://${forwardedHost}`
+        : '';
+
     const requestOrigin = new URL(request.url).origin;
+    const validRequestOrigin = !/localhost|127\.0\.0\.1/i.test(requestOrigin) ? requestOrigin : '';
+
     const envSiteUrl = import.meta.env.PUBLIC_SITE_URL || process.env.PUBLIC_SITE_URL || '';
-    const useEnvSiteUrl = envSiteUrl && !/localhost|127\.0\.0\.1/i.test(envSiteUrl);
+    const validEnvSiteUrl =
+      envSiteUrl && !/localhost|127\.0\.0\.1/i.test(envSiteUrl) ? envSiteUrl : '';
+
     const siteOrigin = (
-      (useEnvSiteUrl ? envSiteUrl : requestOrigin) ||
+      validEnvSiteUrl ||
+      headerOrigin ||
+      validRequestOrigin ||
       'https://pepafuentes-tarot-reiki.vercel.app'
     ).replace(/\/$/, '');
 
