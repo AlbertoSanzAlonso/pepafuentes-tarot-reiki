@@ -917,6 +917,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     email?: string;
     phone?: string;
     birthdate?: string;
+    serviceId?: string;
     serviceName?: string;
     modality?: string;
     price?: number;
@@ -967,21 +968,22 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
   function openPrintableReceipt(data: WhatsAppBookingPayload) {
     const params = new URLSearchParams({
-      ref: data.ref,
-      name: data.name || '-',
-      email: data.email || '-',
-      phone: data.phone || '-',
-      service: data.serviceName || 'Sesión Tarot / Reiki',
-      modality: data.modality || '',
-      price: typeof data.price === 'number' ? String(data.price) : '',
-      payment: data.paymentLabel || '',
-      status: data.paymentStatusNote || 'Reserva registrada',
-      print: '1',
+      r: data.ref,
+      n: data.name || '-',
+      e: data.email || '-',
+      p: data.phone || '-',
+      s: data.serviceName || 'Sesión Tarot / Reiki',
+      m: data.modality || '',
+      pr: typeof data.price === 'number' ? String(data.price) : '',
+      pm: data.paymentLabel || '',
+      st: data.paymentStatusNote || 'Reserva registrada',
     });
     if (data.birthdate) {
-      params.set('birthdate', data.birthdate);
+      params.set('bd', data.birthdate);
     }
-    if (data.isWorkshop) {
+    if (data.isWorkshop && data.serviceId) {
+      params.set('w', data.serviceId.replace(/^taller-/, ''));
+    } else if (data.isWorkshop) {
       params.set('isWorkshop', '1');
       if (data.workshopTitle) params.set('workshopTitle', data.workshopTitle);
       if (data.workshopDate) params.set('workshopDate', data.workshopDate);
@@ -1086,6 +1088,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 email,
                 phone,
                 birthdate,
+                serviceId: selectedService.id,
                 serviceName: selectedService.name,
                 modality: selectedModality,
                 price: selectedService.price,
@@ -1129,6 +1132,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         email,
         phone,
         birthdate,
+        serviceId: selectedService.id,
         serviceName: selectedService.name,
         modality: selectedModality,
         price: selectedService.price,
@@ -1174,6 +1178,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         email,
         phone,
         birthdate,
+        serviceId: selectedService.id,
         serviceName: selectedService.name,
         modality: selectedModality,
         price: selectedService.price,
@@ -1253,6 +1258,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       email: pending.email,
       phone: pending.phone,
       birthdate: pending.birthdate,
+      serviceId: pending.serviceId,
       serviceName: pending.serviceName,
       modality: pending.modality,
       price: pending.price,

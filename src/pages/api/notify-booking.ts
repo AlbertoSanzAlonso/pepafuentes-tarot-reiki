@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import nodemailer from 'nodemailer';
+import { encodeReceiptToken } from '../../lib/receiptToken';
 
 export const prerender = false;
 
@@ -9,6 +10,7 @@ interface NotifyBookingBody {
   email?: string;
   phone?: string;
   birthdate?: string;
+  serviceId?: string;
   serviceName?: string;
   modality?: string;
   price?: number;
@@ -51,7 +53,11 @@ function getModalityLabel(modality?: string): string {
 }
 
 function buildReceiptUrl(siteOrigin: string, data: NormalizedBooking): string {
-  const params = new URLSearchParams({
+  const workshopId = data.isWorkshop
+    ? (data.serviceId || '').replace(/^taller-/, '').trim()
+    : '';
+
+  const token = encodeReceiptToken({
     ref: data.ref,
     name: data.name,
     email: data.email,
@@ -61,23 +67,19 @@ function buildReceiptUrl(siteOrigin: string, data: NormalizedBooking): string {
     price: typeof data.price === 'number' ? String(data.price) : '',
     payment: data.paymentLabel || '',
     status: data.paymentStatusNote || 'Reserva registrada',
-    print: '1',
+    birthdate: data.birthdate || '',
+    workshopId,
   });
-  if (data.birthdate) {
-    params.set('birthdate', data.birthdate);
-  }
-  if (data.isWorkshop) {
-    params.set('isWorkshop', '1');
-    if (data.workshopTitle) params.set('workshopTitle', data.workshopTitle);
-    if (data.workshopDate) params.set('workshopDate', data.workshopDate);
-    if (data.workshopHour) params.set('workshopHour', data.workshopHour);
-    if (data.workshopDateISO) params.set('workshopDateISO', data.workshopDateISO);
-  }
-  return `${siteOrigin}/comprobante?${params.toString()}`;
+
+  return `${siteOrigin}/comprobante?d=${token}`;
 }
 
 function buildCalendarUrl(siteOrigin: string, data: NormalizedBooking): string {
   if (!data.isWorkshop) return '';
+  const workshopId = (data.serviceId || '').replace(/^taller-/, '').trim();
+  if (workshopId) {
+    return `${siteOrigin}/api/calendar?w=${encodeURIComponent(workshopId)}&ref=${encodeURIComponent(data.ref)}`;
+  }
   const params = new URLSearchParams({
     title: `${data.workshopTitle || data.serviceName} · Pepa Fuentes`,
     dateISO: data.workshopDateISO || '',
