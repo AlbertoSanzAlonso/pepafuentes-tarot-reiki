@@ -120,7 +120,7 @@ function buildActionButtons(
             ${escapeHtml(primaryLabel)}
           </a>
           <a href="${receiptUrl}" style="display:inline-block; background:#C47447; color:#FBF5E8; text-decoration:none; font-family:Arial,sans-serif; font-size:13px; font-weight:700; padding:12px 22px; border-radius:999px; border:1px solid #C47447; margin:4px;">
-            Descargar comprobante PDF
+            Comprobante
           </a>
           ${
             calendarUrl
