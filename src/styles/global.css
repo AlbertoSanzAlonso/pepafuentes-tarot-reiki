@@ -276,25 +276,29 @@
   .booking-modal-backdrop.is-open {
     position: fixed;
     inset: 0;
-    z-index: 50;
-    background-color: rgba(9, 34, 20, 0.75);
+    z-index: 60;
+    background-color: rgba(9, 34, 20, 0.78);
     backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0.75rem;
+    padding: 0.5rem;
     animation: bookingBackdropIn 0.25s ease forwards;
   }
 
   .booking-modal-backdrop.is-open .booking-modal-card {
     width: 100%;
     max-width: 42rem;
-    max-height: 90vh;
+    max-height: calc(100dvh - 1rem);
     overflow-y: auto;
     border-width: 2px;
     border-color: var(--color-dorado);
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
     animation: bookingCardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .booking-modal-backdrop.is-open #booking-summary-card {
+    display: none;
   }
 
   .booking-modal-backdrop.is-open #mobile-step-header {
