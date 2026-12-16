@@ -70,7 +70,7 @@ function buildEmailHeader(siteOrigin: string, eyebrow: string, title: string): s
 
   return `
     <div style="background-color:#284231; background-image:linear-gradient(135deg, rgba(40,66,49,0.91), rgba(26,45,33,0.96)), url('${watermarkUrl}'); background-size:cover; background-position:center; color:#FBF5E8; padding:30px 28px 26px; text-align:center; border-bottom:3px solid #D4AF37;">
-      <img src="${logoUrl}" alt="Pepa Fuentes" width="64" height="64" style="display:block; margin:0 auto 12px; width:64px; height:64px; border-radius:999px; border:1px solid rgba(212,175,55,0.45); background:rgba(251,245,232,0.06); padding:4px;" />
+      <img src="${logoUrl}" alt="Pepa Fuentes" width="80" height="80" style="display:block; margin:0 auto 14px; width:80px; height:80px; border-radius:999px; border:2px solid rgba(212,175,55,0.55); background:rgba(251,245,232,0.08); padding:4px;" />
       <p style="margin:0; font-size:11px; letter-spacing:2.4px; text-transform:uppercase; color:#D4AF37; font-family:Arial,sans-serif; font-weight:700;">
         ${escapeHtml(eyebrow)}
       </p>
@@ -213,10 +213,10 @@ export const POST: APIRoute = async ({ request }) => {
       `Pepa Fuentes <${smtpUser}>`;
 
     const requestOrigin = new URL(request.url).origin;
+    const envSiteUrl = import.meta.env.PUBLIC_SITE_URL || process.env.PUBLIC_SITE_URL || '';
+    const useEnvSiteUrl = envSiteUrl && !/localhost|127\.0\.0\.1/i.test(envSiteUrl);
     const siteOrigin = (
-      import.meta.env.PUBLIC_SITE_URL ||
-      process.env.PUBLIC_SITE_URL ||
-      requestOrigin ||
+      (useEnvSiteUrl ? envSiteUrl : requestOrigin) ||
       'https://pepafuentes-tarot-reiki.vercel.app'
     ).replace(/\/$/, '');
 
