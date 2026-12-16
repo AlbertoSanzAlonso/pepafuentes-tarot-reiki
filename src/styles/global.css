@@ -359,6 +359,9 @@
 }
 
 /* Solid bg-verde silhouette behind Pepa's watermark so watermark-1 never shows through her figure */
+.pepa-silhouette-wrap {
+  filter: drop-shadow(0 0 32px rgba(240, 192, 90, 0.28)) drop-shadow(0 0 72px rgba(228, 169, 51, 0.20));
+}
 .pepa-silhouette-mask {
   -webkit-mask-image: url('/images/watermarks/watermark-hero-480w.webp');
   mask-image: url('/images/watermarks/watermark-hero-480w.webp');
