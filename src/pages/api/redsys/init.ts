@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { SERVICES } from '../../../data/catalog';
+import { SERVICES, WORKSHOPS_2027 } from '../../../data/catalog';
 import {
   createRedsysPaymentParams,
   generateRedsysOrderId,
@@ -19,12 +19,25 @@ export const POST: APIRoute = async ({ request, url }) => {
     const paymentMethod = typeof body?.paymentMethod === 'string' ? body.paymentMethod : 'tarjeta';
 
     const service = SERVICES.find((s) => s.id === serviceId);
-    if (!service || !name) {
+    const workshop = !service && serviceId.startsWith('taller-')
+      ? WORKSHOPS_2027.find((w) => `taller-${w.id}` === serviceId)
+      : undefined;
+
+    if ((!service && !workshop) || !name) {
       return new Response(
         JSON.stringify({ error: 'Faltan datos obligatorios de la reserva.' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } },
       );
     }
+
+    const amountEur = service
+      ? service.price
+      : workshop!.earlySpotsLeft > 0
+        ? workshop!.priceEarly
+        : workshop!.priceRegular;
+    const itemName = service
+      ? `${service.name} (${modality})`
+      : `Taller ${workshop!.title} (${workshop!.dateDisplay})`;
 
     const orderId = generateRedsysOrderId();
     const config = getRedsysConfig();
@@ -45,9 +58,9 @@ export const POST: APIRoute = async ({ request, url }) => {
     const scheduleSuffix = date && time ? ` - ${date} ${time}` : ' - Día y hora por WhatsApp';
 
     const params = createRedsysPaymentParams(config, {
-      amountEur: service.price,
+      amountEur,
       orderId,
-      productDescription: `${service.name} (${modality})${scheduleSuffix}`,
+      productDescription: `${itemName}${scheduleSuffix}`,
       titular: name,
       merchantUrl: `${base}/api/redsys/notify`,
       urlOk: `${base}/?pago=ok&ref=${encodeURIComponent(orderId)}#reservar`,

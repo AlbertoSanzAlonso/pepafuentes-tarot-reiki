@@ -44,7 +44,7 @@ export const SERVICES: Service[] = [
     description:
       'Una sesión completa para escuchar lo que las cartas tienen que decirte. Sin prisas, desde la presencia y el respeto a tu proceso.',
     highlights: [
-      'Online (Zoom o videollamada) o Presencial en Alhaurín de la Torre',
+      'Online (Zoom o videollamada) o Presencial en Alhaurín de la Torre (Viveros de Empresas o Cuesta del Palmar)',
       'Necesitamos tu nombre y fecha de nacimiento',
       'Antelación mínima: 4h online · 24h presencial',
     ],
@@ -62,7 +62,7 @@ export const SERVICES: Service[] = [
     description:
       'Ideal cuando necesitas orientación sobre un tema específico, tomar una decisión o recibir un mensaje claro en 30 minutos.',
     highlights: [
-      'Online (Zoom o videollamada) o Presencial en Alhaurín de la Torre',
+      'Online (Zoom o videollamada) o Presencial en Alhaurín de la Torre (Viveros de Empresas o Cuesta del Palmar)',
       'Necesitamos tu nombre y fecha de nacimiento',
       'Antelación mínima: 4h online · 24h presencial',
     ],
@@ -80,7 +80,7 @@ export const SERVICES: Service[] = [
     description:
       'Sesión presencial de 75 minutos para soltar lo que el cuerpo guarda, calmar la mente y restaurar tu energía vital en un espacio seguro.',
     highlights: [
-      'Exclusivamente presencial en Alhaurín de la Torre',
+      'Exclusivamente presencial en Alhaurín de la Torre (Viveros de Empresas o Cuesta del Palmar)',
       'Duración extendida de 75 minutos',
       'Antelación mínima de 24 horas',
     ],
@@ -100,7 +100,7 @@ export const WORKSHOPS_2027: Workshop[] = [
     priceRegular: 45,
     priceEarly: 35,
     earlySpotsTotal: 5,
-    earlySpotsLeft: 3,
+    earlySpotsLeft: 5,
   },
   {
     id: 'renacer',
@@ -114,7 +114,7 @@ export const WORKSHOPS_2027: Workshop[] = [
     priceRegular: 75,
     priceEarly: 60,
     earlySpotsTotal: 5,
-    earlySpotsLeft: 4,
+    earlySpotsLeft: 5,
   },
   {
     id: 'florece',
@@ -226,7 +226,7 @@ export const FAQS = [
   },
   {
     q: '¿Dónde son las sesiones presenciales y los talleres?',
-    a: 'Tanto las sesiones presenciales (Tarot y Reiki) como los talleres mensuales 2027 se celebran en Viveros de Empresas, Sala 9, C. Isaac Albéniz, 1, 29130 Alhaurín de la Torre (Málaga).',
+    a: 'Las sesiones presenciales (Tarot y Reiki) se realizan en Alhaurín de la Torre en dos ubicaciones: Viveros de Empresas (Sala 9, C. Isaac Albéniz, 1) y Cuesta del Palmar (Sol Andalusí). Los talleres mensuales 2027 se celebran en Viveros de Empresas, Sala 9.',
   },
 ];
 

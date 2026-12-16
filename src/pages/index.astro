@@ -194,105 +194,6 @@ const pricingContext = {
         if (pepa && pepa.complete) pepa.classList.add('is-loaded');
         var pepaMobile = document.getElementById('hero-watermark-pepa-mobile');
         if (pepaMobile && pepaMobile.complete) pepaMobile.style.opacity = '0.34';
-
-        // Subtle candlelight wake trail in hero
-        var hero = document.getElementById('inicio');
-        var canvas = document.getElementById('hero-trail-canvas');
-        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var finePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-        if (hero && canvas && !reducedMotion && finePointer) {
-          var ctx = canvas.getContext('2d');
-          if (ctx) {
-            var width = 0;
-            var height = 0;
-            var dpr = 1;
-            var points = [];
-            var rafId = null;
-            var lastX = null;
-            var lastY = null;
-
-            function syncSize(rect) {
-              var r = rect || hero.getBoundingClientRect();
-              if (r.width <= 0 || r.height <= 0) return;
-              if (Math.abs(r.width - width) < 0.5 && Math.abs(r.height - height) < 0.5) return;
-              dpr = Math.min(window.devicePixelRatio || 1, 2);
-              width = r.width;
-              height = r.height;
-              canvas.width = Math.max(1, Math.round(width * dpr));
-              canvas.height = Math.max(1, Math.round(height * dpr));
-              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            }
-
-            syncSize();
-            if ('ResizeObserver' in window) {
-              new ResizeObserver(function () { syncSize(); }).observe(hero);
-            }
-            window.addEventListener('resize', function () { syncSize(); }, { passive: true });
-
-            function spawnTrail(x, y) {
-              var now = performance.now();
-              if (lastX !== null && lastY !== null) {
-                var dx = x - lastX;
-                var dy = y - lastY;
-                var dist = Math.hypot(dx, dy);
-                var steps = Math.min(10, Math.max(1, Math.floor(dist / 14)));
-                for (var i = 1; i <= steps; i++) {
-                  var t = i / steps;
-                  points.push({
-                    x: lastX + dx * t,
-                    y: lastY + dy * t,
-                    born: now,
-                    life: 700,
-                  });
-                }
-              } else {
-                points.push({ x: x, y: y, born: now, life: 700 });
-              }
-              lastX = x;
-              lastY = y;
-              if (!rafId) rafId = requestAnimationFrame(render);
-            }
-
-            function render(now) {
-              ctx.clearRect(0, 0, width, height);
-              points = points.filter(function (p) { return now - p.born < p.life; });
-
-              // Soft, subtle candlelight wake
-              for (var i = 0; i < points.length; i++) {
-                var p = points[i];
-                var alpha = Math.max(0, 1 - (now - p.born) / p.life);
-                var radius = 110 + (1 - alpha) * 45;
-                var grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
-                grad.addColorStop(0, 'rgba(228, 169, 51, ' + (alpha * 0.055).toFixed(4) + ')');
-                grad.addColorStop(0.5, 'rgba(228, 169, 51, ' + (alpha * 0.022).toFixed(4) + ')');
-                grad.addColorStop(1, 'rgba(228, 169, 51, 0)');
-                ctx.fillStyle = grad;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-                ctx.fill();
-              }
-
-              if (points.length > 0) {
-                rafId = requestAnimationFrame(render);
-              } else {
-                rafId = null;
-              }
-            }
-
-            hero.addEventListener('mousemove', function (e) {
-              if (window.innerWidth < 1024) return;
-              var rect = canvas.getBoundingClientRect();
-              syncSize(rect);
-              spawnTrail(e.clientX - rect.left, e.clientY - rect.top);
-            }, { passive: true });
-
-            hero.addEventListener('mouseleave', function () {
-              lastX = null;
-              lastY = null;
-            });
-          }
-        }
       })();
     </script>
     <div class="absolute inset-0 opacity-10 pointer-events-none">
@@ -503,7 +404,7 @@ const pricingContext = {
                       {service.highlights.map((rawItem) => {
                         const item = countryPricing.isInternational
                           ? rawItem
-                              .replace(' o Presencial en Alhaurín de la Torre', '')
+                              .replace(' o Presencial en Alhaurín de la Torre (Viveros de Empresas o Cuesta del Palmar)', '')
                               .replace(' · 24h presencial', '')
                           : rawItem;
                         return (
@@ -554,7 +455,7 @@ const pricingContext = {
           <p class="text-sm text-verde/80 leading-relaxed">
             {countryPricing.isInternational
               ? 'Elige tu sesión, deja tu nombre y tu fecha de nacimiento, y paga en el mismo paso. Acordaremos el día y la hora por WhatsApp. La consulta es online, por sala Zoom o videollamada.'
-              : 'Elige tu sesión, deja tu nombre y tu fecha de nacimiento, y paga en el mismo paso. Acordaremos el día y la hora por WhatsApp. La consulta puede ser online, por sala Zoom o videollamada, o presencial en Alhaurín de la Torre.'}
+              : 'Elige tu sesión, deja tu nombre y tu fecha de nacimiento, y paga en el mismo paso. Acordaremos el día y la hora por WhatsApp. La consulta puede ser online, por sala Zoom o videollamada, o presencial en Alhaurín de la Torre (Viveros de Empresas o Cuesta del Palmar).'}
           </p>
         </div>
         {!countryPricing.isInternational && (
@@ -578,7 +479,7 @@ const pricingContext = {
               <h3 class="font-serif text-2xl font-semibold text-verde">Cómo funciona el Reiki</h3>
             </div>
             <p class="text-sm text-verde/80 leading-relaxed">
-              La sesión es presencial en Alhaurín de la Torre y dura 75 minutos. Reserva y paga online, y acordaremos el día y la hora por WhatsApp (con al menos 24 horas de antelación).
+              La sesión es presencial en Alhaurín de la Torre (Viveros de Empresas o Cuesta del Palmar) y dura 75 minutos. Reserva y paga online, y acordaremos el día y la hora por WhatsApp (con al menos 24 horas de antelación).
             </p>
           </div>
         )}
@@ -702,10 +603,9 @@ const pricingContext = {
                               </div>
                             </div>
                             <a
-                              href={`https://wa.me/34663885683?text=${waText}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              class="inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-xs sm:text-sm font-semibold px-6 py-3 rounded-full transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md whitespace-nowrap"
+                              href="#reservar"
+                              data-select-service={`taller-${w.id}`}
+                              class="service-select-trigger inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-xs sm:text-sm font-semibold px-6 py-3 rounded-full transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-md whitespace-nowrap"
                             >
                               Reservar plaza
                             </a>
@@ -723,10 +623,8 @@ const pricingContext = {
           <div class="md:hidden reveal pt-2" id="talleres-mobile-deck">
             {upcomingWorkshops.map((w, idx) => {
               const wmIdx = ROMAN_NUMERALS.indexOf(w.roman) + 1 || ((idx % 6) + 1);
-              const waText = encodeURIComponent(
-                `Hola Pepa, quiero reservar plaza en el taller ${w.title} (${w.dateDisplay}). ¿Quedan plazas promocionales?`
-              );
               const payload = JSON.stringify({
+                id: w.id,
                 wmIdx,
                 roman: w.roman,
                 dateDisplay: w.dateDisplay,
@@ -739,7 +637,6 @@ const pricingContext = {
                 capacityNote: w.capacityNote || '',
                 priceEarly: w.priceEarly,
                 priceRegular: w.priceRegular,
-                waHref: `https://wa.me/34663885683?text=${waText}`,
               });
               const isLast = idx === upcomingWorkshops.length - 1;
               return (
@@ -835,6 +732,11 @@ const pricingContext = {
 
   <!-- Sobre mí (Editorial Asymmetric Layout) -->
   <section id="sobre-mi" class="candle-glow relative overflow-hidden py-24 bg-verde text-crema">
+    <canvas
+      id="sobre-mi-trail-canvas"
+      aria-hidden="true"
+      class="hidden lg:block absolute inset-0 w-full h-full pointer-events-none z-[2]"
+    ></canvas>
     <svg
       class="absolute inset-0 z-0 w-full h-full text-dorado opacity-[0.07] pointer-events-none select-none"
       aria-hidden="true"
@@ -1190,10 +1092,8 @@ const pricingContext = {
             </div>
             <a
               id="workshop-modal-wa"
-              href="#"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-xs font-semibold px-5 py-3 rounded-full transition-colors shadow-sm whitespace-nowrap"
+              href="#reservar"
+              class="service-select-trigger inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-xs font-semibold px-5 py-3 rounded-full transition-colors shadow-sm whitespace-nowrap"
             >
               Reservar plaza
             </a>
@@ -1206,6 +1106,102 @@ const pricingContext = {
 </Layout>
 
 <script>
+  // Subtle candlelight wake trail for dark-green sections (#inicio, #sobre-mi)
+  function initCandlelightTrail(sectionId: string, canvasId: string) {
+    const section = document.getElementById(sectionId);
+    const canvas = document.getElementById(canvasId) as HTMLCanvasElement | null;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+
+    if (!section || !canvas || reducedMotion || !finePointer) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let points: Array<{ x: number; y: number; born: number; life: number }> = [];
+    let rafId: number | null = null;
+    let lastX: number | null = null;
+    let lastY: number | null = null;
+
+    const syncSize = (rect?: DOMRect) => {
+      const r = rect || section.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) return;
+      if (Math.abs(r.width - width) < 0.5 && Math.abs(r.height - height) < 0.5) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = r.width;
+      height = r.height;
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const render = (now: number) => {
+      ctx.clearRect(0, 0, width, height);
+      points = points.filter((p) => now - p.born < p.life);
+
+      for (const p of points) {
+        const alpha = Math.max(0, 1 - (now - p.born) / p.life);
+        const radius = 110 + (1 - alpha) * 45;
+        const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, radius);
+        grad.addColorStop(0, `rgba(228, 169, 51, ${(alpha * 0.055).toFixed(4)})`);
+        grad.addColorStop(0.5, `rgba(228, 169, 51, ${(alpha * 0.022).toFixed(4)})`);
+        grad.addColorStop(1, 'rgba(228, 169, 51, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      rafId = points.length > 0 ? requestAnimationFrame(render) : null;
+    };
+
+    const spawnTrail = (x: number, y: number) => {
+      const now = performance.now();
+      if (lastX !== null && lastY !== null) {
+        const dx = x - lastX;
+        const dy = y - lastY;
+        const dist = Math.hypot(dx, dy);
+        const steps = Math.min(10, Math.max(1, Math.floor(dist / 14)));
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          points.push({ x: lastX + dx * t, y: lastY + dy * t, born: now, life: 700 });
+        }
+      } else {
+        points.push({ x, y, born: now, life: 700 });
+      }
+      lastX = x;
+      lastY = y;
+      if (!rafId) rafId = requestAnimationFrame(render);
+    };
+
+    syncSize();
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(() => syncSize()).observe(section);
+    }
+    window.addEventListener('resize', () => syncSize(), { passive: true });
+
+    section.addEventListener(
+      'mousemove',
+      (e) => {
+        if (window.innerWidth < 1024) return;
+        const rect = canvas.getBoundingClientRect();
+        syncSize(rect);
+        spawnTrail(e.clientX - rect.left, e.clientY - rect.top);
+      },
+      { passive: true },
+    );
+
+    section.addEventListener('mouseleave', () => {
+      lastX = null;
+      lastY = null;
+    });
+  }
+
+  initCandlelightTrail('inicio', 'hero-trail-canvas');
+  initCandlelightTrail('sobre-mi', 'sobre-mi-trail-canvas');
+
   // Connect service card CTA buttons directly to BookingWidget pre-selection
   document.querySelectorAll<HTMLAnchorElement>('.service-select-trigger').forEach((link) => {
     link.addEventListener('click', () => {
@@ -1403,12 +1399,13 @@ const pricingContext = {
       }
       if (wsEarly) wsEarly.textContent = `${w.priceEarly} €`;
       if (wsRegular) wsRegular.textContent = `${w.priceRegular} €`;
-      if (wsWa) wsWa.href = w.waHref;
+      if (wsWa && w.id) wsWa.dataset.selectService = `taller-${w.id}`;
       workshopModal?.classList.add('is-open');
       document.body.style.overflow = 'hidden';
     });
   });
 
+  wsWa?.addEventListener('click', () => closeWorkshopModal());
   document.getElementById('workshop-modal-close')?.addEventListener('click', closeWorkshopModal);
   workshopModal?.addEventListener('click', (e) => {
     if (e.target === workshopModal) closeWorkshopModal();

@@ -73,6 +73,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
     overflow-anchor: none;
     background-color: var(--color-crema);
     color: var(--color-verde);

@@ -1,5 +1,5 @@
 ---
-import { SERVICES } from '../data/catalog';
+import { SERVICES, getUpcomingWorkshops } from '../data/catalog';
 import PaymentBadges from './PaymentBadges.astro';
 import {
   getEffectivePriceEur,
@@ -33,6 +33,8 @@ const {
   },
 } = Astro.props;
 
+const upcomingWorkshops = pricingContext.isInternational ? [] : getUpcomingWorkshops();
+
 const initialService = SERVICES[0];
 const initialPriceEur = getEffectivePriceEur(
   initialService.id,
@@ -53,7 +55,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 <section
   id="reservar"
   data-pricing-context={JSON.stringify(pricingContext)}
-  class="relative overflow-hidden py-20 bg-crema-dark/45"
+  class="scroll-mt-24 relative overflow-hidden py-20 bg-crema-dark/45"
 >
   <img
     src="/images/watermarks/watermark-4.webp"
@@ -175,6 +177,44 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                   );
                 })}
               </div>
+              {upcomingWorkshops.length > 0 && (
+                <div class="mt-4 pt-3.5 border-t border-cobre/15">
+                  <span class="block text-[11px] font-bold uppercase tracking-wider text-cobre mb-2">
+                    O reserva plaza en un taller 2027
+                  </span>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2" id="workshop-options">
+                    {upcomingWorkshops.map((w) => {
+                      const workshopPrice = w.earlySpotsLeft > 0 ? w.priceEarly : w.priceRegular;
+                      return (
+                        <button
+                          type="button"
+                          data-service-id={`taller-${w.id}`}
+                          data-is-workshop="true"
+                          data-duration="0"
+                          data-workshop-time={`${w.dateDisplay} · ${w.timeDisplay}`}
+                          data-price={workshopPrice}
+                          data-price-online={workshopPrice}
+                          data-price-presencial={workshopPrice}
+                          data-modalities='["presencial"]'
+                          data-requires-birth="false"
+                          data-name={`Taller ${w.title} (${w.dateDisplay})`}
+                          class="service-btn text-left p-2.5 sm:p-3 rounded-xl border-2 transition-all cursor-pointer border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre"
+                        >
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="font-serif text-base font-semibold leading-tight">{w.roman}. {w.title}</span>
+                            <span class="font-serif font-semibold text-dorado text-lg leading-none whitespace-nowrap">
+                              {workshopPrice} €
+                            </span>
+                          </div>
+                          <p class="text-[11px] opacity-80 mt-0.5 truncate">
+                            {w.dateDisplay}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
               </div>
               <div class="mt-4 flex justify-end lg:hidden">
                 <button
@@ -211,12 +251,14 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                       data-modality="presencial"
                       class="modality-btn py-3 px-4 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde font-medium text-sm hover:border-cobre transition-all cursor-pointer"
                     >
-                      Presencial (Alhaurín de la Torre)
+                      Presencial (Viveros de Empresas o Cuesta del Palmar)
                     </button>
                   )}
                 </div>
                 <p id="advance-notice" class="text-xs text-cobre mt-2 font-medium">
-                  El día y la hora se acordarán por WhatsApp (antelación mínima: 4 horas para Tarot online).
+                  {pricingContext.isInternational
+                    ? 'El día y la hora se acordarán por WhatsApp (antelación mínima: 4 horas para Tarot online).'
+                    : 'El día y la hora se acordarán por WhatsApp (antelación mínima: 4 horas para Tarot online · 24 horas presencial).'}
                 </p>
               </div>
               <div class="mt-4 flex items-center justify-between gap-3 lg:hidden">
@@ -346,26 +388,27 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                     data-payment="tarjeta"
                     aria-label="Pagar con tarjeta bancaria"
                     title="Tarjeta bancaria (TPV Redsys)"
-                    class={`payment-btn inline-flex items-center justify-center py-3 px-3 rounded-xl border-2 transition-all cursor-pointer ${
+                    class={`payment-btn inline-flex items-center justify-center gap-1.5 py-3 px-2.5 rounded-xl border-2 transition-all cursor-pointer ${
                       pricingContext.isInternational
                         ? 'border-verde bg-verde text-crema'
                         : 'border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre'
                     }`}
                   >
-                    <svg class="w-10 h-5" viewBox="0 0 36 22" fill="none" aria-hidden="true">
+                    <svg class="w-6 h-4 shrink-0" viewBox="0 0 36 22" fill="none" aria-hidden="true">
                       <rect x="1" y="1" width="34" height="20" rx="3.5" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7" />
                       <line x1="1" y1="7" x2="35" y2="7" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.7" />
                       <rect x="5" y="11" width="6.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.75" />
                       <circle cx="24" cy="14" r="3.4" fill="currentColor" fill-opacity="0.4" />
                       <circle cx="28" cy="14" r="3.4" fill="currentColor" fill-opacity="0.85" />
                     </svg>
+                    <span class="text-xs font-semibold">Tarjeta</span>
                   </button>
                   <button
                     type="button"
                     data-payment="paypal"
                     aria-label="Pagar con PayPal"
                     title="PayPal"
-                    class="payment-btn inline-flex items-center justify-center py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre transition-all cursor-pointer"
+                    class="payment-btn inline-flex items-center justify-center gap-1.5 py-3 px-2.5 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre transition-all cursor-pointer"
                   >
                     <span
                       class="w-[82px] h-5 bg-current block"
@@ -379,14 +422,15 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                       data-payment="transferencia"
                       aria-label="Pagar por transferencia bancaria"
                       title="Transferencia bancaria (España)"
-                      class="payment-btn inline-flex items-center justify-center py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre transition-all cursor-pointer"
+                      class="payment-btn inline-flex items-center justify-center gap-1.5 py-3 px-2.5 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre transition-all cursor-pointer"
                     >
-                      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M3 10h18" />
                         <path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8" />
                         <path d="M2 20h20" />
                         <path d="M12 3 2 8v2h20V8L12 3Z" />
                       </svg>
+                      <span class="text-xs font-semibold">Transferencia</span>
                     </button>
                   )}
                 </div>
@@ -432,6 +476,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <h3 class="font-serif text-3xl font-semibold text-verde">¡Reserva confirmada!</h3>
             <p class="text-sm text-verde/80 max-w-md mx-auto" id="confirmation-details"></p>
             <p class="text-xs text-cobre font-semibold" id="confirmation-ref"></p>
+            <p class="text-xs text-verde/70 hidden" id="email-status-note"></p>
             <div id="paypal-cta-wrapper" class="hidden pt-2">
               <a
                 id="paypal-pay-link"
@@ -463,13 +508,25 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 Envía tus datos y referencia por WhatsApp para que Pepa confirme tu pago y acordéis el día y la hora.
               </p>
             </div>
-            <button
-              type="button"
-              id="new-booking-btn"
-              class="mt-4 inline-flex items-center px-6 py-2.5 rounded-full border border-verde text-verde text-sm font-semibold hover:bg-verde hover:text-crema transition-colors cursor-pointer"
-            >
-              Hacer otra reserva
-            </button>
+            <div class="pt-1 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                id="download-receipt-btn"
+                class="hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-cobre text-cobre text-sm font-semibold hover:bg-cobre hover:text-crema transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Descargar comprobante PDF</span>
+              </button>
+              <button
+                type="button"
+                id="new-booking-btn"
+                class="inline-flex items-center px-6 py-2.5 rounded-full border border-verde text-verde text-sm font-semibold hover:bg-verde hover:text-crema transition-colors cursor-pointer"
+              >
+                Hacer otra reserva
+              </button>
+            </div>
           </div>
         </div>
 
@@ -577,6 +634,8 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     pricePresencial: Number(firstBtn?.dataset.pricePresencial || 50),
     modalities: JSON.parse(firstBtn?.dataset.modalities || '["online","presencial"]') as string[],
     requiresBirth: firstBtn?.dataset.requiresBirth !== 'false',
+    isWorkshop: firstBtn?.dataset.isWorkshop === 'true',
+    workshopTime: firstBtn?.dataset.workshopTime || '',
   };
   let selectedModality = 'online';
   let selectedPayment = pricingContext.isInternational ? 'tarjeta' : 'bizum';
@@ -603,9 +662,14 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     selectedService.price = activePrice;
 
     document.getElementById('summary-service')!.textContent = selectedService.name;
-    document.getElementById('summary-modality')!.textContent =
-      selectedModality === 'online' ? 'Online (Zoom / Videollamada)' : 'Presencial (Alhaurín de la Torre)';
-    document.getElementById('summary-duration')!.textContent = `${selectedService.duration} minutos`;
+    document.getElementById('summary-modality')!.textContent = selectedService.isWorkshop
+      ? 'Presencial · Viveros de Empresas, Sala 9'
+      : selectedModality === 'online'
+        ? 'Online (Zoom / Videollamada)'
+        : 'Presencial (Viveros de Empresas o Cuesta del Palmar)';
+    document.getElementById('summary-duration')!.textContent = selectedService.isWorkshop
+      ? selectedService.workshopTime || 'Taller presencial'
+      : `${selectedService.duration} minutos`;
     document.getElementById('summary-payment')!.textContent = getPaymentLabel(selectedPayment);
     const showLocal =
       pricingContext.isInternational &&
@@ -703,9 +767,15 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     btn.addEventListener('click', (e) => {
       const el = btn as HTMLElement;
       serviceBtns.forEach((b) => {
-        b.className = 'service-btn text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre';
+        const isWs = (b as HTMLElement).dataset.isWorkshop === 'true';
+        b.className = isWs
+          ? 'service-btn text-left p-2.5 sm:p-3 rounded-xl border-2 transition-all cursor-pointer border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre'
+          : 'service-btn text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre';
       });
-      el.className = 'service-btn text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer border-verde bg-verde text-crema shadow-md';
+      const elIsWs = el.dataset.isWorkshop === 'true';
+      el.className = elIsWs
+        ? 'service-btn text-left p-2.5 sm:p-3 rounded-xl border-2 transition-all cursor-pointer border-verde bg-verde text-crema shadow-md'
+        : 'service-btn text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all cursor-pointer border-verde bg-verde text-crema shadow-md';
 
       const modalities = JSON.parse(el.dataset.modalities || '["online","presencial"]');
       selectedService = {
@@ -717,6 +787,8 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         pricePresencial: Number(el.dataset.pricePresencial || el.dataset.price),
         modalities,
         requiresBirth: el.dataset.requiresBirth === 'true',
+        isWorkshop: elIsWs,
+        workshopTime: el.dataset.workshopTime || '',
       };
 
       // Handle modality availability
@@ -728,9 +800,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       } else {
         onlineBtn.disabled = false;
         onlineBtn.classList.remove('opacity-40', 'cursor-not-allowed');
-        if (pricingContext.isInternational) {
-          selectModality('online');
-        }
+        selectModality(pricingContext.isInternational ? 'online' : selectedModality);
       }
 
       // Birthdate field
@@ -760,10 +830,18 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         el.className = 'modality-btn py-3 px-4 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde font-medium text-sm hover:border-cobre transition-all cursor-pointer';
       }
     });
-    advanceNotice.textContent =
-      mod === 'online'
-        ? 'El día y la hora se acordarán por WhatsApp (antelación mínima: 4 horas para Tarot online).'
-        : 'El día y la hora se acordarán por WhatsApp (antelación mínima: 24 horas para sesiones presenciales y Reiki).';
+    if (selectedService.isWorkshop) {
+      advanceNotice.textContent =
+        'Taller presencial en Viveros de Empresas, Sala 9 (C. Isaac Albéniz, 1, Alhaurín de la Torre).';
+    } else if (pricingContext.isInternational) {
+      advanceNotice.textContent =
+        'El día y la hora se acordarán por WhatsApp (antelación mínima: 4 horas para Tarot online).';
+    } else {
+      advanceNotice.textContent =
+        mod === 'online'
+          ? 'El día y la hora se acordarán por WhatsApp (antelación mínima: 4 horas para Tarot online · 24 horas presencial).'
+          : 'El día y la hora se acordarán por WhatsApp (antelación mínima: 24 horas presencial · 4 horas para Tarot online).';
+    }
     updateSummary();
   }
 
@@ -783,9 +861,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       const el = btn as HTMLElement;
       selectedPayment = el.dataset.payment!;
       paymentBtns.forEach((b) => {
-        b.className = 'payment-btn inline-flex items-center justify-center py-3 px-3 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre transition-all cursor-pointer';
+        b.className = 'payment-btn inline-flex items-center justify-center gap-1.5 py-3 px-2.5 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre transition-all cursor-pointer';
       });
-      el.className = 'payment-btn inline-flex items-center justify-center py-3 px-3 rounded-xl border-2 border-verde bg-verde text-crema transition-all cursor-pointer';
+      el.className = 'payment-btn inline-flex items-center justify-center gap-1.5 py-3 px-2.5 rounded-xl border-2 border-verde bg-verde text-crema transition-all cursor-pointer';
       updateSummary();
     });
   });
@@ -861,6 +939,157 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     if (noteEl && note) noteEl.textContent = note;
     wrapper?.classList.remove('hidden');
   }
+
+  let lastConfirmedBooking: WhatsAppBookingPayload | null = null;
+
+  function escapeReceiptHtml(value: string): string {
+    return value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  function openPrintableReceipt(data: WhatsAppBookingPayload) {
+    const win = window.open('', '_blank', 'width=820,height=960');
+    if (!win) {
+      window.print();
+      return;
+    }
+    const modalityLabel =
+      data.modality === 'online'
+        ? 'Online (Zoom / Videollamada)'
+        : data.modality === 'presencial'
+          ? 'Presencial (Alhaurín de la Torre)'
+          : data.modality || 'Por confirmar';
+    const priceText = typeof data.price === 'number' ? `${data.price} €` : 'Consultar';
+    const issueDate = new Date().toLocaleString('es-ES', {
+      dateStyle: 'long',
+      timeStyle: 'short',
+    });
+
+    const html = `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Comprobante ${escapeReceiptHtml(data.ref)} · Pepa Fuentes</title>
+  <style>
+    @page { size: A4; margin: 16mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Georgia, serif; background: #FBF5E8; color: #284231; padding: 24px; }
+    .card { max-width: 680px; margin: 0 auto; background: #fff; border: 1px solid #e5d8c0; border-radius: 16px; overflow: hidden; }
+    .header { background: #284231; color: #FBF5E8; padding: 26px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .header small { display: block; font-family: Arial, sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #D4AF37; margin-bottom: 6px; }
+    .header h1 { margin: 0; font-size: 24px; font-weight: 600; }
+    .logo { width: 56px; height: 56px; object-fit: contain; }
+    .body { padding: 28px 32px; font-family: Arial, sans-serif; font-size: 14px; line-height: 1.6; }
+    .status { background: #FBF5E8; border-left: 4px solid #C47447; padding: 12px 16px; border-radius: 6px; margin-bottom: 22px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    td { padding: 8px 0; border-bottom: 1px solid #f0e6d2; vertical-align: top; }
+    td.label { width: 40%; color: #5b6e61; }
+    td.val { font-weight: 600; color: #284231; }
+    .footer { border-top: 1px solid #e5d8c0; padding-top: 14px; font-size: 12px; color: #5b6e61; }
+    @media print { body { background: #fff; padding: 0; } .card { border: 1px solid #d9ccb4; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div>
+        <small>Pepa Fuentes · Tarot &amp; Reiki</small>
+        <h1>Comprobante de reserva</h1>
+      </div>
+      <img class="logo" src="${window.location.origin}/images/logo-pepa-fuentes-192w.webp" alt="Pepa Fuentes" />
+    </div>
+    <div class="body">
+      <div class="status">
+        <strong>Estado de la cita:</strong> Pendiente de concretar día y hora por WhatsApp (+34 663 885 683).
+      </div>
+      <table>
+        <tr><td class="label">Referencia</td><td class="val" style="color:#C47447;">${escapeReceiptHtml(data.ref)}</td></tr>
+        <tr><td class="label">Fecha de emisión</td><td class="val">${escapeReceiptHtml(issueDate)}</td></tr>
+        <tr><td class="label">Servicio</td><td class="val">${escapeReceiptHtml(data.serviceName || 'Sesión')}</td></tr>
+        <tr><td class="label">Modalidad</td><td class="val">${escapeReceiptHtml(modalityLabel)}</td></tr>
+        <tr><td class="label">Importe</td><td class="val">${escapeReceiptHtml(priceText)}</td></tr>
+        <tr><td class="label">Método de pago</td><td class="val">${escapeReceiptHtml(data.paymentLabel)}</td></tr>
+        <tr><td class="label">Estado del pago</td><td class="val">${escapeReceiptHtml(data.paymentStatusNote)}</td></tr>
+      </table>
+      <table>
+        <tr><td class="label">Cliente</td><td class="val">${escapeReceiptHtml(data.name || '-')}</td></tr>
+        <tr><td class="label">Email</td><td class="val">${escapeReceiptHtml(data.email || '-')}</td></tr>
+        <tr><td class="label">Teléfono</td><td class="val">${escapeReceiptHtml(data.phone || '-')}</td></tr>
+        ${data.birthdate ? `<tr><td class="label">Fecha de nacimiento</td><td class="val">${escapeReceiptHtml(data.birthdate)}</td></tr>` : ''}
+      </table>
+      <div class="footer">
+        Política de cancelación: cambio de día gratuito hasta 24 horas antes. Contacto: pepa.tarotyreiki@gmail.com · +34 663 885 683.
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+    win.focus();
+    setTimeout(() => {
+      win.print();
+    }, 300);
+  }
+
+  async function sendBookingEmails(data: WhatsAppBookingPayload) {
+    if (!data.email || !data.name || !data.phone) return;
+    const dedupeKey = `pepa_notified_${data.ref}`;
+    try {
+      if (sessionStorage.getItem(dedupeKey)) return;
+    } catch {
+      // Ignore storage errors
+    }
+
+    const emailNote = document.getElementById('email-status-note');
+    if (emailNote) {
+      emailNote.textContent = 'Enviando comprobante por correo...';
+      emailNote.classList.remove('hidden');
+    }
+
+    try {
+      const res = await fetch('/api/notify-booking', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const result = await res.json();
+      if (res.ok && result?.sent) {
+        try {
+          sessionStorage.setItem(dedupeKey, '1');
+        } catch {
+          // Ignore storage errors
+        }
+        if (emailNote) {
+          emailNote.textContent = `Hemos enviado el comprobante a ${data.email} y un aviso a Pepa (pendiente de cita).`;
+        }
+      } else if (emailNote) {
+        emailNote.classList.add('hidden');
+      }
+    } catch {
+      if (emailNote) emailNote.classList.add('hidden');
+    }
+  }
+
+  function setConfirmedBookingState(data: WhatsAppBookingPayload, options: { sendEmail: boolean }) {
+    lastConfirmedBooking = data;
+    document.getElementById('download-receipt-btn')?.classList.remove('hidden');
+    if (options.sendEmail) {
+      void sendBookingEmails(data);
+    }
+  }
+
+  document.getElementById('download-receipt-btn')?.addEventListener('click', () => {
+    if (lastConfirmedBooking) {
+      openPrintableReceipt(lastConfirmedBooking);
+    }
+  });
 
   bookingForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -971,25 +1200,28 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         paypalPayload,
         'Paso 2 · Una vez completado el pago en PayPal, pulsa aquí para enviar tus datos y referencia a Pepa.',
       );
+      setConfirmedBookingState(paypalPayload, { sendEmail: true });
     } else {
+      const directPayload: WhatsAppBookingPayload = {
+        ref,
+        name,
+        email,
+        phone,
+        birthdate,
+        serviceName: selectedService.name,
+        modality: selectedModality,
+        price: selectedService.price,
+        paymentLabel,
+        paymentStatusNote: `Reserva registrada (${paymentLabel}) · Ref ${ref}`,
+      };
       document.getElementById('confirmation-details')!.textContent =
         `Gracias, ${name}. Tu cita de ${selectedService.name} (${selectedModality}) ha quedado registrada. Te contactaremos por WhatsApp para acordar el día y la hora. Importe: ${selectedService.price} €. Método de pago seleccionado: ${paymentLabel}.`;
 
       showWhatsAppCta(
-        {
-          ref,
-          name,
-          email,
-          phone,
-          birthdate,
-          serviceName: selectedService.name,
-          modality: selectedModality,
-          price: selectedService.price,
-          paymentLabel,
-          paymentStatusNote: `Reserva registrada (${paymentLabel}) · Ref ${ref}`,
-        },
+        directPayload,
         'Pulsa aquí para enviar tu reserva directamente por WhatsApp y acordar el día y la hora.',
       );
+      setConfirmedBookingState(directPayload, { sendEmail: true });
     }
     document.getElementById('confirmation-ref')!.textContent = `Referencia de reserva: ${ref}`;
 
@@ -1000,6 +1232,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
   document.getElementById('new-booking-btn')?.addEventListener('click', () => {
     bookingForm.reset();
+    lastConfirmedBooking = null;
     try {
       localStorage.removeItem('pepa_pending_paypal');
     } catch {
@@ -1007,6 +1240,8 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     }
     document.getElementById('paypal-cta-wrapper')?.classList.add('hidden');
     document.getElementById('whatsapp-cta-wrapper')?.classList.add('hidden');
+    document.getElementById('download-receipt-btn')?.classList.add('hidden');
+    document.getElementById('email-status-note')?.classList.add('hidden');
     confirmationBox.classList.add('hidden');
     bookingForm.classList.remove('hidden');
     mobileStepHeader?.classList.remove('hidden');
@@ -1043,21 +1278,23 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     }
 
     const effectiveRef = pagoRef || pending.ref || 'Confirmado';
+    const redsysPayload: WhatsAppBookingPayload = {
+      ref: effectiveRef,
+      name: pending.name,
+      email: pending.email,
+      phone: pending.phone,
+      birthdate: pending.birthdate,
+      serviceName: pending.serviceName,
+      modality: pending.modality,
+      price: pending.price,
+      paymentLabel: pending.paymentLabel || 'Redsys TPV',
+      paymentStatusNote: `Pago autorizado correctamente en Redsys TPV · Ref ${effectiveRef}`,
+    };
     showWhatsAppCta(
-      {
-        ref: effectiveRef,
-        name: pending.name,
-        email: pending.email,
-        phone: pending.phone,
-        birthdate: pending.birthdate,
-        serviceName: pending.serviceName,
-        modality: pending.modality,
-        price: pending.price,
-        paymentLabel: pending.paymentLabel || 'Redsys TPV',
-        paymentStatusNote: `Pago autorizado correctamente en Redsys TPV · Ref ${effectiveRef}`,
-      },
+      redsysPayload,
       'Pulsa aquí para enviar tu comprobante de reserva por WhatsApp y acordar el día y la hora.',
     );
+    setConfirmedBookingState(redsysPayload, { sendEmail: true });
 
     bookingForm.classList.add('hidden');
     mobileStepHeader?.classList.add('hidden');
@@ -1087,6 +1324,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             saved,
             'Paso 2 · Si ya has completado el pago en PayPal, pulsa aquí para enviar tus datos y referencia a Pepa.',
           );
+          setConfirmedBookingState(saved, { sendEmail: false });
 
           bookingForm.classList.add('hidden');
           mobileStepHeader?.classList.add('hidden');
