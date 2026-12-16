@@ -4,6 +4,8 @@ import PaymentBadges from './PaymentBadges.astro';
 import {
   getEffectivePriceEur,
   formatLocalAmount,
+  PHONE_PREFIXES,
+  resolvePhonePrefixCountry,
   type CurrencyConfig,
   type LocalScheduleInfo,
 } from '../lib/geoPricing';
@@ -33,6 +35,7 @@ const {
   },
 } = Astro.props;
 
+const defaultPhoneCountryCode = resolvePhonePrefixCountry(pricingContext.countryCode);
 const upcomingWorkshops = pricingContext.isInternational ? [] : getUpcomingWorkshops();
 
 const initialService = SERVICES[0];
@@ -368,16 +371,35 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 </div>
                 <div>
                   <label for="client-phone" class="block text-xs font-medium text-verde/80 mb-1">Teléfono / WhatsApp *</label>
-                  <input
-                    id="client-phone"
-                    name="tel"
-                    type="tel"
-                    inputmode="tel"
-                    autocomplete="tel"
-                    required
-                    placeholder="600 000 000"
-                    class="w-full rounded-xl border border-cobre/30 bg-white/80 px-4 py-2.5 text-sm text-verde focus:border-verde focus:outline-none"
-                  />
+                  <div class="flex gap-2">
+                    <select
+                      id="client-phone-prefix"
+                      name="tel-country-code"
+                      aria-label="Prefijo telefónico del país"
+                      autocomplete="tel-country-code"
+                      class="shrink-0 w-[6.75rem] sm:w-[7.5rem] rounded-xl border border-cobre/30 bg-white/80 px-2.5 py-2.5 text-sm text-verde focus:border-verde focus:outline-none"
+                    >
+                      {PHONE_PREFIXES.map((item) => (
+                        <option
+                          value={item.prefix}
+                          data-country={item.code}
+                          selected={item.code === defaultPhoneCountryCode}
+                        >
+                          {item.flag} {item.prefix} · {item.name}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      id="client-phone"
+                      name="phone"
+                      type="tel"
+                      inputmode="tel"
+                      autocomplete="tel-national"
+                      required
+                      placeholder={pricingContext.isSpain ? '600 000 000' : 'Número sin prefijo'}
+                      class="min-w-0 flex-1 rounded-xl border border-cobre/30 bg-white/80 px-4 py-2.5 text-sm text-verde focus:border-verde focus:outline-none"
+                    />
+                  </div>
                 </div>
                 <div id="birthdate-wrapper">
                   <label for="client-birthdate" class="block text-xs font-medium text-verde/80 mb-1">
@@ -714,6 +736,52 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   const advanceNotice = document.getElementById('advance-notice')!;
   const bookingForm = document.getElementById('booking-form') as HTMLFormElement;
   const confirmationBox = document.getElementById('booking-confirmation')!;
+
+  const CLIENT_STORAGE_KEY = 'pepa_booking_client';
+  const CLIENT_FIELD_MAP = [
+    { id: 'client-name', key: 'name' },
+    { id: 'client-email', key: 'email' },
+    { id: 'client-phone', key: 'phone' },
+    { id: 'client-birthdate', key: 'birthdate' },
+  ] as const;
+
+  function saveClientData() {
+    try {
+      const payload: Record<string, string> = {};
+      for (const { id, key } of CLIENT_FIELD_MAP) {
+        const el = document.getElementById(id) as HTMLInputElement | null;
+        if (el?.value.trim()) payload[key] = el.value.trim();
+      }
+      if (Object.keys(payload).length > 0) {
+        localStorage.setItem(CLIENT_STORAGE_KEY, JSON.stringify(payload));
+      }
+    } catch {
+      // Ignore storage errors in private browsing
+    }
+  }
+
+  function restoreSavedClientData() {
+    try {
+      const raw = localStorage.getItem(CLIENT_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as Record<string, string>;
+      for (const { id, key } of CLIENT_FIELD_MAP) {
+        const el = document.getElementById(id) as HTMLInputElement | null;
+        if (el && !el.value && typeof saved[key] === 'string' && saved[key]) {
+          el.value = saved[key];
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  for (const { id } of CLIENT_FIELD_MAP) {
+    const el = document.getElementById(id) as HTMLInputElement | null;
+    el?.addEventListener('input', saveClientData);
+    el?.addEventListener('change', saveClientData);
+  }
+  restoreSavedClientData();
 
   function getPaymentLabel(code: string): string {
     if (code === 'bizum') return 'Bizum';
@@ -1203,11 +1271,22 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     }
   });
 
+  function getFullPhoneNumber(): string {
+    const rawPhone = (document.getElementById('client-phone') as HTMLInputElement).value.trim();
+    if (!rawPhone) return '';
+    if (rawPhone.startsWith('+') || rawPhone.startsWith('00')) {
+      return rawPhone;
+    }
+    const prefixSelect = document.getElementById('client-phone-prefix') as HTMLSelectElement | null;
+    const prefix = prefixSelect?.value?.trim() || '+34';
+    return `${prefix} ${rawPhone}`;
+  }
+
   bookingForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = (document.getElementById('client-name') as HTMLInputElement).value.trim();
     const email = (document.getElementById('client-email') as HTMLInputElement).value.trim();
-    const phone = (document.getElementById('client-phone') as HTMLInputElement).value.trim();
+    const phone = getFullPhoneNumber();
     const birthdate = selectedService.requiresBirth ? birthdateInput.value : '';
     const paymentLabel = getPaymentLabel(selectedPayment);
     const submitBtn = bookingForm.querySelector('button[type="submit"]') as HTMLButtonElement | null;
@@ -1362,6 +1441,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
   document.getElementById('new-booking-btn')?.addEventListener('click', () => {
     bookingForm.reset();
+    restoreSavedClientData();
     lastConfirmedBooking = null;
     try {
       localStorage.removeItem('pepa_pending_paypal');
