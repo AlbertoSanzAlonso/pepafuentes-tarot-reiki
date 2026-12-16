@@ -1,6 +1,7 @@
 ---
 import { SERVICES, getUpcomingWorkshops } from '../data/catalog';
 import PaymentBadges from './PaymentBadges.astro';
+import StepWatermark from './StepWatermark.astro';
 import {
   getEffectivePriceEur,
   formatLocalAmount,
@@ -107,7 +108,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       >
         <div
           id="reservar-formulario"
-          class="booking-modal-card modal-scrollbar scroll-mt-24 bg-crema rounded-3xl shadow-xl border border-cobre/20 overflow-hidden relative"
+          class="booking-modal-card modal-scrollbar scroll-mt-24 bg-crema rounded-3xl shadow-xl border border-cobre/20 overflow-hidden relative lg:h-[600px]"
         >
           <button
             id="booking-modal-close"
@@ -117,11 +118,27 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           >
             ✕
           </button>
-          <div class="grid grid-cols-1 lg:grid-cols-12">
+          <div class="grid grid-cols-1 lg:grid-cols-12 lg:h-full">
         <!-- Left: Interactive Form -->
-        <div class="lg:col-span-8 p-4 sm:p-10 flex flex-col">
+        <div class="lg:col-span-8 p-4 sm:p-10 flex flex-col relative">
+          <!-- Fixed centered logo watermark (desktop) -->
+          <div
+            aria-hidden="true"
+            class="hidden lg:flex absolute inset-0 z-0 items-center justify-center pointer-events-none select-none overflow-hidden"
+          >
+            <img
+              src="/images/logo-pepa-fuentes.webp"
+              srcset="/images/logo-pepa-fuentes-256w.webp 256w, /images/logo-pepa-fuentes.webp 640w"
+              sizes="320px"
+              width="640"
+              height="640"
+              decoding="async"
+              alt=""
+              class="w-72 h-72 xl:w-80 xl:h-80 object-contain opacity-[0.20]"
+            />
+          </div>
           <!-- Step Indicator -->
-          <div id="mobile-step-header" class="mb-4 sm:mb-6">
+          <div id="mobile-step-header" class="mb-4 sm:mb-6 relative z-10">
             <div class="flex items-center justify-between gap-2 mb-2">
               <span id="mobile-step-label" class="text-[11px] font-bold uppercase tracking-[0.2em] text-cobre">
                 <span class="lg:hidden">I de V · Servicio</span>
@@ -139,11 +156,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             </div>
           </div>
 
-          <form id="booking-form" autocomplete="on" class="grid grid-cols-1 grid-rows-[1fr] flex-1">
+          <form id="booking-form" autocomplete="on" class="grid grid-cols-1 grid-rows-[1fr] flex-1 relative z-10">
             <!-- 1. Service Selection -->
             <div
               data-step="1"
-              class="booking-step col-start-1 row-start-1 flex flex-col justify-between opacity-100 pointer-events-auto z-10 rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+              class="booking-step isolate col-start-1 row-start-1 flex flex-col justify-between opacity-100 pointer-events-auto z-10 rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
             >
               <div>
                 <p class="block text-xs font-bold uppercase tracking-wider text-cobre mb-2.5 sm:mb-3">
@@ -182,11 +199,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                         data-modalities={JSON.stringify(service.modalities)}
                         data-requires-birth={service.requiresBirthDate ? 'true' : 'false'}
                         data-name={service.name}
-                        class={`service-btn flex flex-col justify-between h-full text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
-                          idx === 0
-                            ? 'border-verde bg-verde text-crema shadow-md'
-                            : 'border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre'
-                        }`}
+                        class="service-btn flex flex-col justify-between h-full text-left p-4 rounded-2xl border-2 transition-all cursor-pointer border-cobre/20 bg-crema-dark/40 text-verde hover:border-cobre"
                       >
                         <div class="flex items-center justify-between gap-2 mb-1 w-full">
                           <span class="font-serif text-lg font-semibold leading-tight">{service.name.split('·')[0].trim()}</span>
@@ -219,6 +232,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                   )}
                 </div>
               </div>
+              <StepWatermark />
               <div class="hidden lg:flex mt-4 sm:mt-6 justify-end">
                 <button
                   type="button"
@@ -234,7 +248,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <!-- 2. Modality or Workshop Selection -->
             <div
               data-step="2"
-              class="booking-step col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+              class="booking-step isolate col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
             >
               <div>
                 <div id="modality-step-content">
@@ -309,6 +323,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                   </div>
                 )}
               </div>
+              <StepWatermark />
               <div class="mt-4 sm:mt-6 flex items-center justify-between gap-3">
                 <button
                   type="button"
@@ -332,7 +347,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <!-- 3. Client Details -->
             <div
               data-step="3"
-              class="booking-step col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+              class="booking-step isolate col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
             >
               <div class="space-y-3 sm:space-y-4">
                 <p class="block text-xs font-bold uppercase tracking-wider text-cobre">
@@ -459,6 +474,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 </div>
               </div>
               </div>
+              <StepWatermark />
               <div class="pt-3 sm:pt-5 flex items-center justify-between gap-3">
                 <button
                   type="button"
@@ -482,7 +498,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <!-- 4. Payment Method (and desktop Confirm) -->
             <div
               data-step="4"
-              class="booking-step col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
+              class="booking-step isolate col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none"
             >
               <div class="space-y-4 lg:space-y-6">
               <div class="space-y-2.5 sm:space-y-3">
@@ -569,7 +585,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 </span>
               </label>
               </div>
-
+              <StepWatermark />
               <div class="space-y-2.5 sm:space-y-3 mt-4 lg:mt-6">
                 <button
                   type="submit"
@@ -601,7 +617,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <!-- 5. Mobile Summary & Pay -->
             <div
               data-step="5"
-              class="booking-step lg:hidden col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative"
+              class="booking-step isolate lg:hidden col-start-1 row-start-1 flex flex-col justify-between invisible opacity-0 pointer-events-none rounded-2xl border border-dorado/45 bg-crema p-4 sm:p-5 shadow-md relative"
             >
               <div class="space-y-4">
                 <div class="relative overflow-hidden rounded-2xl bg-verde text-crema p-6 flex flex-col justify-between">
@@ -664,7 +680,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                   </span>
                 </label>
               </div>
-
+              <StepWatermark />
               <div class="space-y-2.5 mt-4">
                 <button
                   type="submit"
@@ -751,20 +767,20 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         </div>
 
         <!-- Right: Summary Card -->
-        <div id="booking-summary-card" class="hidden lg:flex lg:col-span-4 relative overflow-hidden bg-verde text-crema p-6 sm:p-8 flex-col justify-between">
+        <div id="booking-summary-card" class="hidden lg:flex lg:col-span-4 lg:h-full relative overflow-hidden bg-verde text-crema p-6 sm:p-8 flex-col justify-between">
           <div class="absolute inset-0 flower-of-life-pattern opacity-[0.07] pointer-events-none select-none" aria-hidden="true"></div>
           <div class="relative z-10">
             <span class="text-[11px] uppercase tracking-[0.2em] text-dorado font-semibold">Resumen de tu cita</span>
-            <p class="font-serif text-2xl font-semibold mt-2 mb-6" id="summary-service">Tarot · Consulta de 1 hora</p>
+            <p class="font-serif text-2xl font-semibold leading-snug mt-2 mb-6 min-h-[5.75rem] line-clamp-3" id="summary-service">Elige un servicio</p>
 
             <dl class="space-y-4 text-sm border-t border-crema/15 pt-5">
               <div class="flex justify-between items-start gap-4">
                 <dt class="text-crema/70 shrink-0">Modalidad</dt>
-                <dd class="font-medium text-right" id="summary-modality">Online (Zoom / Videollamada)</dd>
+                <dd class="font-medium text-right" id="summary-modality">—</dd>
               </div>
               <div class="flex justify-between items-start gap-4">
                 <dt class="text-crema/70 shrink-0">Duración</dt>
-                <dd class="font-medium text-right" id="summary-duration">60 minutos</dd>
+                <dd class="font-medium text-right min-h-[2.5rem] line-clamp-2" id="summary-duration">—</dd>
               </div>
               <div class="flex justify-between items-start gap-4">
                 <dt class="text-crema/70 shrink-0">Día y hora</dt>
@@ -780,11 +796,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           <div class="relative z-10 mt-8 pt-6 border-t border-crema/15">
             <div class="flex items-baseline justify-between mb-1 gap-2">
               <span class="text-crema/80 text-sm">Total a pagar</span>
-              <span class="font-serif text-3xl sm:text-4xl font-semibold text-dorado text-right"><span id="summary-price">{initialDisplayPrice}</span></span>
+              <span class="font-serif text-3xl sm:text-4xl font-semibold text-dorado text-right"><span id="summary-price">—</span></span>
             </div>
-            <p id="summary-approx-local" class={`text-xs text-dorado/90 text-right mb-2 ${initialLocalAmount ? '' : 'hidden'}`}>
-              {initialLocalAmount ? 'Solo online' : ''}
-            </p>
+            <p id="summary-approx-local" class="text-xs text-dorado/90 text-right mb-2 hidden"></p>
             {pricingContext.taxNotice && (
               <p class="text-[11px] text-crema/75 leading-snug mb-2">
                 * {pricingContext.taxNotice}
@@ -863,6 +877,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     workshopHour: firstBtn?.dataset.workshopHour || '',
     workshopDateISO: firstBtn?.dataset.workshopDateIso || '',
   };
+  let hasSelectedService = false;
   let selectedModality = 'online';
   let selectedPayment = pricingContext.isInternational ? 'tarjeta' : 'bizum';
 
@@ -1035,12 +1050,13 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     selectedService.price = activePrice;
 
     const modalityText = selectedService.isWorkshop
-      ? 'Presencial · Viveros de Empresas, Sala 9'
+      ? 'Presencial'
       : selectedModality === 'online'
-        ? 'Online (Zoom / Videollamada)'
-        : 'Presencial (Viveros de Empresas o Cuesta del Palmar)';
+        ? 'Online'
+        : 'Presencial';
+    const isPendingWorkshop = selectedService.isWorkshop && !selectedService.workshopTitle;
     const durationText = selectedService.isWorkshop
-      ? selectedService.workshopTime || 'Taller presencial'
+      ? selectedService.workshopTime || '—'
       : `${selectedService.duration} minutos`;
     const paymentText = getPaymentLabel(selectedPayment);
 
@@ -1059,13 +1075,14 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     if (mobilePaymentEl) mobilePaymentEl.textContent = paymentText;
 
     const showLocal =
+      !isPendingWorkshop &&
       pricingContext.isInternational &&
       pricingContext.currency &&
       selectedModality === 'online' &&
       selectedService.id.startsWith('tarot-');
 
     const localStr = showLocal ? formatApproxLocal(activePrice) : '';
-    const displayPrice = localStr || `${activePrice} €`;
+    const displayPrice = isPendingWorkshop ? '—' : localStr || `${activePrice} €`;
 
     document.getElementById('summary-price')!.textContent = displayPrice;
     document.getElementById('btn-price')!.textContent = displayPrice;
@@ -1188,6 +1205,15 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   });
 
   function validateStep(step: number): boolean {
+    if (step === 1 && !hasSelectedService) {
+      firstBtn?.focus();
+      return false;
+    }
+    if (step === 2 && selectedService.isWorkshop && !selectedService.workshopTitle) {
+      const firstWs = document.querySelector('.service-btn[data-is-workshop="true"]') as HTMLElement | null;
+      firstWs?.focus();
+      return false;
+    }
     if (step === 3) {
       const ids = ['client-name', 'client-email', 'client-phone'];
       for (const id of ids) {
@@ -1273,13 +1299,33 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   });
 
   workshopsCategoryBtn?.addEventListener('click', (e) => {
-    if (!selectedService.isWorkshop) {
-      const firstWorkshopBtn = document.querySelector('.service-btn[data-is-workshop="true"]') as HTMLElement | null;
-      firstWorkshopBtn?.click();
-    } else {
-      syncStep2Mode(true);
-    }
-    if (e.isTrusted) {
+    hasSelectedService = true;
+    serviceBtns.forEach((b) => {
+      const isWs = (b as HTMLElement).dataset.isWorkshop === 'true';
+      b.className = `${isWs ? BASE_WORKSHOP_CLASS : BASE_SERVICE_CLASS} ${INACTIVE_BTN_COLORS}`;
+    });
+    selectedService = {
+      id: 'talleres',
+      name: 'Talleres 2027',
+      duration: 0,
+      price: 0,
+      priceOnline: 0,
+      pricePresencial: 0,
+      modalities: ['presencial'],
+      requiresBirth: false,
+      isWorkshop: true,
+      workshopTime: '',
+      workshopTitle: '',
+      workshopDate: '',
+      workshopHour: '',
+      workshopDateISO: '',
+    };
+    selectedModality = 'presencial';
+    birthdateWrapper.classList.add('hidden');
+    syncBirthdateRequired();
+    syncStep2Mode(true);
+    updateSummary();
+    if (e.isTrusted && bookingMobileMq.matches) {
       window.setTimeout(() => {
         goToStep(2);
         openBookingModalIfMobile();
@@ -1291,6 +1337,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   serviceBtns.forEach((btn) => {
     btn.addEventListener('click', (e) => {
       const el = btn as HTMLElement;
+      hasSelectedService = true;
       serviceBtns.forEach((b) => {
         const isWs = (b as HTMLElement).dataset.isWorkshop === 'true';
         b.className = `${isWs ? BASE_WORKSHOP_CLASS : BASE_SERVICE_CLASS} ${INACTIVE_BTN_COLORS}`;
@@ -1340,7 +1387,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
       updateSummary();
 
-      if (e.isTrusted) {
+      if (e.isTrusted && bookingMobileMq.matches) {
         window.setTimeout(() => {
           goToStep(selectedService.isWorkshop ? 3 : 2);
           openBookingModalIfMobile();
@@ -1379,7 +1426,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       const el = btn as HTMLButtonElement;
       if (el.disabled) return;
       selectModality(el.dataset.modality!);
-      if (e.isTrusted) {
+      if (e.isTrusted && bookingMobileMq.matches) {
         window.setTimeout(() => goToStep(3), 200);
       }
     });
@@ -1812,6 +1859,19 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     confirmationBox.classList.add('hidden');
     bookingForm.classList.remove('hidden');
     mobileStepHeader?.classList.remove('hidden');
+    hasSelectedService = false;
+    serviceBtns.forEach((b) => {
+      const isWs = (b as HTMLElement).dataset.isWorkshop === 'true';
+      b.className = `${isWs ? BASE_WORKSHOP_CLASS : BASE_SERVICE_CLASS} ${INACTIVE_BTN_COLORS}`;
+    });
+    if (workshopsCategoryBtn) {
+      workshopsCategoryBtn.className = `${BASE_CATEGORY_CLASS} ${INACTIVE_BTN_COLORS}`;
+    }
+    document.getElementById('summary-service')!.textContent = 'Elige un servicio';
+    document.getElementById('summary-modality')!.textContent = '—';
+    document.getElementById('summary-duration')!.textContent = '—';
+    document.getElementById('summary-price')!.textContent = '—';
+    document.getElementById('summary-approx-local')?.classList.add('hidden');
     goToStep(1);
   });
 
