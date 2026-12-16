@@ -88,12 +88,11 @@ function buildCalendarUrl(siteOrigin: string, data: NormalizedBooking): string {
 }
 
 function buildEmailHeader(siteOrigin: string, eyebrow: string, title: string): string {
-  const watermarkUrl = `${siteOrigin}/images/watermarks/geometria-sagrada-640w.webp`;
   const logoUrl = `${siteOrigin}/images/logo-pepa-fuentes-192w.webp`;
 
   return `
-    <div style="background-color:#284231; background-image:linear-gradient(135deg, rgba(40,66,49,0.91), rgba(26,45,33,0.96)), url('${watermarkUrl}'); background-size:cover; background-position:center; color:#FBF5E8; padding:30px 28px 26px; text-align:center; border-bottom:3px solid #D4AF37;">
-      <img src="${logoUrl}" alt="Pepa Fuentes" width="80" height="80" style="display:block; margin:0 auto 14px; width:80px; height:80px; border-radius:999px; border:2px solid rgba(212,175,55,0.55); background:rgba(251,245,232,0.08); padding:4px;" />
+    <div style="background-color:#284231; background-image:linear-gradient(160deg, #2e4d39 0%, #1d3225 100%); color:#FBF5E8; padding:32px 28px 26px; text-align:center; border-bottom:3px solid #D4AF37;">
+      <img src="${logoUrl}" alt="Pepa Fuentes" width="82" height="82" style="display:block; margin:0 auto 14px; width:82px; height:82px; border-radius:999px; border:2px solid rgba(212,175,55,0.65); background:rgba(251,245,232,0.06); padding:4px;" />
       <p style="margin:0; font-size:11px; letter-spacing:2.4px; text-transform:uppercase; color:#D4AF37; font-family:Arial,sans-serif; font-weight:700;">
         ${escapeHtml(eyebrow)}
       </p>
