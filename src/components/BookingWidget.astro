@@ -96,11 +96,25 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       <PaymentBadges variant="light" isInternational={pricingContext.isInternational} class="justify-center mt-5" />
     </div>
 
-    <div
-      id="reservar-formulario"
-      class="scroll-mt-24 bg-crema rounded-3xl shadow-xl border border-cobre/20 overflow-hidden"
-    >
-      <div class="grid grid-cols-1 lg:grid-cols-12">
+    <div id="booking-modal-slot">
+      <div
+        id="booking-modal-backdrop"
+        class="booking-modal-backdrop"
+        role="presentation"
+      >
+        <div
+          id="reservar-formulario"
+          class="booking-modal-card modal-scrollbar scroll-mt-24 bg-crema rounded-3xl shadow-xl border border-cobre/20 overflow-hidden relative"
+        >
+          <button
+            id="booking-modal-close"
+            type="button"
+            aria-label="Cerrar reserva"
+            class="hidden lg:hidden absolute top-3.5 right-3.5 z-30 w-9 h-9 rounded-full bg-crema/95 border border-cobre/30 hover:border-verde text-verde/75 hover:text-verde flex items-center justify-center transition-colors shadow-sm cursor-pointer"
+          >
+            ✕
+          </button>
+          <div class="grid grid-cols-1 lg:grid-cols-12">
         <!-- Left: Interactive Form -->
         <div class="lg:col-span-8 p-4 sm:p-10">
           <!-- Step Indicator -->
@@ -630,6 +644,8 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         </div>
       </div>
     </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -831,11 +847,56 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     return true;
   }
 
+  const bookingModalSlot = document.getElementById('booking-modal-slot');
+  const bookingModalBackdrop = document.getElementById('booking-modal-backdrop');
+  const bookingModalCard = document.getElementById('reservar-formulario');
+  const bookingModalCloseBtn = document.getElementById('booking-modal-close');
+  const bookingMobileMq = window.matchMedia('(max-width: 1023px)');
+
+  function openBookingModalIfMobile() {
+    if (!bookingMobileMq.matches || !bookingModalBackdrop) return;
+    if (bookingModalSlot && !bookingModalBackdrop.classList.contains('is-open')) {
+      bookingModalSlot.style.minHeight = `${bookingModalSlot.offsetHeight}px`;
+    }
+    bookingModalBackdrop.classList.add('is-open');
+    bookingModalCloseBtn?.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    if (bookingModalCard) bookingModalCard.scrollTop = 0;
+  }
+
+  function closeBookingModal() {
+    if (!bookingModalBackdrop?.classList.contains('is-open')) return;
+    bookingModalBackdrop.classList.remove('is-open');
+    bookingModalCloseBtn?.classList.add('hidden');
+    if (bookingModalSlot) bookingModalSlot.style.minHeight = '';
+    document.body.style.overflow = '';
+    if (!bookingForm.classList.contains('hidden')) {
+      goToStep(1);
+    }
+  }
+
+  bookingModalCloseBtn?.addEventListener('click', closeBookingModal);
+  bookingModalBackdrop?.addEventListener('click', (e) => {
+    if (e.target === bookingModalBackdrop) closeBookingModal();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeBookingModal();
+  });
+  bookingMobileMq.addEventListener?.('change', (e) => {
+    if (!e.matches) closeBookingModal();
+  });
+
   document.querySelectorAll<HTMLButtonElement>('.booking-next-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const next = Number(btn.dataset.nextStep || 1);
       if (!validateStep(currentMobileStep)) return;
       goToStep(next);
+      if (next === 2) {
+        openBookingModalIfMobile();
+      }
+      if (bookingModalBackdrop?.classList.contains('is-open') && bookingModalCard) {
+        bookingModalCard.scrollTop = 0;
+      }
     });
   });
 
@@ -843,6 +904,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     btn.addEventListener('click', () => {
       const prev = Number(btn.dataset.prevStep || 1);
       goToStep(prev);
+      if (bookingModalBackdrop?.classList.contains('is-open') && bookingModalCard) {
+        bookingModalCard.scrollTop = 0;
+      }
     });
   });
 
@@ -854,7 +918,10 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       syncStep2Mode(true);
     }
     if (e.isTrusted) {
-      window.setTimeout(() => goToStep(2), 200);
+      window.setTimeout(() => {
+        goToStep(2);
+        openBookingModalIfMobile();
+      }, 200);
     }
   });
 
@@ -913,7 +980,10 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       updateSummary();
 
       if (e.isTrusted) {
-        window.setTimeout(() => goToStep(selectedService.isWorkshop ? 3 : 2), 200);
+        window.setTimeout(() => {
+          goToStep(selectedService.isWorkshop ? 3 : 2);
+          openBookingModalIfMobile();
+        }, 200);
       }
     });
   });
@@ -1311,8 +1381,14 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   window.addEventListener('pepa:select-service', (e) => {
     const serviceId = (e as CustomEvent<string>).detail;
     const targetBtn = document.querySelector(`.service-btn[data-service-id="${serviceId}"]`) as HTMLElement | null;
+    if (bookingForm.classList.contains('hidden')) {
+      confirmationBox.classList.add('hidden');
+      bookingForm.classList.remove('hidden');
+      mobileStepHeader?.classList.remove('hidden');
+    }
     targetBtn?.click();
     goToStep(selectedService.isWorkshop ? 3 : 2);
+    openBookingModalIfMobile();
   });
 
   const urlParams = new URLSearchParams(window.location.search);

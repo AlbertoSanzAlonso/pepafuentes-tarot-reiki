@@ -1206,17 +1206,11 @@ const pricingContext = {
   document.querySelectorAll<HTMLAnchorElement>('.service-select-trigger').forEach((link) => {
     link.addEventListener('click', (e) => {
       const serviceId = link.dataset.selectService;
+      if (window.matchMedia('(max-width: 1023px)').matches) {
+        e.preventDefault();
+      }
       if (serviceId) {
         window.dispatchEvent(new CustomEvent('pepa:select-service', { detail: serviceId }));
-      }
-      if (window.matchMedia('(max-width: 1023px)').matches) {
-        const bookingFormCard = document.getElementById('reservar-formulario');
-        if (bookingFormCard) {
-          e.preventDefault();
-          requestAnimationFrame(() => {
-            bookingFormCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          });
-        }
       }
     });
   });
@@ -1379,7 +1373,9 @@ const pricingContext = {
 
   function closeWorkshopModal() {
     workshopModal?.classList.remove('is-open');
-    document.body.style.overflow = '';
+    if (!document.getElementById('booking-modal-backdrop')?.classList.contains('is-open')) {
+      document.body.style.overflow = '';
+    }
   }
 
   document.querySelectorAll<HTMLButtonElement>('.workshop-trigger').forEach((trigger) => {
