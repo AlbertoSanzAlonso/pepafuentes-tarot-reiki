@@ -88,15 +88,12 @@ const calendarHref = isWorkshop
         max-width: 680px;
         margin: 0 auto 18px;
         display: flex;
-        justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-        gap: 12px;
-      }
-      .actions-right {
-        display: flex;
         gap: 10px;
-        flex-wrap: wrap;
+      }
+      .btn-back {
+        margin-right: auto;
       }
       .btn {
         display: inline-flex;
@@ -251,19 +248,25 @@ const calendarHref = isWorkshop
           padding: 16px 12px 28px;
         }
         .actions {
-          flex-direction: column;
-          align-items: stretch;
-          gap: 10px;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
           margin-bottom: 14px;
         }
-        .actions-right {
-          flex-direction: column;
-          gap: 10px;
+        .btn-back {
+          margin-right: 0;
+        }
+        .actions:not(:has(.btn-cal)) .btn-back {
+          grid-column: 1 / -1;
+        }
+        .btn-print {
+          grid-column: 1 / -1;
         }
         .btn {
           width: 100%;
-          padding: 12px 18px;
-          font-size: 14px;
+          min-width: 0;
+          padding: 11px 10px;
+          font-size: 13px;
         }
         .card {
           border-radius: 16px;
@@ -336,17 +339,15 @@ const calendarHref = isWorkshop
   </head>
   <body>
     <div class="actions">
-      <a href="/" class="btn btn-outline">← Volver a la web</a>
-      <div class="actions-right">
-        {
-          calendarHref && (
-            <a href={calendarHref} class="btn btn-outline">
-              Añadir al calendario
-            </a>
-          )
-        }
-        <button type="button" class="btn" id="print-btn">Guardar PDF / Imprimir</button>
-      </div>
+      <a href="/" class="btn btn-outline btn-back">← Volver a la web</a>
+      {
+        calendarHref && (
+          <a href={calendarHref} class="btn btn-outline btn-cal">
+            Añadir al calendario
+          </a>
+        )
+      }
+      <button type="button" class="btn btn-print" id="print-btn">Guardar PDF / Imprimir</button>
     </div>
 
     <div class="card">
