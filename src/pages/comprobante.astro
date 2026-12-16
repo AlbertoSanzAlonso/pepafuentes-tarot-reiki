@@ -24,7 +24,6 @@ const modalityLabel =
       : modalityRaw || 'Por confirmar';
 
 const priceText = price ? `${price} €` : 'Consultar';
-const autoPrint = url.searchParams.get('print') === '1';
 
 const isWorkshop = url.searchParams.get('isWorkshop') === '1';
 const workshopTitle = url.searchParams.get('workshopTitle') || serviceName;
@@ -57,7 +56,7 @@ const calendarHref = isWorkshop
     <style>
       @page {
         size: A4;
-        margin: 14mm;
+        margin: 0;
       }
       * {
         box-sizing: border-box;
@@ -227,7 +226,7 @@ const calendarHref = isWorkshop
       @media print {
         body {
           background: #ffffff;
-          padding: 0;
+          padding: 14mm;
         }
         .actions {
           display: none !important;
@@ -362,15 +361,10 @@ const calendarHref = isWorkshop
       </div>
     </div>
 
-    <script define:vars={{ autoPrint }}>
+    <script>
       document.getElementById('print-btn')?.addEventListener('click', () => {
         window.print();
       });
-      if (autoPrint) {
-        window.addEventListener('load', () => {
-          setTimeout(() => window.print(), 300);
-        });
-      }
     </script>
   </body>
 </html>
