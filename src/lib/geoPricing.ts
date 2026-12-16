@@ -207,3 +207,63 @@ export function getLocalScheduleForTimeZone(
     timeZone: targetTimeZone,
   };
 }
+
+export interface PhonePrefixOption {
+  code: string;
+  name: string;
+  prefix: string;
+  flag: string;
+}
+
+export const PHONE_PREFIXES: PhonePrefixOption[] = [
+  { code: 'ES', name: 'España', prefix: '+34', flag: '🇪🇸' },
+  { code: 'AR', name: 'Argentina', prefix: '+54', flag: '🇦🇷' },
+  { code: 'MX', name: 'México', prefix: '+52', flag: '🇲🇽' },
+  { code: 'CO', name: 'Colombia', prefix: '+57', flag: '🇨🇴' },
+  { code: 'PE', name: 'Perú', prefix: '+51', flag: '🇵🇪' },
+  { code: 'CL', name: 'Chile', prefix: '+56', flag: '🇨🇱' },
+  { code: 'UY', name: 'Uruguay', prefix: '+598', flag: '🇺🇾' },
+  { code: 'US', name: 'Estados Unidos', prefix: '+1', flag: '🇺🇸' },
+  { code: 'EC', name: 'Ecuador', prefix: '+593', flag: '🇪🇨' },
+  { code: 'BO', name: 'Bolivia', prefix: '+591', flag: '🇧🇴' },
+  { code: 'PY', name: 'Paraguay', prefix: '+595', flag: '🇵🇾' },
+  { code: 'VE', name: 'Venezuela', prefix: '+58', flag: '🇻🇪' },
+  { code: 'CR', name: 'Costa Rica', prefix: '+506', flag: '🇨🇷' },
+  { code: 'PA', name: 'Panamá', prefix: '+507', flag: '🇵🇦' },
+  { code: 'DO', name: 'República Dominicana', prefix: '+1', flag: '🇩🇴' },
+  { code: 'GT', name: 'Guatemala', prefix: '+502', flag: '🇬🇹' },
+  { code: 'HN', name: 'Honduras', prefix: '+504', flag: '🇭🇳' },
+  { code: 'SV', name: 'El Salvador', prefix: '+503', flag: '🇸🇻' },
+  { code: 'NI', name: 'Nicaragua', prefix: '+505', flag: '🇳🇮' },
+  { code: 'PR', name: 'Puerto Rico', prefix: '+1', flag: '🇵🇷' },
+  { code: 'CU', name: 'Cuba', prefix: '+53', flag: '🇨🇺' },
+  { code: 'PT', name: 'Portugal', prefix: '+351', flag: '🇵🇹' },
+  { code: 'FR', name: 'Francia', prefix: '+33', flag: '🇫🇷' },
+  { code: 'GB', name: 'Reino Unido', prefix: '+44', flag: '🇬🇧' },
+  { code: 'DE', name: 'Alemania', prefix: '+49', flag: '🇩🇪' },
+  { code: 'IT', name: 'Italia', prefix: '+39', flag: '🇮🇹' },
+  { code: 'CH', name: 'Suiza', prefix: '+41', flag: '🇨🇭' },
+  { code: 'BE', name: 'Bélgica', prefix: '+32', flag: '🇧🇪' },
+  { code: 'NL', name: 'Países Bajos', prefix: '+31', flag: '🇳🇱' },
+  { code: 'IE', name: 'Irlanda', prefix: '+353', flag: '🇮🇪' },
+  { code: 'AT', name: 'Austria', prefix: '+43', flag: '🇦🇹' },
+  { code: 'SE', name: 'Suecia', prefix: '+46', flag: '🇸🇪' },
+  { code: 'NO', name: 'Noruega', prefix: '+47', flag: '🇳🇴' },
+  { code: 'DK', name: 'Dinamarca', prefix: '+45', flag: '🇩🇰' },
+  { code: 'PL', name: 'Polonia', prefix: '+48', flag: '🇵🇱' },
+  { code: 'RO', name: 'Rumanía', prefix: '+40', flag: '🇷🇴' },
+  { code: 'BR', name: 'Brasil', prefix: '+55', flag: '🇧🇷' },
+  { code: 'CA', name: 'Canadá', prefix: '+1', flag: '🇨🇦' },
+  { code: 'AU', name: 'Australia', prefix: '+61', flag: '🇦🇺' },
+];
+
+/**
+ * Resolves the default country code for the phone prefix selector based on
+ * the visitor's detected ISO country code, falling back to 'ES'.
+ */
+export function resolvePhonePrefixCountry(rawCountryCode?: string | null): string {
+  const normalized = (rawCountryCode || 'ES').trim().toUpperCase();
+  const match = PHONE_PREFIXES.find((entry) => entry.code === normalized);
+  return match ? match.code : 'ES';
+}
+
