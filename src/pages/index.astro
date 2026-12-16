@@ -243,12 +243,11 @@ const structuredData = {
       sizes="100vw"
       width="1600"
       height="1200"
+      fetchpriority="high"
       decoding="async"
       alt=""
       aria-hidden="true"
-      style="opacity: 0; transition: opacity 350ms ease-out;"
-      onload="this.style.opacity='0.12'"
-      class="absolute inset-0 w-full h-full object-cover object-top mix-blend-luminosity pointer-events-none select-none"
+      class="absolute inset-0 w-full h-full object-cover object-top opacity-[0.12] mix-blend-luminosity pointer-events-none select-none"
     />
     <div
       aria-hidden="true"
@@ -304,21 +303,15 @@ const structuredData = {
           fetchpriority="high"
           decoding="sync"
           alt=""
-          style="opacity: 0; transition: opacity 350ms ease-out;"
-          onload="this.style.opacity='0.34'"
-          class="relative w-full h-full object-cover object-top"
+          class="relative w-full h-full object-cover object-top opacity-[0.34]"
         />
       </div>
     </div>
 
     <script is:inline>
       (function () {
-        var bg = document.getElementById('hero-watermark');
-        if (bg && bg.complete) bg.style.opacity = '0.12';
         var pepa = document.getElementById('hero-watermark-pepa');
         if (pepa && pepa.complete) pepa.classList.add('is-loaded');
-        var pepaMobile = document.getElementById('hero-watermark-pepa-mobile');
-        if (pepaMobile && pepaMobile.complete) pepaMobile.style.opacity = '0.34';
       })();
     </script>
     <div class="absolute inset-0 opacity-10 pointer-events-none">
@@ -481,8 +474,8 @@ const structuredData = {
                     />
                   )}
                   <img
-                    src="/images/marco-carta-640w.webp"
-                    srcset="/images/marco-carta-640w.webp 640w, /images/marco-carta.webp 960w"
+                    src="/images/marco-carta-400w.webp"
+                    srcset="/images/marco-carta-400w.webp 400w, /images/marco-carta-640w.webp 640w, /images/marco-carta.webp 960w"
                     sizes="(min-width: 1024px) 360px, (min-width: 768px) 390px, 92vw"
                     width="960"
                     height="1440"
