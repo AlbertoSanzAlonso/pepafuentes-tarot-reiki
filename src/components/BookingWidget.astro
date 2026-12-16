@@ -192,6 +192,10 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                           data-is-workshop="true"
                           data-duration="0"
                           data-workshop-time={`${w.dateDisplay} · ${w.timeDisplay}`}
+                          data-workshop-title={`Taller ${w.title} · ${w.arcana}`}
+                          data-workshop-date={w.dateDisplay}
+                          data-workshop-hour={w.timeDisplay}
+                          data-workshop-date-iso={w.dateISO}
                           data-price={workshopPrice}
                           data-price-online={workshopPrice}
                           data-price-presencial={workshopPrice}
@@ -636,6 +640,10 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     requiresBirth: firstBtn?.dataset.requiresBirth !== 'false',
     isWorkshop: firstBtn?.dataset.isWorkshop === 'true',
     workshopTime: firstBtn?.dataset.workshopTime || '',
+    workshopTitle: firstBtn?.dataset.workshopTitle || '',
+    workshopDate: firstBtn?.dataset.workshopDate || '',
+    workshopHour: firstBtn?.dataset.workshopHour || '',
+    workshopDateISO: firstBtn?.dataset.workshopDateIso || '',
   };
   let selectedModality = 'online';
   let selectedPayment = pricingContext.isInternational ? 'tarjeta' : 'bizum';
@@ -789,6 +797,10 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         requiresBirth: el.dataset.requiresBirth === 'true',
         isWorkshop: elIsWs,
         workshopTime: el.dataset.workshopTime || '',
+        workshopTitle: el.dataset.workshopTitle || '',
+        workshopDate: el.dataset.workshopDate || '',
+        workshopHour: el.dataset.workshopHour || '',
+        workshopDateISO: el.dataset.workshopDateIso || '',
       };
 
       // Handle modality availability
@@ -908,6 +920,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     price?: number;
     paymentLabel: string;
     paymentStatusNote: string;
+    isWorkshop?: boolean;
+    workshopTitle?: string;
+    workshopDate?: string;
+    workshopHour?: string;
+    workshopDateISO?: string;
   }
 
   function buildWhatsAppBookingUrl(data: WhatsAppBookingPayload): string {
@@ -918,6 +935,10 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       `• Método de pago: ${data.paymentLabel}`,
     ];
     if (data.serviceName) lines.push(`• Servicio: ${data.serviceName}`);
+    if (data.isWorkshop && data.workshopDate) {
+      lines.push(`• Fecha del taller: ${data.workshopDate}`);
+      if (data.workshopHour) lines.push(`• Horario: ${data.workshopHour}`);
+    }
     if (data.modality) {
       const modLabel = data.modality === 'online' ? 'Online (Zoom / Videollamada)' : 'Presencial (Alhaurín de la Torre)';
       lines.push(`• Modalidad: ${modLabel}`);
@@ -957,6 +978,13 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     });
     if (data.birthdate) {
       params.set('birthdate', data.birthdate);
+    }
+    if (data.isWorkshop) {
+      params.set('isWorkshop', '1');
+      if (data.workshopTitle) params.set('workshopTitle', data.workshopTitle);
+      if (data.workshopDate) params.set('workshopDate', data.workshopDate);
+      if (data.workshopHour) params.set('workshopHour', data.workshopHour);
+      if (data.workshopDateISO) params.set('workshopDateISO', data.workshopDateISO);
     }
     const win = window.open(`/comprobante?${params.toString()}`, '_blank', 'noopener,noreferrer');
     if (!win) {
@@ -1060,6 +1088,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 modality: selectedModality,
                 price: selectedService.price,
                 paymentLabel,
+                isWorkshop: selectedService.isWorkshop,
+                workshopTitle: selectedService.workshopTitle,
+                workshopDate: selectedService.workshopDate,
+                workshopHour: selectedService.workshopHour,
+                workshopDateISO: selectedService.workshopDateISO,
               }),
             );
           } catch {
@@ -1099,6 +1132,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         price: selectedService.price,
         paymentLabel,
         paymentStatusNote: `Pago realizado en PayPal.me (${selectedService.price} EUR) · Ref ${ref}`,
+        isWorkshop: selectedService.isWorkshop,
+        workshopTitle: selectedService.workshopTitle,
+        workshopDate: selectedService.workshopDate,
+        workshopHour: selectedService.workshopHour,
+        workshopDateISO: selectedService.workshopDateISO,
       };
 
       try {
@@ -1139,6 +1177,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         price: selectedService.price,
         paymentLabel,
         paymentStatusNote: `Reserva registrada (${paymentLabel}) · Ref ${ref}`,
+        isWorkshop: selectedService.isWorkshop,
+        workshopTitle: selectedService.workshopTitle,
+        workshopDate: selectedService.workshopDate,
+        workshopHour: selectedService.workshopHour,
+        workshopDateISO: selectedService.workshopDateISO,
       };
       document.getElementById('confirmation-details')!.textContent =
         `Gracias, ${name}. Tu cita de ${selectedService.name} (${selectedModality}) ha quedado registrada. Te contactaremos por WhatsApp para acordar el día y la hora. Importe: ${selectedService.price} €. Método de pago seleccionado: ${paymentLabel}.`;
@@ -1213,6 +1256,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       price: pending.price,
       paymentLabel: pending.paymentLabel || 'Redsys TPV',
       paymentStatusNote: `Pago autorizado correctamente en Redsys TPV · Ref ${effectiveRef}`,
+      isWorkshop: pending.isWorkshop,
+      workshopTitle: pending.workshopTitle,
+      workshopDate: pending.workshopDate,
+      workshopHour: pending.workshopHour,
+      workshopDateISO: pending.workshopDateISO,
     };
     showWhatsAppCta(
       redsysPayload,

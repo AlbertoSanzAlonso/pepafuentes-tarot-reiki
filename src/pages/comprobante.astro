@@ -25,6 +25,21 @@ const modalityLabel =
 
 const priceText = price ? `${price} €` : 'Consultar';
 const autoPrint = url.searchParams.get('print') === '1';
+
+const isWorkshop = url.searchParams.get('isWorkshop') === '1';
+const workshopTitle = url.searchParams.get('workshopTitle') || serviceName;
+const workshopDate = url.searchParams.get('workshopDate') || '';
+const workshopHour = url.searchParams.get('workshopHour') || '';
+const workshopDateISO = url.searchParams.get('workshopDateISO') || '';
+
+const calendarHref = isWorkshop
+  ? `/api/calendar?${new URLSearchParams({
+      title: `${workshopTitle} · Pepa Fuentes`,
+      dateISO: workshopDateISO,
+      time: workshopHour,
+      ref,
+    }).toString()}`
+  : '';
 ---
 
 <!doctype html>
@@ -227,7 +242,16 @@ const autoPrint = url.searchParams.get('print') === '1';
   <body>
     <div class="actions">
       <a href="/" class="btn btn-outline">← Volver a la web</a>
-      <button type="button" class="btn" id="print-btn">Guardar PDF / Imprimir</button>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        {
+          calendarHref && (
+            <a href={calendarHref} class="btn btn-outline">
+              Añadir al calendario
+            </a>
+          )
+        }
+        <button type="button" class="btn" id="print-btn">Guardar PDF / Imprimir</button>
+      </div>
     </div>
 
     <div class="card">
@@ -241,16 +265,52 @@ const autoPrint = url.searchParams.get('print') === '1';
       </div>
       <div class="body">
         <div class="status">
-          <strong>Estado de la cita:</strong> Pendiente de concretar día y hora por WhatsApp (+34 663 885 683).
+          {
+            isWorkshop ? (
+              <>
+                <strong>Plaza reservada en taller:</strong> {workshopTitle}
+                {workshopDate ? ` · ${workshopDate}` : ''}
+                {workshopHour ? ` (${workshopHour})` : ''}.
+              </>
+            ) : (
+              <>
+                <strong>Estado de la cita:</strong> Pendiente de concretar día y hora por WhatsApp (+34 663 885 683).
+              </>
+            )
+          }
         </div>
 
         <div class="section-box">
-          <h2 class="section-title"><span>✦</span> Detalles de la sesión</h2>
+          <h2 class="section-title"><span>✦</span> {isWorkshop ? 'Detalles del taller' : 'Detalles de la sesión'}</h2>
           <table>
             <tr>
-              <td class="label">Servicio</td>
-              <td class="val">{serviceName}</td>
+              <td class="label">{isWorkshop ? 'Curso / Taller' : 'Servicio'}</td>
+              <td class="val">{isWorkshop ? workshopTitle : serviceName}</td>
             </tr>
+            {
+              isWorkshop && workshopDate && (
+                <tr>
+                  <td class="label">Fecha</td>
+                  <td class="val">{workshopDate}</td>
+                </tr>
+              )
+            }
+            {
+              isWorkshop && workshopHour && (
+                <tr>
+                  <td class="label">Hora</td>
+                  <td class="val">{workshopHour}</td>
+                </tr>
+              )
+            }
+            {
+              isWorkshop && (
+                <tr>
+                  <td class="label">Lugar</td>
+                  <td class="val">Viveros de Empresas, Sala 9 (C. Isaac Albéniz, 1, Alhaurín de la Torre)</td>
+                </tr>
+              )
+            }
             <tr>
               <td class="label">Modalidad</td>
               <td class="val">{modalityLabel}</td>
