@@ -253,12 +253,13 @@ const structuredData = {
     <div
       aria-hidden="true"
       style="-webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 18%, #000 38%); mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 18%, #000 38%);"
-      class="hidden lg:block absolute top-16 xl:top-20 bottom-0 right-0 z-[2] w-full lg:w-[72%] xl:w-[68%] pointer-events-none select-none overflow-hidden"
+      class="hidden lg:block absolute top-0 bottom-0 right-0 z-[2] w-full lg:w-[72%] xl:w-[68%] pointer-events-none select-none"
     >
-      <div class="relative w-full h-full scale-110 origin-top-right">
-        <div class="pepa-silhouette-wrap absolute inset-0">
-          <div class="pepa-silhouette-mask absolute inset-0 bg-verde"></div>
-        </div>
+      <div class="absolute top-16 xl:top-20 bottom-0 inset-x-0">
+        <div class="relative w-full h-full scale-110 origin-top-right">
+          <div class="pepa-silhouette-wrap absolute inset-0">
+            <div class="pepa-silhouette-mask absolute inset-0 bg-verde"></div>
+          </div>
         <img
           id="hero-watermark-pepa"
           src="/images/watermarks/watermark-hero.webp"
@@ -272,6 +273,7 @@ const structuredData = {
           onload="this.classList.add('is-loaded')"
           class="hero-pepa-img relative w-full h-full object-cover object-top"
         />
+        </div>
       </div>
     </div>
 
@@ -286,7 +288,7 @@ const structuredData = {
     <div
       aria-hidden="true"
       style="-webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 48%, rgba(0, 0, 0, 0.38) 76%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 48%, rgba(0, 0, 0, 0.38) 76%, transparent 100%);"
-      class="lg:hidden absolute inset-x-0 top-16 sm:top-20 bottom-0 z-[2] pointer-events-none select-none overflow-hidden"
+      class="lg:hidden absolute inset-x-0 top-16 sm:top-20 bottom-0 z-[2] pointer-events-none select-none"
     >
       <div class="relative w-full h-full scale-110 origin-top">
         <div class="pepa-silhouette-wrap absolute inset-0">

@@ -426,8 +426,24 @@
 }
 
 /* Solid bg-verde silhouette behind Pepa's watermark so watermark-1 never shows through her figure */
+@keyframes pepaGlowPulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 30px rgba(240, 192, 90, 0.28)) drop-shadow(0 0 68px rgba(228, 169, 51, 0.20));
+  }
+  50% {
+    filter: drop-shadow(0 0 44px rgba(240, 192, 90, 0.44)) drop-shadow(0 0 96px rgba(228, 169, 51, 0.32));
+  }
+}
+
 .pepa-silhouette-wrap {
   filter: drop-shadow(0 0 32px rgba(240, 192, 90, 0.28)) drop-shadow(0 0 72px rgba(228, 169, 51, 0.20));
+  animation: pepaGlowPulse 4.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pepa-silhouette-wrap {
+    animation: none;
+  }
 }
 .pepa-silhouette-mask {
   -webkit-mask-image: url('/images/watermarks/watermark-hero-480w.webp');
