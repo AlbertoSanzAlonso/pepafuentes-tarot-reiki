@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import nodemailer from 'nodemailer';
 
 export const prerender = false;
 
@@ -142,18 +143,6 @@ function buildClientEmailHtml(data: Required<Pick<NotifyBookingBody, 'ref' | 'na
   `;
 }
 
-async function sendResendEmail(apiKey: string, payload: Record<string, unknown>): Promise<boolean> {
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-  });
-  return res.ok;
-}
-
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = (await request.json()) as NotifyBookingBody;
@@ -170,9 +159,14 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
-    const apiKey = import.meta.env.RESEND_API_KEY || process.env.RESEND_API_KEY;
-    if (!apiKey) {
-      return new Response(JSON.stringify({ sent: false, reason: 'missing_api_key' }), {
+    const smtpHost = import.meta.env.SMTP_HOST || process.env.SMTP_HOST || 'smtp.dondominio.com';
+    const smtpPort = Number(import.meta.env.SMTP_PORT || process.env.SMTP_PORT || 465);
+    const smtpUser =
+      import.meta.env.SMTP_USER || process.env.SMTP_USER || 'reservas@pepafuentestarotyreiki.com';
+    const smtpPass = import.meta.env.SMTP_PASS || process.env.SMTP_PASS;
+
+    if (!smtpPass) {
+      return new Response(JSON.stringify({ sent: false, reason: 'missing_smtp_pass' }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       });
@@ -183,29 +177,39 @@ export const POST: APIRoute = async ({ request }) => {
     const fromEmail =
       import.meta.env.BOOKING_FROM_EMAIL ||
       process.env.BOOKING_FROM_EMAIL ||
-      'Pepa Fuentes <reservas@pepafuentestarotyreiki.com>';
+      `Pepa Fuentes <${smtpUser}>`;
+
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    });
 
     const normalized = { ...body, ref, name, email, phone, serviceName };
 
     const [ownerResult, clientResult] = await Promise.allSettled([
-      sendResendEmail(apiKey, {
+      transporter.sendMail({
         from: fromEmail,
-        to: [ownerEmail],
-        reply_to: email,
+        to: ownerEmail,
+        replyTo: email,
         subject: `[Pendiente de cita] ${serviceName} · ${name} (${ref})`,
         html: buildOwnerEmailHtml(normalized),
       }),
-      sendResendEmail(apiKey, {
+      transporter.sendMail({
         from: fromEmail,
-        to: [email],
-        reply_to: ownerEmail,
+        to: email,
+        replyTo: ownerEmail,
         subject: `Comprobante de tu reserva · ${serviceName} (${ref})`,
         html: buildClientEmailHtml(normalized),
       }),
     ]);
 
-    const ownerSent = ownerResult.status === 'fulfilled' && ownerResult.value;
-    const clientSent = clientResult.status === 'fulfilled' && clientResult.value;
+    const ownerSent = ownerResult.status === 'fulfilled';
+    const clientSent = clientResult.status === 'fulfilled';
 
     return new Response(JSON.stringify({ sent: ownerSent || clientSent, ownerSent, clientSent }), {
       status: 200,
