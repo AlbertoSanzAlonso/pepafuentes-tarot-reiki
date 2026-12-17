@@ -721,6 +721,81 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           </form>
           </div>
 
+          <!-- Guided Manual Bizum State (fallback when MONEI is not active) -->
+          <div id="bizum-manual-box" class="hidden text-center py-5 space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-full bg-verde/10 text-verde flex items-center justify-center">
+              <span
+                class="block w-8 h-8 bg-verde"
+                style="-webkit-mask-image: url('/images/bizum-logo.webp'); mask-image: url('/images/bizum-logo.webp'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
+                aria-hidden="true"
+              ></span>
+            </div>
+            <div>
+              <p class="font-serif text-2xl sm:text-3xl font-semibold text-verde">Realiza tu Bizum</p>
+              <p class="text-sm text-verde/80 max-w-md mx-auto mt-1">
+                Abre la app de tu banco, envía un Bizum con estos datos y pulsa confirmar para completar tu reserva.
+              </p>
+            </div>
+
+            <div class="max-w-md mx-auto rounded-2xl border border-verde/15 bg-crema-dark/60 p-4 sm:p-5 text-left space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider text-verde/60 font-semibold">Teléfono Bizum</p>
+                  <p class="text-lg font-bold text-verde tracking-wide">663 885 683</p>
+                </div>
+                <button
+                  type="button"
+                  id="copy-bizum-phone-btn"
+                  class="px-3.5 py-1.5 rounded-full border border-verde/25 bg-white text-verde text-xs font-semibold hover:bg-verde hover:text-crema transition-colors cursor-pointer shrink-0"
+                >
+                  Copiar
+                </button>
+              </div>
+
+              <div class="h-px bg-verde/10"></div>
+
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider text-verde/60 font-semibold">Importe exacto</p>
+                  <p class="text-lg font-bold text-verde" id="manual-bizum-amount">—</p>
+                </div>
+              </div>
+
+              <div class="h-px bg-verde/10"></div>
+
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider text-verde/60 font-semibold">Concepto / Referencia</p>
+                  <p class="text-sm font-bold text-cobre tracking-wide" id="manual-bizum-ref">—</p>
+                </div>
+                <button
+                  type="button"
+                  id="copy-bizum-ref-btn"
+                  class="px-3.5 py-1.5 rounded-full border border-cobre/35 bg-white text-cobre text-xs font-semibold hover:bg-cobre hover:text-crema transition-colors cursor-pointer shrink-0"
+                >
+                  Copiar
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button
+                type="button"
+                id="confirm-manual-bizum-btn"
+                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-verde hover:bg-verde-light text-crema font-semibold px-7 py-3 rounded-full text-sm shadow-md hover:shadow-lg transition-all cursor-pointer"
+              >
+                Ya he realizado el Bizum
+              </button>
+              <button
+                type="button"
+                id="cancel-manual-bizum-btn"
+                class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-full border border-verde/25 text-verde text-sm font-semibold hover:bg-verde/5 transition-colors cursor-pointer"
+              >
+                Cambiar método
+              </button>
+            </div>
+          </div>
+
           <!-- Confirmation State -->
           <div id="booking-confirmation" class="hidden text-center py-6 space-y-3.5">
             <div class="w-16 h-16 mx-auto rounded-full bg-verde/10 text-verde flex items-center justify-center">
@@ -883,7 +958,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   const birthdateYearInput = document.getElementById('client-birthdate-year') as HTMLInputElement;
   const advanceNotice = document.getElementById('advance-notice')!;
   const bookingForm = document.getElementById('booking-form') as HTMLFormElement;
+  const bizumManualBox = document.getElementById('bizum-manual-box')!;
   const confirmationBox = document.getElementById('booking-confirmation')!;
+  let pendingManualBizum: WhatsAppBookingPayload | null = null;
   const birthdateMobileMq = window.matchMedia('(max-width: 1023px)');
 
   function syncBirthdateFromDateInput() {
@@ -1748,7 +1825,81 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
     let ref = 'PF-' + Math.random().toString(36).substring(2, 8).toUpperCase();
 
-    if (selectedPayment === 'tarjeta' || selectedPayment === 'bizum') {
+    const savePendingBooking = (extra: Record<string, unknown>) => {
+      const payload = {
+        ref,
+        name,
+        email,
+        phone,
+        birthdate,
+        serviceId: selectedService.id,
+        serviceName: selectedService.name,
+        modality: selectedModality,
+        price: selectedService.price,
+        paymentLabel,
+        isWorkshop: selectedService.isWorkshop,
+        workshopTitle: selectedService.workshopTitle,
+        workshopDate: selectedService.workshopDate,
+        workshopHour: selectedService.workshopHour,
+        workshopDateISO: selectedService.workshopDateISO,
+        expiresAt: Date.now() + 2 * 60 * 60 * 1000,
+        ...extra,
+      };
+      const serialized = JSON.stringify(payload);
+      try {
+        sessionStorage.setItem(PENDING_BOOKING_KEY, serialized);
+      } catch {
+        // Ignore storage errors in private browsing
+      }
+      try {
+        localStorage.setItem(PENDING_BOOKING_KEY, serialized);
+      } catch {
+        // Ignore storage errors in private browsing
+      }
+    };
+
+    if (selectedPayment === 'bizum') {
+      submitBtns.forEach((btn) => {
+        btn.disabled = true;
+        btn.textContent = 'Conectando con Bizum...';
+      });
+      try {
+        const res = await fetch('/api/monei/init', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            serviceId: selectedService.id,
+            modality: selectedModality,
+            name,
+            email,
+            phone,
+            paymentMethod: 'bizum',
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data?.mode === 'monei' && data?.redirectUrl) {
+          savePendingBooking({
+            ref: data.orderId,
+            provider: 'monei',
+            paymentId: data.paymentId,
+          });
+          window.location.href = data.redirectUrl;
+          return;
+        }
+        if (data?.orderId) {
+          ref = data.orderId;
+        }
+      } catch {
+        // Fallback to local confirmation if network/API is unavailable
+      } finally {
+        submitBtns.forEach((btn, idx) => {
+          btn.disabled = false;
+          btn.textContent = originalBtnTexts[idx];
+        });
+      }
+    }
+
+    if (selectedPayment === 'tarjeta') {
       submitBtns.forEach((btn) => {
         btn.disabled = true;
         btn.textContent = 'Conectando con Redsys...';
@@ -1766,30 +1917,10 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         });
         const data = await res.json();
         if (res.ok && data?.mode === 'redsys') {
-          try {
-            sessionStorage.setItem(
-              PENDING_BOOKING_KEY,
-              JSON.stringify({
-                ref: data.orderId,
-                name,
-                email,
-                phone,
-                birthdate,
-                serviceId: selectedService.id,
-                serviceName: selectedService.name,
-                modality: selectedModality,
-                price: selectedService.price,
-                paymentLabel,
-                isWorkshop: selectedService.isWorkshop,
-                workshopTitle: selectedService.workshopTitle,
-                workshopDate: selectedService.workshopDate,
-                workshopHour: selectedService.workshopHour,
-                workshopDateISO: selectedService.workshopDateISO,
-              }),
-            );
-          } catch {
-            // Ignore storage errors in private browsing
-          }
+          savePendingBooking({
+            ref: data.orderId,
+            provider: 'redsys',
+          });
           submitRedsysForm(data);
           return;
         }
@@ -1804,6 +1935,34 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           btn.textContent = originalBtnTexts[idx];
         });
       }
+    }
+
+    if (selectedPayment === 'bizum') {
+      pendingManualBizum = {
+        ref,
+        name,
+        email,
+        phone,
+        birthdate,
+        serviceId: selectedService.id,
+        serviceName: selectedService.name,
+        modality: selectedModality,
+        price: selectedService.price,
+        paymentLabel,
+        paymentStatusNote: `Bizum enviado al 663 885 683 (${selectedService.price} EUR) · Ref ${ref}`,
+        isWorkshop: selectedService.isWorkshop,
+        workshopTitle: selectedService.workshopTitle,
+        workshopDate: selectedService.workshopDate,
+        workshopHour: selectedService.workshopHour,
+        workshopDateISO: selectedService.workshopDateISO,
+      };
+      document.getElementById('manual-bizum-amount')!.textContent = `${selectedService.price} €`;
+      document.getElementById('manual-bizum-ref')!.textContent = ref;
+      bookingForm.classList.add('hidden');
+      mobileStepHeader?.classList.add('hidden');
+      confirmationBox.classList.add('hidden');
+      bizumManualBox.classList.remove('hidden');
+      return;
     }
 
     if (selectedPayment === 'paypal') {
@@ -1885,11 +2044,59 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     confirmationBox.classList.remove('hidden');
   });
 
+  const bindCopyBtn = (btnId: string, getValue: () => string) => {
+    const btn = document.getElementById(btnId) as HTMLButtonElement | null;
+    btn?.addEventListener('click', async () => {
+      const value = getValue();
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+        const original = btn.textContent || 'Copiar';
+        btn.textContent = '¡Copiado!';
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 1800);
+      } catch {
+        // Clipboard API unavailable
+      }
+    });
+  };
+
+  bindCopyBtn('copy-bizum-phone-btn', () => '663885683');
+  bindCopyBtn('copy-bizum-ref-btn', () => pendingManualBizum?.ref || '');
+
+  document.getElementById('cancel-manual-bizum-btn')?.addEventListener('click', () => {
+    pendingManualBizum = null;
+    bizumManualBox.classList.add('hidden');
+    bookingForm.classList.remove('hidden');
+    mobileStepHeader?.classList.remove('hidden');
+  });
+
+  document.getElementById('confirm-manual-bizum-btn')?.addEventListener('click', () => {
+    if (!pendingManualBizum) return;
+    const payload = pendingManualBizum;
+    pendingManualBizum = null;
+
+    document.getElementById('confirmation-details')!.textContent =
+      `Gracias, ${payload.name || ''}. Tu reserva de ${payload.serviceName || 'sesión'} (${payload.modality || 'online'}) por Bizum (${payload.price} €) ha quedado registrada. Pulsa el botón de WhatsApp para avisar a Pepa y acordar el día y la hora.`;
+    document.getElementById('confirmation-ref')!.textContent = `Referencia de reserva: ${payload.ref}`;
+
+    showWhatsAppCta(
+      payload,
+      'Pulsa aquí para enviar tu justificante o aviso de Bizum por WhatsApp y acordar el día y la hora.',
+    );
+    setConfirmedBookingState(payload, { sendEmail: true });
+
+    bizumManualBox.classList.add('hidden');
+    confirmationBox.classList.remove('hidden');
+  });
+
   document.getElementById('new-booking-btn')?.addEventListener('click', () => {
     bookingForm.reset();
     restoreSavedClientData();
     lastConfirmedBooking = null;
     lastReceiptUrl = null;
+    pendingManualBizum = null;
     try {
       localStorage.removeItem('pepa_pending_paypal');
     } catch {
@@ -1898,6 +2105,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     document.getElementById('whatsapp-cta-wrapper')?.classList.add('hidden');
     document.getElementById('download-receipt-btn')?.classList.add('hidden');
     document.getElementById('email-status-note')?.classList.add('hidden');
+    bizumManualBox.classList.add('hidden');
     confirmationBox.classList.add('hidden');
     bookingForm.classList.remove('hidden');
     mobileStepHeader?.classList.remove('hidden');
@@ -1921,6 +2129,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     const serviceId = (e as CustomEvent<string>).detail;
     const targetBtn = document.querySelector(`.service-btn[data-service-id="${serviceId}"]`) as HTMLElement | null;
     if (bookingForm.classList.contains('hidden')) {
+      bizumManualBox.classList.add('hidden');
       confirmationBox.classList.add('hidden');
       bookingForm.classList.remove('hidden');
       mobileStepHeader?.classList.remove('hidden');
@@ -1932,6 +2141,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
   window.addEventListener('pepa:open-booking-modal', () => {
     if (bookingForm.classList.contains('hidden')) {
+      bizumManualBox.classList.add('hidden');
       confirmationBox.classList.add('hidden');
       bookingForm.classList.remove('hidden');
       mobileStepHeader?.classList.remove('hidden');
@@ -1948,52 +2158,118 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   const urlParams = new URLSearchParams(window.location.search);
   const pagoStatus = urlParams.get('pago');
   const pagoRef = urlParams.get('ref');
-  if (pagoStatus === 'ok') {
-    document.getElementById('confirmation-details')!.textContent =
-      'Pago autorizado correctamente a través de Redsys TPV. Tu reserva ha quedado confirmada. Puedes avisar a Pepa por WhatsApp para acordar el día y la hora.';
-    document.getElementById('confirmation-ref')!.textContent = pagoRef ? `Referencia de pedido: ${pagoRef}` : '';
+  const pagoProvider = urlParams.get('provider');
+  const pagoIdParam = urlParams.get('id');
 
-    let pending: Partial<WhatsAppBookingPayload> = {};
+  const readAndClearPendingBooking = (): Partial<WhatsAppBookingPayload> & {
+    provider?: string;
+    paymentId?: string;
+    expiresAt?: number;
+  } => {
+    let parsed: Partial<WhatsAppBookingPayload> & {
+      provider?: string;
+      paymentId?: string;
+      expiresAt?: number;
+    } = {};
     try {
-      const raw = sessionStorage.getItem(PENDING_BOOKING_KEY);
+      const rawSession = sessionStorage.getItem(PENDING_BOOKING_KEY);
+      const rawLocal = localStorage.getItem(PENDING_BOOKING_KEY);
+      const raw = rawSession || rawLocal;
       if (raw) {
-        pending = JSON.parse(raw);
-        sessionStorage.removeItem(PENDING_BOOKING_KEY);
+        const candidate = JSON.parse(raw);
+        if (!candidate?.expiresAt || candidate.expiresAt > Date.now()) {
+          parsed = candidate;
+        }
       }
+      sessionStorage.removeItem(PENDING_BOOKING_KEY);
+      localStorage.removeItem(PENDING_BOOKING_KEY);
     } catch {
       // Ignore storage errors
     }
+    return parsed;
+  };
 
-    const effectiveRef = pagoRef || pending.ref || 'Confirmado';
-    const redsysPayload: WhatsAppBookingPayload = {
-      ref: effectiveRef,
-      name: pending.name,
-      email: pending.email,
-      phone: pending.phone,
-      birthdate: pending.birthdate,
-      serviceId: pending.serviceId,
-      serviceName: pending.serviceName,
-      modality: pending.modality,
-      price: pending.price,
-      paymentLabel: pending.paymentLabel || 'Redsys TPV',
-      paymentStatusNote: `Pago autorizado correctamente en Redsys TPV · Ref ${effectiveRef}`,
-      isWorkshop: pending.isWorkshop,
-      workshopTitle: pending.workshopTitle,
-      workshopDate: pending.workshopDate,
-      workshopHour: pending.workshopHour,
-      workshopDateISO: pending.workshopDateISO,
-    };
-    showWhatsAppCta(
-      redsysPayload,
-      'Pulsa aquí para enviar tu comprobante de reserva por WhatsApp y acordar el día y la hora.',
-    );
-    setConfirmedBookingState(redsysPayload, { sendEmail: true });
+  if (pagoStatus === 'ok') {
+    (async () => {
+      const pending = readAndClearPendingBooking();
+      const provider = pagoProvider || pending.provider || 'redsys';
+      const paymentId = pagoIdParam || pending.paymentId;
 
-    bookingForm.classList.add('hidden');
-    mobileStepHeader?.classList.add('hidden');
-    confirmationBox.classList.remove('hidden');
+      if (provider === 'monei' && paymentId) {
+        try {
+          const statusRes = await fetch(`/api/monei/status?id=${encodeURIComponent(paymentId)}`);
+          if (statusRes.ok) {
+            const statusData = await statusRes.json();
+            if (statusData?.status && statusData.status !== 'SUCCEEDED') {
+              window.history.replaceState({}, '', `${window.location.pathname}#reservar-formulario`);
+              const finalStep = bookingMobileMq.matches ? 5 : 4;
+              showStepError(
+                finalStep,
+                'El pago con Bizum no se ha completado todavía o fue cancelado. Puedes intentarlo de nuevo o elegir otro método.',
+              );
+              openBookingModalIfMobile();
+              return;
+            }
+          }
+        } catch {
+          // If status check fails transiently, continue with URL confirmation
+        }
+      }
+
+      const isMonei = provider === 'monei';
+      const effectiveRef = pagoRef || pending.ref || 'Confirmado';
+      const paymentLabel = pending.paymentLabel || (isMonei ? 'Bizum' : 'Redsys TPV');
+
+      document.getElementById('confirmation-details')!.textContent = isMonei
+        ? 'Pago con Bizum autorizado correctamente. Tu reserva ha quedado confirmada. Puedes avisar a Pepa por WhatsApp para acordar el día y la hora.'
+        : 'Pago autorizado correctamente a través de Redsys TPV. Tu reserva ha quedado confirmada. Puedes avisar a Pepa por WhatsApp para acordar el día y la hora.';
+      document.getElementById('confirmation-ref')!.textContent = `Referencia de pedido: ${effectiveRef}`;
+
+      const confirmedPayload: WhatsAppBookingPayload = {
+        ref: effectiveRef,
+        name: pending.name,
+        email: pending.email,
+        phone: pending.phone,
+        birthdate: pending.birthdate,
+        serviceId: pending.serviceId,
+        serviceName: pending.serviceName,
+        modality: pending.modality,
+        price: pending.price,
+        paymentLabel,
+        paymentStatusNote: isMonei
+          ? `Pago autorizado correctamente con Bizum (MONEI) · Ref ${effectiveRef}`
+          : `Pago autorizado correctamente en Redsys TPV · Ref ${effectiveRef}`,
+        isWorkshop: pending.isWorkshop,
+        workshopTitle: pending.workshopTitle,
+        workshopDate: pending.workshopDate,
+        workshopHour: pending.workshopHour,
+        workshopDateISO: pending.workshopDateISO,
+      };
+      showWhatsAppCta(
+        confirmedPayload,
+        'Pulsa aquí para enviar tu comprobante de reserva por WhatsApp y acordar el día y la hora.',
+      );
+      setConfirmedBookingState(confirmedPayload, { sendEmail: true });
+
+      bookingForm.classList.add('hidden');
+      mobileStepHeader?.classList.add('hidden');
+      confirmationBox.classList.remove('hidden');
+      if (bookingMobileMq.matches) {
+        openBookingModal();
+      }
+      window.history.replaceState({}, '', `${window.location.pathname}#reservar-formulario`);
+    })();
   } else if (pagoStatus === 'ko') {
-    alert('El pago con Redsys no se ha completado o ha sido cancelado. Puedes intentarlo de nuevo o elegir otro método.');
+    window.history.replaceState({}, '', `${window.location.pathname}#reservar-formulario`);
+    const isMonei = pagoProvider === 'monei';
+    const finalStep = bookingMobileMq.matches ? 5 : 4;
+    showStepError(
+      finalStep,
+      isMonei
+        ? 'El pago con Bizum no se ha completado o ha sido cancelado. Puedes intentarlo de nuevo o elegir otro método.'
+        : 'El pago con Redsys no se ha completado o ha sido cancelado. Puedes intentarlo de nuevo o elegir otro método.',
+    );
+    openBookingModalIfMobile();
   } else {
     try {
       const savedRaw = localStorage.getItem('pepa_pending_paypal');
