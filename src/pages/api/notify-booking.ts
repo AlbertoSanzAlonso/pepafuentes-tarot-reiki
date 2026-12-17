@@ -97,8 +97,8 @@ function buildOwnerEmailHtml(
   const waClientUrl = waDigits
     ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
         data.isWorkshop
-          ? `Hola ${data.name}, soy Pepa Fuentes. He recibido tu inscripción al ${data.workshopTitle || data.serviceName}${data.workshopDate ? ` del ${data.workshopDate}` : ''}. ¡Te esperamos!`
-          : `Hola ${data.name}, soy Pepa Fuentes. He recibido tu reserva de ${data.serviceName} (${modalityLabel}). ¿Qué día y hora te vendría mejor para la sesión?`,
+          ? `Hola, soy Pepa Fuentes. He recibido tu inscripción al ${data.workshopTitle || data.serviceName}${data.workshopDate ? ` del ${data.workshopDate}` : ''}. ¡Te esperamos!`
+          : `Hola, soy Pepa Fuentes. He recibido tu reserva de ${data.serviceName} (${modalityLabel}). ¿Qué día y hora te vendría mejor para la sesión?`,
       )}`
     : `https://wa.me/34663885683`;
 

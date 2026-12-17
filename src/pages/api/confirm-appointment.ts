@@ -197,7 +197,7 @@ export const POST: APIRoute = async ({ request }) => {
     const waDigits = decoded.phone ? formatPhoneDigits(decoded.phone) : '';
     const waClientUrl = waDigits
       ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
-          `Hola ${decoded.name}, te confirmo tu cita de ${serviceName} (${modalityLabel}) para el ${formattedDate} a las ${appointmentTime} h.`,
+          `Hola, soy Pepa Fuentes. Te confirmo tu cita de ${serviceName} (${modalityLabel}) para el ${formattedDate} a las ${appointmentTime} h.`,
         )}`
       : 'https://wa.me/34663885683';
 
