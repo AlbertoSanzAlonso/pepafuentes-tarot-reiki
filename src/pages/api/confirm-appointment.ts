@@ -131,7 +131,7 @@ export const POST: APIRoute = async ({ request }) => {
     const receiptUrl = `${siteOrigin}/comprobante?d=${updatedReceiptToken}`;
 
     const waPepaUrl = `https://wa.me/34663885683?text=${encodeURIComponent(
-      `Hola Pepa, te escribo sobre mi cita confirmada (Ref: ${decoded.ref}) el ${formattedDate} a las ${appointmentTime} h.`,
+      `Hola Pepa, soy ${decoded.name} y te escribo sobre mi cita confirmada de ${serviceName} (${modalityLabel}) el ${formattedDate} a las ${appointmentTime} h.`,
     )}`;
 
     const detailRow =
@@ -197,7 +197,7 @@ export const POST: APIRoute = async ({ request }) => {
     const waDigits = decoded.phone ? formatPhoneDigits(decoded.phone) : '';
     const waClientUrl = waDigits
       ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
-          `Hola ${decoded.name}, te confirmo tu cita de ${serviceName} (Ref: ${decoded.ref}) para el ${formattedDate} a las ${appointmentTime} h.`,
+          `Hola ${decoded.name}, te confirmo tu cita de ${serviceName} (${modalityLabel}) para el ${formattedDate} a las ${appointmentTime} h.`,
         )}`
       : 'https://wa.me/34663885683';
 

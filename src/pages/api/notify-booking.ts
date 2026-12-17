@@ -97,8 +97,8 @@ function buildOwnerEmailHtml(
   const waClientUrl = waDigits
     ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
         data.isWorkshop
-          ? `Hola ${data.name}, soy Pepa Fuentes. He recibido tu inscripción (${data.ref}) al ${data.workshopTitle || data.serviceName} del ${data.workshopDate || ''}. ¡Te esperamos!`
-          : `Hola ${data.name}, soy Pepa Fuentes. He recibido tu reserva (${data.ref}) de ${data.serviceName}. ¿Qué día y hora te vendría mejor para la sesión?`,
+          ? `Hola ${data.name}, soy Pepa Fuentes. He recibido tu inscripción al ${data.workshopTitle || data.serviceName}${data.workshopDate ? ` del ${data.workshopDate}` : ''}. ¡Te esperamos!`
+          : `Hola ${data.name}, soy Pepa Fuentes. He recibido tu reserva de ${data.serviceName} (${modalityLabel}). ¿Qué día y hora te vendría mejor para la sesión?`,
       )}`
     : `https://wa.me/34663885683`;
 
@@ -162,8 +162,8 @@ function buildClientEmailHtml(
   const priceText = typeof data.price === 'number' ? `${data.price} €` : 'Consultar';
   const waPepaUrl = `https://wa.me/34663885683?text=${encodeURIComponent(
     data.isWorkshop
-      ? `Hola Pepa, acabo de reservar plaza en ${data.workshopTitle || data.serviceName} (${data.workshopDate || ''}) con referencia ${data.ref}.`
-      : `Hola Pepa, acabo de realizar una reserva en la web (Ref: ${data.ref}) para ${data.serviceName}. Quedo pendiente para concretar día y hora.`,
+      ? `Hola Pepa, soy ${data.name} y acabo de reservar plaza en ${data.workshopTitle || data.serviceName}${data.workshopDate ? ` (${data.workshopDate})` : ''}.`
+      : `Hola Pepa, soy ${data.name} y acabo de reservar ${data.serviceName} (${modalityLabel}). Quedo pendiente para concretar día y hora.`,
   )}`;
 
   const introText = data.isWorkshop
