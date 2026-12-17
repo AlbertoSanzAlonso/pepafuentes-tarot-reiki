@@ -24,6 +24,12 @@ const todayISO = getMadridDateISO();
 const waDigits = decoded?.phone ? formatPhoneDigits(decoded.phone) : '';
 const waBaseUrl = waDigits ? `https://wa.me/${waDigits}` : 'https://wa.me/34663885683';
 
+const isEditMode = url.searchParams.get('edit') === '1' || decoded?.status === 'Cita confirmada';
+const rawPrefillDate = url.searchParams.get('ad') || '';
+const prefillDate = /^\d{4}-\d{2}-\d{2}$/.test(rawPrefillDate) ? rawPrefillDate : '';
+const rawPrefillTime = url.searchParams.get('at') || '';
+const prefillTime = /^\d{2}:\d{2}$/.test(rawPrefillTime) ? rawPrefillTime : '';
+
 Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
 Astro.response.headers.set('Cache-Control', 'private, no-store, max-age=0');
 ---
@@ -35,7 +41,9 @@ Astro.response.headers.set('Cache-Control', 'private, no-store, max-age=0');
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <title>
-      {decoded ? `Fijar cita ${decoded.ref} · Pepa Fuentes` : 'Enlace no válido · Pepa Fuentes'}
+      {decoded
+        ? `${isEditMode ? 'Modificar cita' : 'Fijar cita'} ${decoded.ref} · Pepa Fuentes`
+        : 'Enlace no válido · Pepa Fuentes'}
     </title>
     <style>
       @font-face {
@@ -323,7 +331,13 @@ Astro.response.headers.set('Cache-Control', 'private, no-store, max-age=0');
       <div class="header">
         <div>
           <span class="eyebrow">Pepa Fuentes · Gestión de citas</span>
-          <h1>{decoded ? 'Fijar fecha y hora de la cita' : 'Enlace no válido'}</h1>
+          <h1>
+            {decoded
+              ? isEditMode
+                ? 'Modificar fecha y hora de la cita'
+                : 'Fijar fecha y hora de la cita'
+              : 'Enlace no válido'}
+          </h1>
         </div>
         <img
           src="/images/logo-pepa-fuentes-email.png"
@@ -394,13 +408,20 @@ Astro.response.headers.set('Cache-Control', 'private, no-store, max-age=0');
                     name="appointmentDate"
                     type="date"
                     min={todayISO}
+                    value={prefillDate}
                     required
                   />
                 </div>
 
                 <div class="field">
                   <label for="appointmentTime">Hora de la cita *</label>
-                  <input id="appointmentTime" name="appointmentTime" type="time" required />
+                  <input
+                    id="appointmentTime"
+                    name="appointmentTime"
+                    type="time"
+                    value={prefillTime}
+                    required
+                  />
                 </div>
 
                 <div class="field full">

@@ -12,6 +12,7 @@ import {
 import {
   decodeReceiptToken,
   encodeReceiptToken,
+  signBookingToken,
   verifyBookingToken,
 } from '../../lib/receiptToken';
 
@@ -200,13 +201,21 @@ export const POST: APIRoute = async ({ request }) => {
         )}`
       : 'https://wa.me/34663885683';
 
+    const modifyUrl = `${siteOrigin}/fijar-cita?${new URLSearchParams({
+      d: updatedReceiptToken,
+      sig: signBookingToken(updatedReceiptToken),
+      ad: appointmentDate,
+      at: appointmentTime,
+      edit: '1',
+    }).toString()}`;
+
     const ownerHtml = `
       <div style="font-family: Georgia, serif; background:#F5ECD8; padding:28px 16px; color:#284231;">
         <div style="max-width:600px; margin:0 auto; background:#ffffff; border:1px solid #e2d3b5; border-radius:20px; overflow:hidden; box-shadow:0 12px 30px rgba(40,66,49,0.08);">
           ${buildEmailHeader(siteOrigin, 'Cita confirmada · Agenda', `${serviceName} · ${decoded.name}`)}
           <div style="padding:26px 28px; font-family:Arial,sans-serif; font-size:14px; line-height:1.6;">
             <p style="margin:0 0 18px; padding:12px 16px; background:#FBF5E8; border-left:4px solid #284231; border-radius:8px;">
-              <strong>Cita fijada y confirmada al cliente.</strong> Pulsa <strong>Añadir a mi calendario</strong> para guardarla en tu agenda.
+              <strong>Cita fijada y confirmada al cliente.</strong> Pulsa <strong>Añadir a mi calendario</strong> para guardarla en tu agenda o <strong>Modificar cita</strong> si necesitáis cambiarla.
             </p>
             <div style="background:#FBF5E8; border:1px solid #eadec6; border-radius:14px; padding:16px 18px; margin-bottom:16px;">
               <table style="width:100%; border-collapse:collapse;">
@@ -228,7 +237,8 @@ export const POST: APIRoute = async ({ request }) => {
             ${notesBlock}
             ${buildEmailActionButtons([
               { url: ownerCalendarUrl, label: 'Añadir a mi calendario', variant: 'primary' },
-              { url: waClientUrl, label: `WhatsApp con ${decoded.name}`, variant: 'secondary' },
+              { url: modifyUrl, label: 'Modificar cita', variant: 'secondary' },
+              { url: waClientUrl, label: `WhatsApp con ${decoded.name}`, variant: 'outline' },
               { url: receiptUrl, label: 'Comprobante', variant: 'outline' },
             ])}
           </div>
