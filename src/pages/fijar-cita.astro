@@ -1,0 +1,609 @@
+---
+import { SERVICES, getMadridDateISO } from '../data/catalog';
+import { formatPhoneDigits, getModalityLabel } from '../lib/bookingEmail';
+import { decodeReceiptToken, verifyBookingToken } from '../lib/receiptToken';
+
+export const prerender = false;
+
+const url = Astro.url;
+const tokenParam = url.searchParams.get('d') || '';
+const sigParam = url.searchParams.get('sig') || '';
+
+const isValidSignature = verifyBookingToken(tokenParam, sigParam);
+const decoded = isValidSignature ? decodeReceiptToken(tokenParam) : null;
+
+const matchedService = decoded?.service
+  ? SERVICES.find((s) => s.id === decoded.service)
+  : undefined;
+const serviceName = matchedService?.name || decoded?.service || 'Sesión Tarot / Reiki';
+const initialModality = decoded?.modality === 'presencial' ? 'presencial' : 'online';
+const modalityLabel = getModalityLabel(decoded?.modality);
+const priceText = decoded?.price ? `${decoded.price} €` : 'Consultar';
+const todayISO = getMadridDateISO();
+
+const waDigits = decoded?.phone ? formatPhoneDigits(decoded.phone) : '';
+const waBaseUrl = waDigits ? `https://wa.me/${waDigits}` : 'https://wa.me/34663885683';
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+Astro.response.headers.set('Cache-Control', 'private, no-store, max-age=0');
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>
+      {decoded ? `Fijar cita ${decoded.ref} · Pepa Fuentes` : 'Enlace no válido · Pepa Fuentes'}
+    </title>
+    <style>
+      @font-face {
+        font-family: 'Cormorant Garamond';
+        font-style: normal;
+        font-weight: 500 700;
+        font-display: swap;
+        src: url(/fonts/cormorant-garamond-normal-latin.woff2) format('woff2');
+      }
+      @font-face {
+        font-family: 'Plus Jakarta Sans';
+        font-style: normal;
+        font-weight: 400 700;
+        font-display: swap;
+        src: url(/fonts/plus-jakarta-sans-normal-latin.woff2) format('woff2');
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+        background: #f5ecd8;
+        color: #284231;
+        padding: 28px 16px 48px;
+        line-height: 1.5;
+      }
+      .top-actions {
+        max-width: 680px;
+        margin: 0 auto 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .btn-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fbf5e8;
+        color: #284231;
+        border: 1px solid rgba(196, 116, 71, 0.45);
+        padding: 9px 18px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .card {
+        max-width: 680px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid rgba(212, 175, 55, 0.45);
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 18px 45px rgba(40, 66, 49, 0.12);
+      }
+      .header {
+        background-color: #284231;
+        background-image: linear-gradient(160deg, #2e4d39 0%, #1d3225 100%);
+        color: #fbf5e8;
+        padding: 28px 32px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        border-bottom: 3px solid #d4af37;
+      }
+      .eyebrow {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 2.2px;
+        text-transform: uppercase;
+        color: #d4af37;
+        font-weight: 700;
+      }
+      .header h1 {
+        margin: 6px 0 0;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 30px;
+        font-weight: 600;
+        line-height: 1.15;
+      }
+      .logo {
+        width: 64px;
+        height: 64px;
+        border-radius: 999px;
+        border: 2px solid rgba(212, 175, 55, 0.65);
+        background: rgba(251, 245, 232, 0.06);
+        padding: 4px;
+        flex-shrink: 0;
+      }
+      .body {
+        padding: 26px 32px 32px;
+      }
+      .summary {
+        background: #fbf5e8;
+        border: 1px solid #eadec6;
+        border-radius: 16px;
+        padding: 16px 20px;
+        margin-bottom: 24px;
+      }
+      .summary-title {
+        margin: 0 0 10px;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: #284231;
+      }
+      .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 18px;
+        font-size: 13.5px;
+      }
+      .summary-item {
+        display: flex;
+        flex-direction: column;
+        border-bottom: 1px solid #efe4cf;
+        padding-bottom: 6px;
+      }
+      .summary-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #66756b;
+      }
+      .summary-value {
+        font-weight: 600;
+        color: #284231;
+        word-break: break-word;
+      }
+      .summary-value.accent {
+        color: #c47447;
+        font-weight: 700;
+      }
+      .form-title {
+        margin: 0 0 14px;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 23px;
+        font-weight: 700;
+        color: #284231;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field.full {
+        grid-column: 1 / -1;
+      }
+      label {
+        font-size: 13px;
+        font-weight: 700;
+        color: #284231;
+      }
+      .hint {
+        font-size: 12px;
+        color: #66756b;
+        margin-top: -2px;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        font-family: inherit;
+        font-size: 14px;
+        padding: 11px 14px;
+        border-radius: 12px;
+        border: 1px solid #d7c7a7;
+        background: #fffdf9;
+        color: #284231;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: #284231;
+        box-shadow: 0 0 0 3px rgba(40, 66, 49, 0.12);
+      }
+      .submit-btn {
+        width: 100%;
+        margin-top: 20px;
+        background: #284231;
+        color: #fbf5e8;
+        border: none;
+        padding: 14px 24px;
+        border-radius: 999px;
+        font-family: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(40, 66, 49, 0.2);
+        transition: background-color 0.15s ease, transform 0.1s ease;
+      }
+      .submit-btn:hover:not(:disabled) {
+        background: #1f3527;
+      }
+      .submit-btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+      .error-box {
+        margin-top: 14px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        font-size: 13.5px;
+      }
+      .success-box {
+        padding: 24px;
+        border-radius: 16px;
+        background: #f2f8f4;
+        border: 1px solid #b7d7c2;
+        text-align: center;
+      }
+      .success-box h2 {
+        margin: 0 0 8px;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 28px;
+        color: #284231;
+      }
+      .success-box p {
+        margin: 0 0 18px;
+        font-size: 14.5px;
+        color: #355240;
+      }
+      .success-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #c47447;
+        color: #fbf5e8;
+        padding: 11px 22px;
+        border-radius: 999px;
+        font-size: 13.5px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .hidden {
+        display: none !important;
+      }
+      @media (max-width: 600px) {
+        .header {
+          padding: 22px 20px;
+        }
+        .header h1 {
+          font-size: 24px;
+        }
+        .body {
+          padding: 20px;
+        }
+        .summary-grid,
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top-actions">
+      <a href="/" class="btn-link">← Ir a la web</a>
+      {decoded && (
+        <a href={`/comprobante?d=${encodeURIComponent(tokenParam)}`} class="btn-link">
+          Ver comprobante
+        </a>
+      )}
+    </div>
+
+    <main class="card">
+      <div class="header">
+        <div>
+          <span class="eyebrow">Pepa Fuentes · Gestión de citas</span>
+          <h1>{decoded ? 'Fijar fecha y hora de la cita' : 'Enlace no válido'}</h1>
+        </div>
+        <img
+          src="/images/logo-pepa-fuentes-email.png"
+          alt="Pepa Fuentes"
+          class="logo"
+          width="64"
+          height="64"
+        />
+      </div>
+
+      <div class="body">
+        {!decoded ? (
+          <div class="error-box" style="margin-top:0;">
+            No se ha podido verificar este enlace de reserva. Por favor, abre el botón
+            <strong>Fijar cita</strong> directamente desde el correo original de la reserva.
+          </div>
+        ) : (
+          <>
+            <section class="summary" aria-label="Resumen de la reserva">
+              <h2 class="summary-title">Resumen de la reserva</h2>
+              <div class="summary-grid">
+                <div class="summary-item">
+                  <span class="summary-label">Referencia</span>
+                  <span class="summary-value accent">{decoded.ref}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Servicio</span>
+                  <span class="summary-value">{serviceName}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Cliente</span>
+                  <span class="summary-value">{decoded.name}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Teléfono</span>
+                  <span class="summary-value">{decoded.phone}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Email</span>
+                  <span class="summary-value">{decoded.email}</span>
+                </div>
+                <div class="summary-item">
+                  <span class="summary-label">Modalidad solicitada</span>
+                  <span class="summary-value">{modalityLabel}</span>
+                </div>
+                {decoded.birthdate && (
+                  <div class="summary-item">
+                    <span class="summary-label">Fecha de nacimiento</span>
+                    <span class="summary-value">{decoded.birthdate}</span>
+                  </div>
+                )}
+                <div class="summary-item">
+                  <span class="summary-label">Importe / Pago</span>
+                  <span class="summary-value">
+                    {priceText} · {decoded.payment || 'No especificado'}
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            <form id="scheduleForm">
+              <h2 class="form-title">Datos de la cita acordada</h2>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="appointmentDate">Fecha de la cita *</label>
+                  <input
+                    id="appointmentDate"
+                    name="appointmentDate"
+                    type="date"
+                    min={todayISO}
+                    required
+                  />
+                </div>
+
+                <div class="field">
+                  <label for="appointmentTime">Hora de la cita *</label>
+                  <input id="appointmentTime" name="appointmentTime" type="time" required />
+                </div>
+
+                <div class="field full">
+                  <label for="modalitySelect">Modalidad</label>
+                  <select id="modalitySelect" name="modality">
+                    <option value="online" selected={initialModality === 'online'}>
+                      Online (Zoom / Videollamada)
+                    </option>
+                    <option value="presencial" selected={initialModality === 'presencial'}>
+                      Presencial (Alhaurín de la Torre)
+                    </option>
+                  </select>
+                </div>
+
+                <div
+                  id="presencialFields"
+                  class={`field full ${initialModality === 'presencial' ? '' : 'hidden'}`}
+                >
+                  <label for="locationPreset">Ubicación presencial</label>
+                  <select id="locationPreset">
+                    <option value="Viveros de Empresas, Sala 9 (C. Isaac Albéniz, 1, Alhaurín de la Torre)">
+                      Viveros de Empresas, Sala 9 (Alhaurín de la Torre)
+                    </option>
+                    <option value="Cuesta del Palmar (Sol Andalusí, Alhaurín de la Torre)">
+                      Cuesta del Palmar (Sol Andalusí, Alhaurín de la Torre)
+                    </option>
+                    <option value="other">Otra ubicación...</option>
+                  </select>
+                  <input
+                    id="customLocation"
+                    type="text"
+                    class="hidden"
+                    placeholder="Escribe la dirección exacta"
+                  />
+                </div>
+
+                <div
+                  id="onlineFields"
+                  class={`field full ${initialModality === 'online' ? '' : 'hidden'}`}
+                >
+                  <label for="meetingLink">Enlace o instrucciones de videollamada (opcional)</label>
+                  <input
+                    id="meetingLink"
+                    name="meetingLink"
+                    type="text"
+                    placeholder="Ej. enlace de Zoom o dejar vacío si se enviará por WhatsApp"
+                  />
+                  <span class="hint">
+                    Si lo dejas vacío, se indicará al cliente que recibirá el enlace antes de la sesión.
+                  </span>
+                </div>
+
+                <div class="field full">
+                  <label for="notes">Notas para el cliente (opcional)</label>
+                  <textarea
+                    id="notes"
+                    name="notes"
+                    rows="3"
+                    placeholder="Ej. Ten a mano tus preguntas o busca un lugar tranquilo para la lectura."
+                  ></textarea>
+                </div>
+              </div>
+
+              <div id="formError" class="error-box hidden" role="alert"></div>
+
+              <button id="submitBtn" type="submit" class="submit-btn">
+                Confirmar cita y enviar correo al cliente
+              </button>
+            </form>
+
+            <section id="successPanel" class="success-box hidden" aria-live="polite">
+              <h2>¡Cita confirmada!</h2>
+              <p id="successText"></p>
+              <div class="success-actions">
+                <a id="waConfirmLink" href={waBaseUrl} target="_blank" rel="noopener noreferrer" class="btn-primary">
+                  Avisar también por WhatsApp
+                </a>
+              </div>
+            </section>
+          </>
+        )}
+      </div>
+    </main>
+
+    {decoded && (
+      <script
+        is:inline
+        define:vars={{
+          token: tokenParam,
+          sig: sigParam,
+          clientName: decoded.name,
+          serviceName,
+          bookingRef: decoded.ref,
+          waBaseUrl,
+        }}
+      >
+        const form = document.getElementById('scheduleForm');
+        const modalitySelect = document.getElementById('modalitySelect');
+        const presencialFields = document.getElementById('presencialFields');
+        const onlineFields = document.getElementById('onlineFields');
+        const locationPreset = document.getElementById('locationPreset');
+        const customLocation = document.getElementById('customLocation');
+        const meetingLinkInput = document.getElementById('meetingLink');
+        const submitBtn = document.getElementById('submitBtn');
+        const formError = document.getElementById('formError');
+        const successPanel = document.getElementById('successPanel');
+        const successText = document.getElementById('successText');
+        const waConfirmLink = document.getElementById('waConfirmLink');
+
+        function syncModalityUI() {
+          const isPresencial = modalitySelect.value === 'presencial';
+          presencialFields.classList.toggle('hidden', !isPresencial);
+          onlineFields.classList.toggle('hidden', isPresencial);
+        }
+
+        function syncLocationUI() {
+          const isOther = locationPreset.value === 'other';
+          customLocation.classList.toggle('hidden', !isOther);
+        }
+
+        modalitySelect.addEventListener('change', syncModalityUI);
+        locationPreset.addEventListener('change', syncLocationUI);
+
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          formError.classList.add('hidden');
+          formError.textContent = '';
+
+          const appointmentDate = document.getElementById('appointmentDate').value;
+          const appointmentTime = document.getElementById('appointmentTime').value;
+          const modality = modalitySelect.value;
+          const location =
+            modality === 'presencial'
+              ? locationPreset.value === 'other'
+                ? customLocation.value.trim()
+                : locationPreset.value
+              : '';
+          const meetingLink = modality === 'online' ? meetingLinkInput.value.trim() : '';
+          const notes = document.getElementById('notes').value.trim();
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Enviando confirmación...';
+
+          try {
+            const response = await fetch('/api/confirm-appointment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                token,
+                sig,
+                appointmentDate,
+                appointmentTime,
+                modality,
+                location,
+                meetingLink,
+                notes,
+              }),
+            });
+
+            const result = await response.json();
+            if (!response.ok || !result.sent) {
+              throw new Error(result.error || 'No se pudo enviar el correo de confirmación.');
+            }
+
+            form.classList.add('hidden');
+            successText.textContent = '';
+            successText.append('Se ha enviado el correo de confirmación a ');
+            const emailStrong = document.createElement('strong');
+            emailStrong.textContent = result.clientEmail;
+            successText.append(emailStrong, ' para el ');
+            const dateStrong = document.createElement('strong');
+            dateStrong.textContent = result.formattedDate;
+            successText.append(dateStrong, ' a las ');
+            const timeStrong = document.createElement('strong');
+            timeStrong.textContent = result.appointmentTime + ' h';
+            successText.append(timeStrong, '.');
+
+            const waMsg =
+              'Hola ' +
+              clientName +
+              ', te confirmo tu cita de ' +
+              serviceName +
+              ' (Ref: ' +
+              bookingRef +
+              ') para el ' +
+              result.formattedDate +
+              ' a las ' +
+              result.appointmentTime +
+              ' h. ¡Acabo de enviarte el correo con todos los detalles!';
+            waConfirmLink.href = waBaseUrl + '?text=' + encodeURIComponent(waMsg);
+
+            successPanel.classList.remove('hidden');
+          } catch (err) {
+            formError.textContent =
+              err instanceof Error && err.message
+                ? 'Error al enviar la confirmación (' + err.message + '). Inténtalo de nuevo.'
+                : 'No se pudo enviar el correo de confirmación. Inténtalo de nuevo.';
+            formError.classList.remove('hidden');
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Confirmar cita y enviar correo al cliente';
+          }
+        });
+      </script>
+    )}
+  </body>
+</html>

@@ -116,11 +116,13 @@ export const GET: APIRoute = async ({ url, request }) => {
     'END:VCALENDAR',
   ];
 
+  const icsFilename = workshop ? 'taller-pepa-fuentes.ics' : 'cita-pepa-fuentes.ics';
+
   return new Response(lines.join('\r\n'), {
     status: 200,
     headers: {
       'Content-Type': 'text/calendar; charset=utf-8',
-      'Content-Disposition': 'inline; filename="taller-pepa-fuentes.ics"',
+      'Content-Disposition': `inline; filename="${icsFilename}"`,
       'Cache-Control': 'no-store',
     },
   });

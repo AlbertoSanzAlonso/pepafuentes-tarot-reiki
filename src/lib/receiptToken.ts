@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { deflateRawSync, inflateRawSync } from 'node:zlib';
 
 export interface ReceiptData {
@@ -55,4 +56,31 @@ export function decodeReceiptToken(token: string): ReceiptData | null {
   } catch {
     return null;
   }
+}
+
+function getBookingSigningSecret(): string {
+  return (
+    import.meta.env.BOOKING_SECRET ||
+    process.env.BOOKING_SECRET ||
+    import.meta.env.SMTP_PASS ||
+    process.env.SMTP_PASS ||
+    import.meta.env.REDSYS_SECRET_KEY ||
+    process.env.REDSYS_SECRET_KEY ||
+    'pepa-tarot-reiki-booking-secret'
+  );
+}
+
+/** Signs an encoded booking token with HMAC-SHA256 so appointment links cannot be forged. */
+export function signBookingToken(token: string): string {
+  return createHmac('sha256', getBookingSigningSecret()).update(token).digest('base64url');
+}
+
+/** Verifies an encoded booking token against its HMAC-SHA256 signature. */
+export function verifyBookingToken(token: string, signature: string): boolean {
+  if (!token || !signature) return false;
+  const expected = signBookingToken(token);
+  const a = Buffer.from(expected, 'utf8');
+  const b = Buffer.from(signature, 'utf8');
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
 }

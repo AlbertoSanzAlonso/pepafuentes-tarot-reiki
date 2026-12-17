@@ -1,6 +1,14 @@
 import type { APIRoute } from 'astro';
-import nodemailer from 'nodemailer';
-import { encodeReceiptToken } from '../../lib/receiptToken';
+import {
+  buildEmailActionButtons,
+  buildEmailHeader,
+  createSmtpContext,
+  escapeHtml,
+  formatPhoneDigits,
+  getModalityLabel,
+  resolveSiteOrigin,
+} from '../../lib/bookingEmail';
+import { encodeReceiptToken, signBookingToken } from '../../lib/receiptToken';
 
 export const prerender = false;
 
@@ -28,38 +36,14 @@ type NormalizedBooking = Required<
 > &
   NotifyBookingBody;
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-function formatPhoneDigits(phone: string): string {
-  const digits = phone.replace(/\D/g, '');
-  if (!digits) return '';
-  if (digits.length === 9 && /^[6789]/.test(digits)) {
-    return `34${digits}`;
-  }
-  return digits;
-}
-
-function getModalityLabel(modality?: string): string {
-  if (modality === 'online') return 'Online (Zoom / Videollamada)';
-  if (modality === 'presencial') return 'Presencial (Alhaurín de la Torre)';
-  return modality || 'Por definir';
-}
-
-function buildReceiptUrl(siteOrigin: string, data: NormalizedBooking): string {
+function buildBookingToken(data: NormalizedBooking): string {
   const workshopId = data.isWorkshop
     ? (data.serviceId || '').replace(/^taller-/, '').trim()
     : '';
   const serviceValue =
     !data.isWorkshop && data.serviceId ? data.serviceId : data.serviceName;
 
-  const token = encodeReceiptToken({
+  return encodeReceiptToken({
     ref: data.ref,
     name: data.name,
     email: data.email,
@@ -72,8 +56,6 @@ function buildReceiptUrl(siteOrigin: string, data: NormalizedBooking): string {
     birthdate: data.birthdate || '',
     workshopId,
   });
-
-  return `${siteOrigin}/comprobante?d=${token}`;
 }
 
 function buildCalendarUrl(siteOrigin: string, data: NormalizedBooking): string {
@@ -91,52 +73,6 @@ function buildCalendarUrl(siteOrigin: string, data: NormalizedBooking): string {
   return `${siteOrigin}/api/calendar?${params.toString()}`;
 }
 
-function buildEmailHeader(siteOrigin: string, eyebrow: string, title: string): string {
-  const logoUrl = `${siteOrigin}/images/logo-pepa-fuentes-email.png`;
-
-  return `
-    <div style="background-color:#284231; background-image:linear-gradient(160deg, #2e4d39 0%, #1d3225 100%); color:#FBF5E8; padding:32px 28px 26px; text-align:center; border-bottom:3px solid #D4AF37;">
-      <img src="${logoUrl}" alt="Pepa Fuentes" width="82" height="82" style="display:block; margin:0 auto 14px; width:82px; height:82px; border-radius:999px; border:2px solid rgba(212,175,55,0.65); background:rgba(251,245,232,0.06); padding:4px;" />
-      <p style="margin:0; font-size:11px; letter-spacing:2.4px; text-transform:uppercase; color:#D4AF37; font-family:Arial,sans-serif; font-weight:700;">
-        ${escapeHtml(eyebrow)}
-      </p>
-      <h1 style="margin:8px 0 0; font-size:25px; font-weight:600; font-family:Georgia,serif; color:#FBF5E8; line-height:1.25;">
-        ${escapeHtml(title)}
-      </h1>
-      <p style="margin:10px 0 0; font-size:12px; color:#D4AF37; letter-spacing:4px;">✦</p>
-    </div>
-  `;
-}
-
-function buildActionButtons(
-  primaryUrl: string,
-  primaryLabel: string,
-  receiptUrl: string,
-  calendarUrl?: string,
-): string {
-  return `
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:22px auto 18px; width:100%;">
-      <tr>
-        <td align="center" style="padding:4px 6px;">
-          <a href="${primaryUrl}" style="display:inline-block; background:#284231; color:#FBF5E8; text-decoration:none; font-family:Arial,sans-serif; font-size:13px; font-weight:700; padding:12px 22px; border-radius:999px; border:1px solid #284231; margin:4px;">
-            ${escapeHtml(primaryLabel)}
-          </a>
-          <a href="${receiptUrl}" style="display:inline-block; background:#C47447; color:#FBF5E8; text-decoration:none; font-family:Arial,sans-serif; font-size:13px; font-weight:700; padding:12px 22px; border-radius:999px; border:1px solid #C47447; margin:4px;">
-            Comprobante
-          </a>
-          ${
-            calendarUrl
-              ? `<a href="${calendarUrl}" style="display:inline-block; background:#FBF5E8; color:#284231; text-decoration:none; font-family:Arial,sans-serif; font-size:13px; font-weight:700; padding:12px 22px; border-radius:999px; border:1px solid #D4AF37; margin:4px;">
-                  Añadir al calendario
-                </a>`
-              : ''
-          }
-        </td>
-      </tr>
-    </table>
-  `;
-}
-
 function buildWorkshopRows(data: NormalizedBooking): string {
   if (!data.isWorkshop) return '';
   const courseName = data.workshopTitle || data.serviceName;
@@ -152,6 +88,7 @@ function buildOwnerEmailHtml(
   siteOrigin: string,
   receiptUrl: string,
   calendarUrl: string,
+  scheduleUrl: string,
   data: NormalizedBooking,
 ): string {
   const modalityLabel = getModalityLabel(data.modality);
@@ -169,7 +106,19 @@ function buildOwnerEmailHtml(
   const headerTitle = data.isWorkshop ? data.workshopTitle || data.serviceName : data.serviceName;
   const statusBanner = data.isWorkshop
     ? `<strong>Estado:</strong> Plaza reservada para el taller (${escapeHtml(data.workshopDate || '')}${data.workshopHour ? ` · ${escapeHtml(data.workshopHour)}` : ''}).`
-    : `<strong>Estado:</strong> Pendiente de contactar con el cliente para fijar día y hora.`;
+    : `<strong>Estado:</strong> Pendiente de fijar día y hora. Puedes concretarlo con el cliente y pulsar <strong>Fijar cita</strong> para enviarle la confirmación.`;
+
+  const actionButtons = data.isWorkshop
+    ? buildEmailActionButtons([
+        { url: waClientUrl, label: `WhatsApp con ${data.name}`, variant: 'primary' },
+        { url: receiptUrl, label: 'Comprobante', variant: 'secondary' },
+        { url: calendarUrl, label: 'Añadir al calendario', variant: 'outline' },
+      ])
+    : buildEmailActionButtons([
+        { url: scheduleUrl, label: 'Fijar cita', variant: 'primary' },
+        { url: waClientUrl, label: `WhatsApp con ${data.name}`, variant: 'secondary' },
+        { url: receiptUrl, label: 'Comprobante', variant: 'outline' },
+      ]);
 
   return `
     <div style="font-family: Georgia, serif; background:#F5ECD8; padding:28px 16px; color:#284231;">
@@ -196,7 +145,7 @@ function buildOwnerEmailHtml(
             <tr><td style="padding:5px 0; color:#66756b;">Email</td><td style="padding:5px 0;"><a href="mailto:${escapeHtml(data.email)}" style="color:#C47447;">${escapeHtml(data.email)}</a></td></tr>
             ${data.birthdate ? `<tr><td style="padding:5px 0; color:#66756b;">Fecha nacimiento</td><td style="padding:5px 0;">${escapeHtml(data.birthdate)}</td></tr>` : ''}
           </table>
-          ${buildActionButtons(waClientUrl, `WhatsApp con ${data.name}`, receiptUrl, calendarUrl)}
+          ${actionButtons}
         </div>
       </div>
     </div>
@@ -221,6 +170,12 @@ function buildClientEmailHtml(
     ? `Hemos recibido correctamente tu inscripción al taller <strong>${escapeHtml(data.workshopTitle || data.serviceName)}</strong>. Aquí tienes el resumen con la fecha, hora y el enlace para guardarlo en tu calendario.`
     : `Hemos recibido correctamente tu solicitud de reserva. Tu cita queda <strong>pendiente de concretar día y hora por WhatsApp</strong> con Pepa.`;
 
+  const actionButtons = buildEmailActionButtons([
+    { url: waPepaUrl, label: 'Escribir por WhatsApp', variant: 'primary' },
+    { url: receiptUrl, label: 'Comprobante', variant: 'secondary' },
+    ...(calendarUrl ? [{ url: calendarUrl, label: 'Añadir al calendario', variant: 'outline' as const }] : []),
+  ]);
+
   return `
     <div style="font-family: Georgia, serif; background:#F5ECD8; padding:28px 16px; color:#284231;">
       <div style="max-width:600px; margin:0 auto; background:#ffffff; border:1px solid #e2d3b5; border-radius:20px; overflow:hidden; box-shadow:0 12px 30px rgba(40,66,49,0.08);">
@@ -242,7 +197,7 @@ function buildClientEmailHtml(
               <tr><td style="padding:6px 0; color:#66756b;">Estado</td><td style="padding:6px 0; font-weight:600;">${data.isWorkshop ? 'Plaza reservada' : 'Pendiente de fijar día y hora'}</td></tr>
             </table>
           </div>
-          ${buildActionButtons(waPepaUrl, 'Escribir por WhatsApp', receiptUrl, calendarUrl)}
+          ${actionButtons}
           <p style="margin:0; font-size:12px; color:#66756b; border-top:1px solid #eee4d1; padding-top:14px;">
             Recuerda: cambio de día gratuito hasta 24 horas antes. Correo automático de notificaciones; para responder o cualquier duda, escribe a <a href="mailto:pepa.tarotyreiki@gmail.com" style="color:#C47447; font-weight:600;">pepa.tarotyreiki@gmail.com</a> o por WhatsApp.
           </p>
@@ -268,82 +223,41 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
-    const smtpHost = import.meta.env.SMTP_HOST || process.env.SMTP_HOST || 'smtp.dondominio.com';
-    const smtpPort = Number(import.meta.env.SMTP_PORT || process.env.SMTP_PORT || 465);
-    const smtpUser =
-      import.meta.env.SMTP_USER || process.env.SMTP_USER || 'reservas@pepafuentestarotyreiki.com';
-    const smtpPass = import.meta.env.SMTP_PASS || process.env.SMTP_PASS;
-
-    if (!smtpPass) {
+    const smtp = createSmtpContext();
+    if (!smtp) {
       return new Response(JSON.stringify({ sent: false, reason: 'missing_smtp_pass' }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
-    const ownerEmail =
-      import.meta.env.BOOKING_OWNER_EMAIL || process.env.BOOKING_OWNER_EMAIL || 'pepa.tarotyreiki@gmail.com';
-    const fromEmail =
-      import.meta.env.BOOKING_FROM_EMAIL ||
-      process.env.BOOKING_FROM_EMAIL ||
-      `Pepa Fuentes <${smtpUser}>`;
-
-    const forwardedHost =
-      request.headers.get('x-forwarded-host')?.split(',')[0]?.trim() ||
-      request.headers.get('host')?.trim() ||
-      '';
-    const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim() || 'https';
-    const headerOrigin =
-      forwardedHost && !/localhost|127\.0\.0\.1/i.test(forwardedHost)
-        ? `${forwardedProto}://${forwardedHost}`
-        : '';
-
-    const requestOrigin = new URL(request.url).origin;
-    const validRequestOrigin = !/localhost|127\.0\.0\.1/i.test(requestOrigin) ? requestOrigin : '';
-
-    const envSiteUrl = import.meta.env.PUBLIC_SITE_URL || process.env.PUBLIC_SITE_URL || '';
-    const validEnvSiteUrl =
-      envSiteUrl && !/localhost|127\.0\.0\.1/i.test(envSiteUrl) ? envSiteUrl : '';
-
-    const siteOrigin = (
-      validEnvSiteUrl ||
-      headerOrigin ||
-      validRequestOrigin ||
-      'https://www.pepafuentestarotyreiki.com'
-    ).replace(/\/$/, '');
-
-    const transporter = nodemailer.createTransport({
-      host: smtpHost,
-      port: smtpPort,
-      secure: smtpPort === 465,
-      auth: {
-        user: smtpUser,
-        pass: smtpPass,
-      },
-    });
-
+    const siteOrigin = resolveSiteOrigin(request);
     const normalized: NormalizedBooking = { ...body, ref, name, email, phone, serviceName };
-    const receiptUrl = buildReceiptUrl(siteOrigin, normalized);
+    const token = buildBookingToken(normalized);
+    const receiptUrl = `${siteOrigin}/comprobante?d=${token}`;
     const calendarUrl = buildCalendarUrl(siteOrigin, normalized);
+    const scheduleUrl = !normalized.isWorkshop
+      ? `${siteOrigin}/fijar-cita?d=${encodeURIComponent(token)}&sig=${encodeURIComponent(signBookingToken(token))}`
+      : '';
 
     const subjectLabel = normalized.isWorkshop
       ? normalized.workshopTitle || serviceName
       : serviceName;
 
     const [ownerResult, clientResult] = await Promise.allSettled([
-      transporter.sendMail({
-        from: fromEmail,
-        to: ownerEmail,
+      smtp.transporter.sendMail({
+        from: smtp.fromEmail,
+        to: smtp.ownerEmail,
         replyTo: email,
         subject: normalized.isWorkshop
           ? `[Taller] ${subjectLabel} · ${name} (${ref})`
           : `[Pendiente de cita] ${subjectLabel} · ${name} (${ref})`,
-        html: buildOwnerEmailHtml(siteOrigin, receiptUrl, calendarUrl, normalized),
+        html: buildOwnerEmailHtml(siteOrigin, receiptUrl, calendarUrl, scheduleUrl, normalized),
       }),
-      transporter.sendMail({
-        from: fromEmail,
+      smtp.transporter.sendMail({
+        from: smtp.fromEmail,
         to: email,
-        replyTo: ownerEmail,
+        replyTo: smtp.ownerEmail,
         subject: `Comprobante de tu reserva · ${subjectLabel} (${ref})`,
         html: buildClientEmailHtml(siteOrigin, receiptUrl, calendarUrl, normalized),
       }),
