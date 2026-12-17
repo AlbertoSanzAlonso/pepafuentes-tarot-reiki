@@ -721,31 +721,51 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           </form>
           </div>
 
-          <!-- Guided Manual Bizum State (fallback when MONEI is not active) -->
-          <div id="bizum-manual-box" class="hidden text-center py-5 space-y-4">
+          <!-- Guided Manual Payment State (Bizum without MONEI / Bank Transfer) -->
+          <div id="manual-payment-box" class="hidden text-center py-5 space-y-4">
             <div class="w-14 h-14 mx-auto rounded-full bg-verde/10 text-verde flex items-center justify-center">
               <span
+                id="manual-payment-icon-bizum"
                 class="block w-8 h-8 bg-verde"
                 style="-webkit-mask-image: url('/images/bizum-logo.webp'); mask-image: url('/images/bizum-logo.webp'); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;"
                 aria-hidden="true"
               ></span>
+              <svg
+                id="manual-payment-icon-transfer"
+                class="hidden w-7 h-7"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.85"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 10h18" />
+                <path d="M5 10v8" />
+                <path d="M9 10v8" />
+                <path d="M15 10v8" />
+                <path d="M19 10v8" />
+                <path d="M3 18h18" />
+                <path d="M2 10l10-6 10 6" />
+              </svg>
             </div>
             <div>
-              <p class="font-serif text-2xl sm:text-3xl font-semibold text-verde">Realiza tu Bizum</p>
-              <p class="text-sm text-verde/80 max-w-md mx-auto mt-1">
+              <p class="font-serif text-2xl sm:text-3xl font-semibold text-verde" id="manual-payment-title">Realiza tu Bizum</p>
+              <p class="text-sm text-verde/80 max-w-md mx-auto mt-1" id="manual-payment-subtitle">
                 Abre la app de tu banco, envía un Bizum con estos datos y pulsa confirmar para completar tu reserva.
               </p>
             </div>
 
             <div class="max-w-md mx-auto rounded-2xl border border-verde/15 bg-crema-dark/60 p-4 sm:p-5 text-left space-y-3">
               <div class="flex items-center justify-between gap-3">
-                <div>
-                  <p class="text-[11px] uppercase tracking-wider text-verde/60 font-semibold">Teléfono Bizum</p>
-                  <p class="text-lg font-bold text-verde tracking-wide">663 885 683</p>
+                <div class="min-w-0">
+                  <p class="text-[11px] uppercase tracking-wider text-verde/60 font-semibold" id="manual-payment-dest-label">Teléfono Bizum</p>
+                  <p class="text-base sm:text-lg font-bold text-verde tracking-wide break-all" id="manual-payment-dest-value">663 885 683</p>
                 </div>
                 <button
                   type="button"
-                  id="copy-bizum-phone-btn"
+                  id="copy-manual-dest-btn"
                   class="px-3.5 py-1.5 rounded-full border border-verde/25 bg-white text-verde text-xs font-semibold hover:bg-verde hover:text-crema transition-colors cursor-pointer shrink-0"
                 >
                   Copiar
@@ -757,7 +777,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               <div class="flex items-center justify-between gap-3">
                 <div>
                   <p class="text-[11px] uppercase tracking-wider text-verde/60 font-semibold">Importe exacto</p>
-                  <p class="text-lg font-bold text-verde" id="manual-bizum-amount">—</p>
+                  <p class="text-lg font-bold text-verde" id="manual-payment-amount">—</p>
                 </div>
               </div>
 
@@ -766,11 +786,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               <div class="flex items-center justify-between gap-3">
                 <div>
                   <p class="text-[11px] uppercase tracking-wider text-verde/60 font-semibold">Concepto / Referencia</p>
-                  <p class="text-sm font-bold text-cobre tracking-wide" id="manual-bizum-ref">—</p>
+                  <p class="text-sm font-bold text-cobre tracking-wide" id="manual-payment-ref">—</p>
                 </div>
                 <button
                   type="button"
-                  id="copy-bizum-ref-btn"
+                  id="copy-manual-ref-btn"
                   class="px-3.5 py-1.5 rounded-full border border-cobre/35 bg-white text-cobre text-xs font-semibold hover:bg-cobre hover:text-crema transition-colors cursor-pointer shrink-0"
                 >
                   Copiar
@@ -781,14 +801,14 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 type="button"
-                id="confirm-manual-bizum-btn"
+                id="confirm-manual-payment-btn"
                 class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-verde hover:bg-verde-light text-crema font-semibold px-7 py-3 rounded-full text-sm shadow-md hover:shadow-lg transition-all cursor-pointer"
               >
                 Ya he realizado el Bizum
               </button>
               <button
                 type="button"
-                id="cancel-manual-bizum-btn"
+                id="cancel-manual-payment-btn"
                 class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 rounded-full border border-verde/25 text-verde text-sm font-semibold hover:bg-verde/5 transition-colors cursor-pointer"
               >
                 Cambiar método
@@ -958,9 +978,13 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   const birthdateYearInput = document.getElementById('client-birthdate-year') as HTMLInputElement;
   const advanceNotice = document.getElementById('advance-notice')!;
   const bookingForm = document.getElementById('booking-form') as HTMLFormElement;
-  const bizumManualBox = document.getElementById('bizum-manual-box')!;
+  const manualPaymentBox = document.getElementById('manual-payment-box')!;
   const confirmationBox = document.getElementById('booking-confirmation')!;
-  let pendingManualBizum: WhatsAppBookingPayload | null = null;
+  let pendingManualPayment: {
+    type: 'bizum' | 'transferencia';
+    destCopyValue: string;
+    payload: WhatsAppBookingPayload;
+  } | null = null;
   const birthdateMobileMq = window.matchMedia('(max-width: 1023px)');
 
   function syncBirthdateFromDateInput() {
@@ -1937,8 +1961,47 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       }
     }
 
-    if (selectedPayment === 'bizum') {
-      pendingManualBizum = {
+    const openManualPaymentScreen = (
+      type: 'bizum' | 'transferencia',
+      payload: WhatsAppBookingPayload,
+    ) => {
+      const bankIban = (import.meta.env.PUBLIC_BANK_IBAN || '').trim();
+      const bankHolder = (import.meta.env.PUBLIC_BANK_HOLDER || 'Pepa Fuentes').trim();
+      const isBizum = type === 'bizum';
+
+      const destCopyValue = isBizum ? '663885683' : bankIban.replace(/\s+/g, '');
+      pendingManualPayment = { type, destCopyValue, payload };
+
+      document.getElementById('manual-payment-icon-bizum')?.classList.toggle('hidden', !isBizum);
+      document.getElementById('manual-payment-icon-transfer')?.classList.toggle('hidden', isBizum);
+      document.getElementById('manual-payment-title')!.textContent = isBizum
+        ? 'Realiza tu Bizum'
+        : 'Realiza tu transferencia';
+      document.getElementById('manual-payment-subtitle')!.textContent = isBizum
+        ? 'Abre la app de tu banco, envía un Bizum con estos datos y pulsa confirmar para completar tu reserva.'
+        : 'Haz la transferencia desde tu banco con estos datos y pulsa confirmar para completar tu reserva.';
+      document.getElementById('manual-payment-dest-label')!.textContent = isBizum
+        ? 'Teléfono Bizum'
+        : `IBAN · Titular: ${bankHolder}`;
+      document.getElementById('manual-payment-dest-value')!.textContent = isBizum
+        ? '663 885 683'
+        : bankIban || 'Te lo enviamos por WhatsApp al confirmar';
+      document.getElementById('copy-manual-dest-btn')?.classList.toggle('hidden', !destCopyValue);
+      document.getElementById('manual-payment-amount')!.textContent = `${payload.price} €`;
+      document.getElementById('manual-payment-ref')!.textContent = payload.ref;
+      document.getElementById('confirm-manual-payment-btn')!.textContent = isBizum
+        ? 'Ya he realizado el Bizum'
+        : 'Ya he realizado la transferencia';
+
+      bookingForm.classList.add('hidden');
+      mobileStepHeader?.classList.add('hidden');
+      confirmationBox.classList.add('hidden');
+      manualPaymentBox.classList.remove('hidden');
+    };
+
+    if (selectedPayment === 'bizum' || selectedPayment === 'transferencia') {
+      const isBizum = selectedPayment === 'bizum';
+      const manualPayload: WhatsAppBookingPayload = {
         ref,
         name,
         email,
@@ -1949,19 +2012,16 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         modality: selectedModality,
         price: selectedService.price,
         paymentLabel,
-        paymentStatusNote: `Bizum enviado al 663 885 683 (${selectedService.price} EUR) · Ref ${ref}`,
+        paymentStatusNote: isBizum
+          ? `Bizum enviado al 663 885 683 (${selectedService.price} EUR) · Ref ${ref}`
+          : `Transferencia bancaria (${selectedService.price} EUR) · Ref ${ref}`,
         isWorkshop: selectedService.isWorkshop,
         workshopTitle: selectedService.workshopTitle,
         workshopDate: selectedService.workshopDate,
         workshopHour: selectedService.workshopHour,
         workshopDateISO: selectedService.workshopDateISO,
       };
-      document.getElementById('manual-bizum-amount')!.textContent = `${selectedService.price} €`;
-      document.getElementById('manual-bizum-ref')!.textContent = ref;
-      bookingForm.classList.add('hidden');
-      mobileStepHeader?.classList.add('hidden');
-      confirmationBox.classList.add('hidden');
-      bizumManualBox.classList.remove('hidden');
+      openManualPaymentScreen(selectedPayment, manualPayload);
       return;
     }
 
@@ -2062,32 +2122,33 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     });
   };
 
-  bindCopyBtn('copy-bizum-phone-btn', () => '663885683');
-  bindCopyBtn('copy-bizum-ref-btn', () => pendingManualBizum?.ref || '');
+  bindCopyBtn('copy-manual-dest-btn', () => pendingManualPayment?.destCopyValue || '');
+  bindCopyBtn('copy-manual-ref-btn', () => pendingManualPayment?.payload.ref || '');
 
-  document.getElementById('cancel-manual-bizum-btn')?.addEventListener('click', () => {
-    pendingManualBizum = null;
-    bizumManualBox.classList.add('hidden');
+  document.getElementById('cancel-manual-payment-btn')?.addEventListener('click', () => {
+    pendingManualPayment = null;
+    manualPaymentBox.classList.add('hidden');
     bookingForm.classList.remove('hidden');
     mobileStepHeader?.classList.remove('hidden');
   });
 
-  document.getElementById('confirm-manual-bizum-btn')?.addEventListener('click', () => {
-    if (!pendingManualBizum) return;
-    const payload = pendingManualBizum;
-    pendingManualBizum = null;
+  document.getElementById('confirm-manual-payment-btn')?.addEventListener('click', () => {
+    if (!pendingManualPayment) return;
+    const { type, payload } = pendingManualPayment;
+    pendingManualPayment = null;
+    const methodText = type === 'bizum' ? 'Bizum' : 'transferencia bancaria';
 
     document.getElementById('confirmation-details')!.textContent =
-      `Gracias, ${payload.name || ''}. Tu reserva de ${payload.serviceName || 'sesión'} (${payload.modality || 'online'}) por Bizum (${payload.price} €) ha quedado registrada. Pulsa el botón de WhatsApp para avisar a Pepa y acordar el día y la hora.`;
+      `Gracias, ${payload.name || ''}. Tu reserva de ${payload.serviceName || 'sesión'} (${payload.modality || 'online'}) por ${methodText} (${payload.price} €) ha quedado registrada. Pulsa el botón de WhatsApp para avisar a Pepa y acordar el día y la hora.`;
     document.getElementById('confirmation-ref')!.textContent = `Referencia de reserva: ${payload.ref}`;
 
     showWhatsAppCta(
       payload,
-      'Pulsa aquí para enviar tu justificante o aviso de Bizum por WhatsApp y acordar el día y la hora.',
+      `Pulsa aquí para enviar tu justificante o aviso de ${methodText} por WhatsApp y acordar el día y la hora.`,
     );
     setConfirmedBookingState(payload, { sendEmail: true });
 
-    bizumManualBox.classList.add('hidden');
+    manualPaymentBox.classList.add('hidden');
     confirmationBox.classList.remove('hidden');
   });
 
@@ -2096,7 +2157,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     restoreSavedClientData();
     lastConfirmedBooking = null;
     lastReceiptUrl = null;
-    pendingManualBizum = null;
+    pendingManualPayment = null;
     try {
       localStorage.removeItem('pepa_pending_paypal');
     } catch {
@@ -2105,7 +2166,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     document.getElementById('whatsapp-cta-wrapper')?.classList.add('hidden');
     document.getElementById('download-receipt-btn')?.classList.add('hidden');
     document.getElementById('email-status-note')?.classList.add('hidden');
-    bizumManualBox.classList.add('hidden');
+    manualPaymentBox.classList.add('hidden');
     confirmationBox.classList.add('hidden');
     bookingForm.classList.remove('hidden');
     mobileStepHeader?.classList.remove('hidden');
@@ -2129,7 +2190,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     const serviceId = (e as CustomEvent<string>).detail;
     const targetBtn = document.querySelector(`.service-btn[data-service-id="${serviceId}"]`) as HTMLElement | null;
     if (bookingForm.classList.contains('hidden')) {
-      bizumManualBox.classList.add('hidden');
+      manualPaymentBox.classList.add('hidden');
       confirmationBox.classList.add('hidden');
       bookingForm.classList.remove('hidden');
       mobileStepHeader?.classList.remove('hidden');
@@ -2141,7 +2202,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
   window.addEventListener('pepa:open-booking-modal', () => {
     if (bookingForm.classList.contains('hidden')) {
-      bizumManualBox.classList.add('hidden');
+      manualPaymentBox.classList.add('hidden');
       confirmationBox.classList.add('hidden');
       bookingForm.classList.remove('hidden');
       mobileStepHeader?.classList.remove('hidden');
