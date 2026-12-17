@@ -722,7 +722,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           </div>
 
           <!-- Confirmation State -->
-          <div id="booking-confirmation" class="hidden text-center py-10 space-y-4">
+          <div id="booking-confirmation" class="hidden text-center py-6 space-y-3.5">
             <div class="w-16 h-16 mx-auto rounded-full bg-verde/10 text-verde flex items-center justify-center">
               <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
@@ -732,20 +732,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
             <p class="text-sm text-verde/80 max-w-md mx-auto" id="confirmation-details"></p>
             <p class="text-xs text-cobre font-semibold" id="confirmation-ref"></p>
             <p class="text-xs text-verde/70 hidden" id="email-status-note"></p>
-            <div id="paypal-cta-wrapper" class="hidden pt-2">
-              <a
-                id="paypal-pay-link"
-                href="#"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center justify-center gap-2 bg-cobre hover:bg-cobre-light text-crema font-semibold px-7 py-3 rounded-full text-sm shadow-md hover:shadow-lg transition-all cursor-pointer"
-              >
-                Pagar con PayPal · <span id="paypal-pay-amount"></span>
-              </a>
-              <p class="text-[11px] text-verde/65 mt-2">
-                Si no se abrió automáticamente la ventana de PayPal, pulsa el botón para completar el pago.
-              </p>
-            </div>
             <div id="whatsapp-cta-wrapper" class="hidden pt-2">
               <a
                 id="whatsapp-notify-link"
@@ -1820,11 +1806,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       }
     }
 
-    const paypalCtaWrapper = document.getElementById('paypal-cta-wrapper');
-    const paypalPayLink = document.getElementById('paypal-pay-link') as HTMLAnchorElement | null;
-    const paypalPayAmount = document.getElementById('paypal-pay-amount');
-    paypalCtaWrapper?.classList.add('hidden');
-
     if (selectedPayment === 'paypal') {
       const paypalUrl = `https://www.paypal.com/paypalme/pepatarotyreiki/${selectedService.price}EUR`;
       const paypalPayload: WhatsAppBookingPayload = {
@@ -1860,9 +1841,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       }
 
       window.open(paypalUrl, '_blank', 'noopener,noreferrer');
-      if (paypalPayLink) paypalPayLink.href = paypalUrl;
-      if (paypalPayAmount) paypalPayAmount.textContent = `${selectedService.price} €`;
-      paypalCtaWrapper?.classList.remove('hidden');
 
       document.getElementById('confirmation-details')!.textContent =
         `Gracias, ${name}. Tu cita de ${selectedService.name} (${selectedModality}) ha quedado registrada. Paso 1: completa el pago en PayPal (${selectedService.price} €). Paso 2: vuelve aquí y pulsa "Avisar a Pepa por WhatsApp".`;
@@ -1917,7 +1895,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     } catch {
       // Ignore storage errors
     }
-    document.getElementById('paypal-cta-wrapper')?.classList.add('hidden');
     document.getElementById('whatsapp-cta-wrapper')?.classList.add('hidden');
     document.getElementById('download-receipt-btn')?.classList.add('hidden');
     document.getElementById('email-status-note')?.classList.add('hidden');
@@ -1972,7 +1949,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   const pagoStatus = urlParams.get('pago');
   const pagoRef = urlParams.get('ref');
   if (pagoStatus === 'ok') {
-    document.getElementById('paypal-cta-wrapper')?.classList.add('hidden');
     document.getElementById('confirmation-details')!.textContent =
       'Pago autorizado correctamente a través de Redsys TPV. Tu reserva ha quedado confirmada. Puedes avisar a Pepa por WhatsApp para acordar el día y la hora.';
     document.getElementById('confirmation-ref')!.textContent = pagoRef ? `Referencia de pedido: ${pagoRef}` : '';
@@ -2027,13 +2003,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           expiresAt?: number;
         };
         if (saved.expiresAt && saved.expiresAt > Date.now() && saved.ref) {
-          const paypalCtaWrapper = document.getElementById('paypal-cta-wrapper');
-          const paypalPayLink = document.getElementById('paypal-pay-link') as HTMLAnchorElement | null;
-          const paypalPayAmount = document.getElementById('paypal-pay-amount');
-          if (saved.paypalUrl && paypalPayLink) paypalPayLink.href = saved.paypalUrl;
-          if (typeof saved.price === 'number' && paypalPayAmount) paypalPayAmount.textContent = `${saved.price} €`;
-          paypalCtaWrapper?.classList.remove('hidden');
-
           document.getElementById('confirmation-details')!.textContent =
             `Tienes una reserva pendiente de confirmar con PayPal (${saved.serviceName || 'Sesión'}). Si ya completaste el pago, pulsa el botón de WhatsApp para avisar a Pepa.`;
           document.getElementById('confirmation-ref')!.textContent = `Referencia de reserva: ${saved.ref}`;
