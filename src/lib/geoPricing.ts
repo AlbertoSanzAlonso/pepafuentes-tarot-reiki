@@ -1,7 +1,7 @@
 export interface CurrencyConfig {
   code: string;
   symbol?: string;
-  /** Rounding step for clean "aprox." display */
+  /** Rounding step for clean local currency display */
   roundStep: number;
 }
 
@@ -12,7 +12,6 @@ export interface CountryPricingInfo {
   isInternational: boolean;
   currency: CurrencyConfig | null;
   timeZone: string;
-  taxNotice?: string;
 }
 
 export const CURRENCIES: Record<string, CurrencyConfig> = {
@@ -25,10 +24,7 @@ export const CURRENCIES: Record<string, CurrencyConfig> = {
   USD: { code: 'USD', roundStep: 1 },
 };
 
-export const INTERNATIONAL_TAX_NOTICE =
-  'Los pagos internacionales con tarjeta pueden incluir impuestos o comisiones; el importe final puede ser mayor.';
-
-export const COUNTRY_MAP: Record<string, { name: string; currencyCode?: string; timeZone: string; taxNotice?: string }> = {
+export const COUNTRY_MAP: Record<string, { name: string; currencyCode?: string; timeZone: string }> = {
   ES: { name: 'España', timeZone: 'Europe/Madrid' },
   AR: { name: 'Argentina', currencyCode: 'ARS', timeZone: 'America/Argentina/Buenos_Aires' },
   MX: { name: 'México', currencyCode: 'MXN', timeZone: 'America/Mexico_City' },
@@ -37,7 +33,7 @@ export const COUNTRY_MAP: Record<string, { name: string; currencyCode?: string; 
   CL: { name: 'Chile', currencyCode: 'CLP', timeZone: 'America/Santiago' },
   UY: { name: 'Uruguay', currencyCode: 'UYU', timeZone: 'America/Montevideo' },
   US: { name: 'Estados Unidos', currencyCode: 'USD', timeZone: 'America/New_York' },
-  // Other Spanish-speaking countries default to USD approximate equivalent
+  // Other Spanish-speaking countries default to USD
   EC: { name: 'Ecuador', currencyCode: 'USD', timeZone: 'America/Guayaquil' },
   BO: { name: 'Bolivia', currencyCode: 'USD', timeZone: 'America/La_Paz' },
   PY: { name: 'Paraguay', currencyCode: 'USD', timeZone: 'America/Asuncion' },
@@ -89,7 +85,6 @@ export function resolveCountryPricing(rawCountryCode?: string | null): CountryPr
     isInternational: true,
     currency,
     timeZone: entry?.timeZone || 'America/Bogota',
-    taxNotice: entry?.taxNotice || INTERNATIONAL_TAX_NOTICE,
   };
 }
 
@@ -125,17 +120,6 @@ export function formatLocalAmount(
     maximumFractionDigits: 0,
   }).format(rounded);
   return `${formattedNumber} ${currency.code}`;
-}
-
-/**
- * Formats an approximate local currency equivalent (e.g. "aprox. 53.000 ARS").
- */
-export function formatApproxLocalCurrency(
-  eurAmount: number,
-  currency: CurrencyConfig,
-  liveRate: number
-): string {
-  return `aprox. ${formatLocalAmount(eurAmount, currency, liveRate)}`;
 }
 
 export interface LocalScheduleInfo {

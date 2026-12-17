@@ -18,7 +18,6 @@ interface PricingContext {
   isInternational: boolean;
   currency: CurrencyConfig | null;
   liveRate?: number;
-  taxNotice?: string;
   localSchedule?: LocalScheduleInfo;
 }
 
@@ -158,7 +157,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               />
             </div>
 
-          <form id="booking-form" autocomplete="on" class="grid grid-cols-1 grid-rows-[1fr] flex-1 relative z-10">
+          <form id="booking-form" novalidate autocomplete="on" class="grid grid-cols-1 grid-rows-[1fr] flex-1 relative z-10">
             <!-- 1. Service Selection -->
             <div
               data-step="1"
@@ -235,7 +234,13 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 </div>
               </div>
               <StepWatermark />
-              <div class="hidden lg:flex mt-4 sm:mt-6 justify-end">
+              <p
+                data-step-error="1"
+                role="alert"
+                aria-live="polite"
+                class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 mt-3"
+              ></p>
+              <div class="flex mt-4 sm:mt-6 justify-end">
                 <button
                   type="button"
                   data-next-step="2"
@@ -326,6 +331,12 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 )}
               </div>
               <StepWatermark />
+              <p
+                data-step-error="2"
+                role="alert"
+                aria-live="polite"
+                class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 mt-3"
+              ></p>
               <div class="mt-4 sm:mt-6 flex items-center justify-between gap-3">
                 <button
                   type="button"
@@ -477,6 +488,12 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               </div>
               </div>
               <StepWatermark />
+              <p
+                data-step-error="3"
+                role="alert"
+                aria-live="polite"
+                class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 mt-3"
+              ></p>
               <div class="pt-3 sm:pt-5 flex items-center justify-between gap-3">
                 <button
                   type="button"
@@ -588,6 +605,12 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               </label>
               </div>
               <StepWatermark />
+              <p
+                data-step-error="4"
+                role="alert"
+                aria-live="polite"
+                class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 mt-3"
+              ></p>
               <div class="space-y-2.5 sm:space-y-3 mt-4 lg:mt-6">
                 <button
                   type="submit"
@@ -656,11 +679,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                     <p id="mobile-summary-approx-local" class={`text-[11px] text-dorado/90 text-right mb-1.5 ${initialLocalAmount ? '' : 'hidden'}`}>
                       {initialLocalAmount ? 'Solo online' : ''}
                     </p>
-                    {pricingContext.taxNotice && (
-                      <p class="text-[11px] text-crema/75 leading-snug mb-1.5">
-                        * {pricingContext.taxNotice}
-                      </p>
-                    )}
                     {pricingContext.isInternational && pricingContext.localSchedule && (
                       <div class="rounded-xl bg-crema/10 border border-dorado/25 px-3 py-2 mb-2 text-[11px] text-crema/85 space-y-0.5">
                         <p class="font-semibold text-dorado">Horario de atención ({pricingContext.countryName}):</p>
@@ -682,6 +700,12 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                   </span>
                 </label>
               </div>
+              <p
+                data-step-error="5"
+                role="alert"
+                aria-live="polite"
+                class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 mt-3"
+              ></p>
               <div class="space-y-2 mt-3">
                 <button
                   type="submit"
@@ -801,11 +825,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               <span class="font-serif text-3xl sm:text-4xl font-semibold text-dorado text-right"><span id="summary-price">—</span></span>
             </div>
             <p id="summary-approx-local" class="text-xs text-dorado/90 text-right mb-2 hidden"></p>
-            {pricingContext.taxNotice && (
-              <p class="text-[11px] text-crema/75 leading-snug mb-2">
-                * {pricingContext.taxNotice}
-              </p>
-            )}
             {pricingContext.isInternational && pricingContext.localSchedule && (
               <div class="rounded-xl bg-crema/10 border border-dorado/25 px-3.5 py-2.5 mb-3 text-xs text-crema/85 space-y-0.5">
                 <p class="font-semibold text-dorado">Horario de atención ({pricingContext.countryName}):</p>
@@ -838,7 +857,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     isInternational: boolean;
     currency: CurrencyConfig | null;
     liveRate?: number;
-    taxNotice?: string;
   }
 
   const widgetEl = document.getElementById('reservar')!;
@@ -1173,7 +1191,26 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     }
   }
 
+  const stepErrorEls = document.querySelectorAll<HTMLElement>('[data-step-error]');
+
+  function clearStepErrors() {
+    stepErrorEls.forEach((el) => {
+      el.textContent = '';
+      el.classList.add('hidden');
+    });
+  }
+
+  function showStepError(step: number, message: string) {
+    clearStepErrors();
+    const errorEl = document.querySelector<HTMLElement>(`[data-step-error="${step}"]`);
+    if (errorEl) {
+      errorEl.textContent = message;
+      errorEl.classList.remove('hidden');
+    }
+  }
+
   function goToStep(step: number) {
+    clearStepErrors();
     const maxStep = bookingMobileMq.matches ? 5 : 4;
     currentMobileStep = Math.max(1, Math.min(maxStep, step));
     if (currentMobileStep === 5) {
@@ -1207,30 +1244,64 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   });
 
   function validateStep(step: number): boolean {
+    clearStepErrors();
     if (step === 1 && !hasSelectedService) {
+      showStepError(1, 'Por favor, selecciona un servicio o taller para continuar.');
       firstBtn?.focus();
       return false;
     }
-    if (step === 2 && selectedService.isWorkshop && !selectedService.workshopTitle) {
-      const firstWs = document.querySelector('.service-btn[data-is-workshop="true"]') as HTMLElement | null;
-      firstWs?.focus();
-      return false;
+    if (step === 2) {
+      if (selectedService.isWorkshop && !selectedService.workshopTitle) {
+        showStepError(2, 'Por favor, selecciona una fecha de taller para continuar.');
+        const firstWs = document.querySelector('.service-btn[data-is-workshop="true"]') as HTMLElement | null;
+        firstWs?.focus();
+        return false;
+      }
+      if (!selectedService.isWorkshop && !selectedModality) {
+        showStepError(2, 'Por favor, selecciona una modalidad para continuar.');
+        return false;
+      }
     }
     if (step === 3) {
-      const ids = ['client-name', 'client-email', 'client-phone'];
-      for (const id of ids) {
-        const input = document.getElementById(id) as HTMLInputElement | null;
-        if (input && !input.reportValidity()) {
-          return false;
-        }
+      const nameInput = document.getElementById('client-name') as HTMLInputElement | null;
+      const emailInput = document.getElementById('client-email') as HTMLInputElement | null;
+      const phoneInput = document.getElementById('client-phone') as HTMLInputElement | null;
+
+      if (nameInput && !nameInput.value.trim()) {
+        showStepError(3, 'Por favor, escribe tu nombre completo.');
+        nameInput.focus();
+        nameInput.reportValidity();
+        return false;
+      }
+      if (emailInput && (!emailInput.value.trim() || !emailInput.checkValidity())) {
+        showStepError(3, 'Por favor, escribe un correo electrónico válido.');
+        emailInput.focus();
+        emailInput.reportValidity();
+        return false;
+      }
+      if (phoneInput && !phoneInput.value.trim()) {
+        showStepError(3, 'Por favor, escribe tu teléfono o WhatsApp.');
+        phoneInput.focus();
+        phoneInput.reportValidity();
+        return false;
       }
       if (selectedService.requiresBirth) {
         if (birthdateMobileMq.matches) {
-          if (!birthdateInput.reportValidity()) return false;
+          if (!birthdateInput.value || !birthdateInput.checkValidity()) {
+            showStepError(3, 'Por favor, indica tu fecha de nacimiento (necesaria para Tarot).');
+            birthdateInput.focus();
+            birthdateInput.reportValidity();
+            return false;
+          }
         } else if (!validateBirthdateFields()) {
+          showStepError(3, 'Por favor, indica una fecha de nacimiento válida (día, mes y año).');
           return false;
         }
       }
+    }
+    if (step === 4 && !selectedPayment) {
+      showStepError(4, 'Por favor, selecciona un método de pago para continuar.');
+      return false;
     }
     return true;
   }
@@ -1300,7 +1371,8 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     });
   });
 
-  workshopsCategoryBtn?.addEventListener('click', (e) => {
+  workshopsCategoryBtn?.addEventListener('click', () => {
+    clearStepErrors();
     hasSelectedService = true;
     serviceBtns.forEach((b) => {
       const isWs = (b as HTMLElement).dataset.isWorkshop === 'true';
@@ -1327,17 +1399,12 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     syncBirthdateRequired();
     syncStep2Mode(true);
     updateSummary();
-    if (e.isTrusted && bookingMobileMq.matches) {
-      window.setTimeout(() => {
-        goToStep(2);
-        openBookingModalIfMobile();
-      }, 200);
-    }
   });
 
   // Service & workshop click
   serviceBtns.forEach((btn) => {
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', () => {
+      clearStepErrors();
       const el = btn as HTMLElement;
       hasSelectedService = true;
       serviceBtns.forEach((b) => {
@@ -1371,11 +1438,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       const onlineBtn = document.querySelector('[data-modality="online"]') as HTMLButtonElement;
       if (!modalities.includes('online')) {
         onlineBtn.disabled = true;
-        onlineBtn.classList.add('opacity-40', 'cursor-not-allowed');
         selectModality('presencial');
       } else {
         onlineBtn.disabled = false;
-        onlineBtn.classList.remove('opacity-40', 'cursor-not-allowed');
         selectModality(pricingContext.isInternational ? 'online' : selectedModality);
       }
 
@@ -1388,21 +1453,16 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       syncBirthdateRequired();
 
       updateSummary();
-
-      if (e.isTrusted && bookingMobileMq.matches) {
-        window.setTimeout(() => {
-          goToStep(selectedService.isWorkshop ? 3 : 2);
-          openBookingModalIfMobile();
-        }, 200);
-      }
     });
   });
 
   function selectModality(mod: string) {
     selectedModality = mod;
     modalityBtns.forEach((b) => {
-      const el = b as HTMLElement;
-      if (el.dataset.modality === mod) {
+      const el = b as HTMLButtonElement;
+      if (el.disabled) {
+        el.className = 'modality-btn py-3 px-4 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde font-medium text-sm transition-all opacity-40 cursor-not-allowed';
+      } else if (el.dataset.modality === mod) {
         el.className = 'modality-btn py-3 px-4 rounded-xl border-2 border-verde bg-verde text-crema font-medium text-sm transition-all cursor-pointer';
       } else {
         el.className = 'modality-btn py-3 px-4 rounded-xl border-2 border-cobre/20 bg-crema-dark/40 text-verde font-medium text-sm hover:border-cobre transition-all cursor-pointer';
@@ -1424,18 +1484,17 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   }
 
   modalityBtns.forEach((btn) => {
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', () => {
       const el = btn as HTMLButtonElement;
       if (el.disabled) return;
+      clearStepErrors();
       selectModality(el.dataset.modality!);
-      if (e.isTrusted && bookingMobileMq.matches) {
-        window.setTimeout(() => goToStep(3), 200);
-      }
     });
   });
 
   paymentBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
+      clearStepErrors();
       const el = btn as HTMLElement;
       selectedPayment = el.dataset.payment!;
       paymentBtns.forEach((b) => {
@@ -1684,9 +1743,28 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     return `${prefix} ${rawPhone}`;
   }
 
+  bookingForm.querySelectorAll('input, select').forEach((el) => {
+    el.addEventListener('input', clearStepErrors);
+    el.addEventListener('change', clearStepErrors);
+  });
+
   bookingForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (selectedService.requiresBirth && !birthdateMobileMq.matches && !validateBirthdateFields()) {
+    for (const step of [1, 2, 3, 4]) {
+      if (!validateStep(step)) {
+        if (currentMobileStep !== step) {
+          goToStep(step);
+          validateStep(step);
+        }
+        return;
+      }
+    }
+    const activePolicyCheck = bookingMobileMq.matches ? mobilePolicyCheck : desktopPolicyCheck;
+    if (activePolicyCheck && !activePolicyCheck.checked) {
+      const finalStep = bookingMobileMq.matches ? 5 : 4;
+      showStepError(finalStep, 'Por favor, acepta la política de cancelación para confirmar tu reserva.');
+      activePolicyCheck.focus();
+      activePolicyCheck.reportValidity();
       return;
     }
     const name = (document.getElementById('client-name') as HTMLInputElement).value.trim();
