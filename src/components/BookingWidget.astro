@@ -679,13 +679,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                     <p id="mobile-summary-approx-local" class={`text-[11px] text-dorado/90 text-right mb-1.5 ${initialLocalAmount ? '' : 'hidden'}`}>
                       {initialLocalAmount ? 'Solo online' : ''}
                     </p>
-                    {pricingContext.isInternational && pricingContext.localSchedule && (
-                      <div class="rounded-xl bg-crema/10 border border-dorado/25 px-3 py-2 mb-2 text-[11px] text-crema/85 space-y-0.5">
-                        <p class="font-semibold text-dorado">Horario de atención ({pricingContext.countryName}):</p>
-                        <p>Lunes a Viernes: {pricingContext.localSchedule.weekdays}</p>
-                        <p>Sábados: {pricingContext.localSchedule.saturday}</p>
-                      </div>
-                    )}
                     <p class="text-[11px] text-crema/65 leading-snug">
                       Acordaremos el día y la hora de tu sesión por WhatsApp tras confirmar la reserva.
                     </p>
@@ -825,13 +818,6 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
               <span class="font-serif text-3xl sm:text-4xl font-semibold text-dorado text-right"><span id="summary-price">—</span></span>
             </div>
             <p id="summary-approx-local" class="text-xs text-dorado/90 text-right mb-2 hidden"></p>
-            {pricingContext.isInternational && pricingContext.localSchedule && (
-              <div class="rounded-xl bg-crema/10 border border-dorado/25 px-3.5 py-2.5 mb-3 text-xs text-crema/85 space-y-0.5">
-                <p class="font-semibold text-dorado">Horario de atención ({pricingContext.countryName}):</p>
-                <p>Lunes a Viernes: {pricingContext.localSchedule.weekdays}</p>
-                <p>Sábados: {pricingContext.localSchedule.saturday}</p>
-              </div>
-            )}
             <p class="text-xs text-crema/65 leading-relaxed">
               Acordaremos el día y la hora de tu sesión por WhatsApp tras confirmar la reserva.
             </p>
