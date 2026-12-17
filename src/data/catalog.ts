@@ -17,6 +17,8 @@ export interface Workshop {
   id: string;
   title: string;
   dateISO: string;
+  startDateTimeISO?: string;
+  endDateTimeISO?: string;
   dateDisplay: string;
   timeDisplay: string;
   arcana: string;
@@ -92,6 +94,8 @@ export const WORKSHOPS_2027: Workshop[] = [
     id: 'manifiesta',
     title: 'MANIFIESTA',
     dateISO: '2027-01-23',
+    startDateTimeISO: '2027-01-23T10:00:00+01:00',
+    endDateTimeISO: '2027-01-23T12:30:00+01:00',
     dateDisplay: 'Sábado 23 de enero de 2027',
     timeDisplay: '10:00 – 12:30',
     arcana: 'El Mago + Chakra Raíz',
@@ -106,6 +110,8 @@ export const WORKSHOPS_2027: Workshop[] = [
     id: 'renacer',
     title: 'RENACER',
     dateISO: '2027-02-20',
+    startDateTimeISO: '2027-02-20T10:00:00+01:00',
+    endDateTimeISO: '2027-02-20T13:00:00+01:00',
     dateDisplay: 'Sábado 20 de febrero de 2027',
     timeDisplay: '10:00 – 13:00 (provisional)',
     arcana: 'La Papisa + Chakra Sacro',
@@ -120,6 +126,8 @@ export const WORKSHOPS_2027: Workshop[] = [
     id: 'florece',
     title: 'FLORECE',
     dateISO: '2027-03-20',
+    startDateTimeISO: '2027-03-20T10:00:00+01:00',
+    endDateTimeISO: '2027-03-20T12:30:00+01:00',
     dateDisplay: 'Sábado 20 de marzo de 2027',
     timeDisplay: '10:00 – 12:30',
     arcana: 'La Emperatriz + Yoga de Útero',

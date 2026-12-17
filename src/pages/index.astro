@@ -171,34 +171,41 @@ const structuredData = {
         url: `${siteOrigin}/#reservar-formulario`,
       },
     })),
-    ...upcomingWorkshops.map((w) => ({
-      '@type': 'Event',
-      name: `Taller ${w.title} · ${w.arcana}`,
-      description: `${w.focus}. ${w.includes}. ${WORKSHOP_VENUE.cycleNote}`,
-      startDate: w.dateISO,
-      eventStatus: 'https://schema.org/EventScheduled',
-      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-      location: {
-        '@type': 'Place',
-        name: WORKSHOP_VENUE.name,
-        address: {
-          '@type': 'PostalAddress',
-          streetAddress: 'C. Isaac Albéniz, 1',
-          addressLocality: 'Alhaurín de la Torre',
-          addressRegion: 'Málaga',
-          postalCode: '29130',
-          addressCountry: 'ES',
+    ...upcomingWorkshops.map((w, idx) => {
+      const wmIdx = ROMAN_NUMERALS.indexOf(w.roman) + 1 || ((idx % 6) + 1);
+      return {
+        '@type': 'Event',
+        name: `Taller ${w.title} · ${w.arcana}`,
+        description: `${w.focus}. ${w.includes}. ${WORKSHOP_VENUE.cycleNote}`,
+        image: [`${siteOrigin}/images/watermarks/taller-${wmIdx}.webp`],
+        startDate: w.startDateTimeISO ?? w.dateISO,
+        endDate: w.endDateTimeISO ?? w.dateISO,
+        eventStatus: 'https://schema.org/EventScheduled',
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        location: {
+          '@type': 'Place',
+          name: WORKSHOP_VENUE.name,
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: 'C. Isaac Albéniz, 1',
+            addressLocality: 'Alhaurín de la Torre',
+            addressRegion: 'Málaga',
+            postalCode: '29130',
+            addressCountry: 'ES',
+          },
         },
-      },
-      organizer: { '@id': `${siteOrigin}/#business` },
-      offers: {
-        '@type': 'Offer',
-        price: w.earlySpotsLeft > 0 ? w.priceEarly : w.priceRegular,
-        priceCurrency: 'EUR',
-        availability: 'https://schema.org/InStock',
-        url: `${siteOrigin}/#talleres`,
-      },
-    })),
+        organizer: { '@id': `${siteOrigin}/#business` },
+        performer: { '@id': `${siteOrigin}/#person` },
+        offers: {
+          '@type': 'Offer',
+          price: w.earlySpotsLeft > 0 ? w.priceEarly : w.priceRegular,
+          priceCurrency: 'EUR',
+          availability: 'https://schema.org/InStock',
+          validFrom: '2026-12-01T00:00:00+01:00',
+          url: `${siteOrigin}/#talleres`,
+        },
+      };
+    }),
     {
       '@type': 'FAQPage',
       mainEntity: FAQS.map((faq) => ({
