@@ -5,6 +5,7 @@ import {
   buildEmailHeader,
   createSmtpContext,
   escapeHtml,
+  formatPhoneDigits,
   getModalityLabel,
   resolveSiteOrigin,
 } from '../../lib/bookingEmail';
@@ -184,17 +185,89 @@ export const POST: APIRoute = async ({ request }) => {
       </div>
     `;
 
-    await smtp.transporter.sendMail({
-      from: smtp.fromEmail,
-      to: decoded.email,
-      replyTo: smtp.ownerEmail,
-      subject: `Cita confirmada · ${serviceName} · ${formattedDate} (${decoded.ref})`,
-      html,
-    });
+    const ownerCalendarUrl = `${siteOrigin}/api/calendar?${new URLSearchParams({
+      title: `${serviceName} · ${decoded.name}`,
+      dateISO: appointmentDate,
+      time: timeRange,
+      location: calendarLocation,
+      ref: decoded.ref,
+    }).toString()}`;
+
+    const waDigits = decoded.phone ? formatPhoneDigits(decoded.phone) : '';
+    const waClientUrl = waDigits
+      ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
+          `Hola ${decoded.name}, te confirmo tu cita de ${serviceName} (Ref: ${decoded.ref}) para el ${formattedDate} a las ${appointmentTime} h.`,
+        )}`
+      : 'https://wa.me/34663885683';
+
+    const ownerHtml = `
+      <div style="font-family: Georgia, serif; background:#F5ECD8; padding:28px 16px; color:#284231;">
+        <div style="max-width:600px; margin:0 auto; background:#ffffff; border:1px solid #e2d3b5; border-radius:20px; overflow:hidden; box-shadow:0 12px 30px rgba(40,66,49,0.08);">
+          ${buildEmailHeader(siteOrigin, 'Cita confirmada · Agenda', `${serviceName} · ${decoded.name}`)}
+          <div style="padding:26px 28px; font-family:Arial,sans-serif; font-size:14px; line-height:1.6;">
+            <p style="margin:0 0 18px; padding:12px 16px; background:#FBF5E8; border-left:4px solid #284231; border-radius:8px;">
+              <strong>Cita fijada y confirmada al cliente.</strong> Pulsa <strong>Añadir a mi calendario</strong> para guardarla en tu agenda.
+            </p>
+            <div style="background:#FBF5E8; border:1px solid #eadec6; border-radius:14px; padding:16px 18px; margin-bottom:16px;">
+              <table style="width:100%; border-collapse:collapse;">
+                <tr><td style="padding:7px 0; color:#66756b; border-bottom:1px solid #efe4cf;">Referencia</td><td style="padding:7px 0; font-weight:700; color:#C47447; border-bottom:1px solid #efe4cf;">${escapeHtml(decoded.ref)}</td></tr>
+                <tr><td style="padding:7px 0; color:#66756b; border-bottom:1px solid #efe4cf;">Servicio</td><td style="padding:7px 0; font-weight:600; border-bottom:1px solid #efe4cf;">${escapeHtml(serviceName)}</td></tr>
+                <tr><td style="padding:7px 0; color:#66756b; border-bottom:1px solid #efe4cf;">Fecha</td><td style="padding:7px 0; font-weight:700; color:#284231; border-bottom:1px solid #efe4cf;">${escapeHtml(formattedDate)}</td></tr>
+                <tr><td style="padding:7px 0; color:#66756b; border-bottom:1px solid #efe4cf;">Hora</td><td style="padding:7px 0; font-weight:700; color:#284231; border-bottom:1px solid #efe4cf;">${escapeHtml(timeRange)} h</td></tr>
+                <tr><td style="padding:7px 0; color:#66756b; border-bottom:1px solid #efe4cf;">Modalidad</td><td style="padding:7px 0; border-bottom:1px solid #efe4cf;">${escapeHtml(modalityLabel)}</td></tr>
+                ${detailRow}
+              </table>
+            </div>
+            <h2 style="margin:0 0 10px; font-size:15px; color:#284231; font-family:Georgia,serif;">Datos del cliente</h2>
+            <table style="width:100%; border-collapse:collapse;">
+              <tr><td style="padding:5px 0; color:#66756b;">Nombre</td><td style="padding:5px 0; font-weight:600;">${escapeHtml(decoded.name)}</td></tr>
+              <tr><td style="padding:5px 0; color:#66756b;">Teléfono</td><td style="padding:5px 0; font-weight:600;">${escapeHtml(decoded.phone)}</td></tr>
+              <tr><td style="padding:5px 0; color:#66756b;">Email</td><td style="padding:5px 0;"><a href="mailto:${escapeHtml(decoded.email)}" style="color:#C47447;">${escapeHtml(decoded.email)}</a></td></tr>
+              ${decoded.birthdate ? `<tr><td style="padding:5px 0; color:#66756b;">Fecha nacimiento</td><td style="padding:5px 0;">${escapeHtml(decoded.birthdate)}</td></tr>` : ''}
+            </table>
+            ${notesBlock}
+            ${buildEmailActionButtons([
+              { url: ownerCalendarUrl, label: 'Añadir a mi calendario', variant: 'primary' },
+              { url: waClientUrl, label: `WhatsApp con ${decoded.name}`, variant: 'secondary' },
+              { url: receiptUrl, label: 'Comprobante', variant: 'outline' },
+            ])}
+          </div>
+        </div>
+      </div>
+    `;
+
+    const [clientResult, ownerResult] = await Promise.allSettled([
+      smtp.transporter.sendMail({
+        from: smtp.fromEmail,
+        to: decoded.email,
+        replyTo: smtp.ownerEmail,
+        subject: `Cita confirmada · ${serviceName} · ${formattedDate} (${decoded.ref})`,
+        html,
+      }),
+      smtp.transporter.sendMail({
+        from: smtp.fromEmail,
+        to: smtp.ownerEmail,
+        replyTo: decoded.email,
+        subject: `[Cita confirmada] ${serviceName} · ${decoded.name} (${formattedDate} · ${appointmentTime} h)`,
+        html: ownerHtml,
+      }),
+    ]);
+
+    const clientSent = clientResult.status === 'fulfilled';
+    const ownerSent = ownerResult.status === 'fulfilled';
+
+    if (!clientSent) {
+      return new Response(JSON.stringify({ sent: false, error: 'client_email_failed', ownerSent }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
 
     return new Response(
       JSON.stringify({
         sent: true,
+        clientSent,
+        ownerSent,
         clientEmail: decoded.email,
         formattedDate,
         appointmentTime,
