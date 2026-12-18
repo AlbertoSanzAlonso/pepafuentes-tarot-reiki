@@ -156,7 +156,7 @@ const structuredData = {
         'https://www.facebook.com/p/Pepa-Fuentes-Tarot-y-Reiki-61591848389953/',
       ],
     },
-    ...SERVICES.map((service) => ({
+    ...SERVICES.filter((s) => s.id !== 'test').map((service) => ({
       '@type': 'Service',
       name: service.name,
       description: service.description,
@@ -499,7 +499,7 @@ const structuredData = {
       </div>
 
       <div id="services-fan-stage" class={`grid grid-cols-1 gap-8 ${countryPricing.isInternational ? 'lg:grid-cols-2 max-w-4xl mx-auto' : 'lg:grid-cols-3'}`}>
-        {SERVICES.filter((s) => !countryPricing.isInternational || s.modalities.includes('online')).map((service, idx) => {
+        {SERVICES.filter((s) => s.id !== 'test' && (!countryPricing.isInternational || s.modalities.includes('online'))).map((service, idx) => {
           const isOnlineTarot = service.id.startsWith('tarot-');
           const effectiveEur = getEffectivePriceEur(
             service.id,

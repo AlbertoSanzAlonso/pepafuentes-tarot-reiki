@@ -2026,6 +2026,43 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     }
 
     if (selectedPayment === 'paypal') {
+      submitBtns.forEach((btn) => {
+        btn.disabled = true;
+        btn.textContent = 'Conectando con PayPal...';
+      });
+      try {
+        const res = await fetch('/api/paypal/init', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            serviceId: selectedService.id,
+            modality: selectedModality,
+            name,
+            isInternational: pricingContext.isInternational,
+          }),
+        });
+        const data = await res.json();
+        if (res.ok && data?.mode === 'paypal' && data?.approveUrl) {
+          savePendingBooking({
+            ref: data.orderId,
+            provider: 'paypal',
+            paymentId: data.paypalOrderId,
+          });
+          window.location.href = data.approveUrl;
+          return;
+        }
+        if (data?.orderId) {
+          ref = data.orderId;
+        }
+      } catch {
+        // Fallback to PayPal.me if API is unavailable
+      } finally {
+        submitBtns.forEach((btn, idx) => {
+          btn.disabled = false;
+          btn.textContent = originalBtnTexts[idx];
+        });
+      }
+
       const paypalUrl = `https://www.paypal.com/paypalme/pepatarotyreiki/${selectedService.price}EUR`;
       const paypalPayload: WhatsAppBookingPayload = {
         ref,
@@ -2255,6 +2292,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       const pending = readAndClearPendingBooking();
       const provider = pagoProvider || pending.provider || 'redsys';
       const paymentId = pagoIdParam || pending.paymentId;
+      const paypalToken = urlParams.get('token');
 
       if (provider === 'monei' && paymentId) {
         try {
@@ -2277,13 +2315,47 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         }
       }
 
-      const isMonei = provider === 'monei';
-      const effectiveRef = pagoRef || pending.ref || 'Confirmado';
-      const paymentLabel = pending.paymentLabel || (isMonei ? 'Bizum' : 'Redsys TPV');
+      if (provider === 'paypal' && (paypalToken || paymentId)) {
+        try {
+          const captureRes = await fetch('/api/paypal/capture', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderId: paypalToken || paymentId }),
+          });
+          const captureData = await captureRes.json();
+          if (!captureRes.ok || captureData?.status !== 'COMPLETED') {
+            window.history.replaceState({}, '', `${window.location.pathname}#reservar-formulario`);
+            const finalStep = bookingMobileMq.matches ? 5 : 4;
+            showStepError(
+              finalStep,
+              'El pago con PayPal no se ha completado todavía o fue cancelado. Puedes intentarlo de nuevo o elegir otro método.',
+            );
+            openBookingModalIfMobile();
+            return;
+          }
+        } catch {
+          window.history.replaceState({}, '', `${window.location.pathname}#reservar-formulario`);
+          const finalStep = bookingMobileMq.matches ? 5 : 4;
+          showStepError(
+            finalStep,
+            'No se pudo verificar el pago con PayPal. Si ya realizaste el cargo, avísanos por WhatsApp.',
+          );
+          openBookingModalIfMobile();
+          return;
+        }
+      }
 
-      document.getElementById('confirmation-details')!.textContent = isMonei
-        ? 'Pago con Bizum autorizado correctamente. Tu reserva ha quedado confirmada. Puedes avisar a Pepa por WhatsApp para acordar el día y la hora.'
-        : 'Pago autorizado correctamente a través de Redsys TPV. Tu reserva ha quedado confirmada. Puedes avisar a Pepa por WhatsApp para acordar el día y la hora.';
+      const isMonei = provider === 'monei';
+      const isPayPal = provider === 'paypal';
+      const effectiveRef = pagoRef || pending.ref || 'Confirmado';
+      const paymentLabel =
+        pending.paymentLabel || (isPayPal ? 'PayPal' : isMonei ? 'Bizum' : 'Redsys TPV');
+
+      document.getElementById('confirmation-details')!.textContent = isPayPal
+        ? 'Pago con PayPal autorizado correctamente. Tu reserva ha quedado confirmada. Puedes avisar a Pepa por WhatsApp para acordar el día y la hora.'
+        : isMonei
+          ? 'Pago con Bizum autorizado correctamente. Tu reserva ha quedado confirmada. Puedes avisar a Pepa por WhatsApp para acordar el día y la hora.'
+          : 'Pago autorizado correctamente a través de Redsys TPV. Tu reserva ha quedado confirmada. Puedes avisar a Pepa por WhatsApp para acordar el día y la hora.';
       document.getElementById('confirmation-ref')!.textContent = `Referencia de pedido: ${effectiveRef}`;
 
       const confirmedPayload: WhatsAppBookingPayload = {
@@ -2297,9 +2369,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         modality: pending.modality,
         price: pending.price,
         paymentLabel,
-        paymentStatusNote: isMonei
-          ? `Pago autorizado correctamente con Bizum (MONEI) · Ref ${effectiveRef}`
-          : `Pago autorizado correctamente en Redsys TPV · Ref ${effectiveRef}`,
+        paymentStatusNote: isPayPal
+          ? `Pago autorizado correctamente con PayPal · Ref ${effectiveRef}`
+          : isMonei
+            ? `Pago autorizado correctamente con Bizum (MONEI) · Ref ${effectiveRef}`
+            : `Pago autorizado correctamente en Redsys TPV · Ref ${effectiveRef}`,
         isWorkshop: pending.isWorkshop,
         workshopTitle: pending.workshopTitle,
         workshopDate: pending.workshopDate,
@@ -2323,12 +2397,15 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   } else if (pagoStatus === 'ko') {
     window.history.replaceState({}, '', `${window.location.pathname}#reservar-formulario`);
     const isMonei = pagoProvider === 'monei';
+    const isPayPal = pagoProvider === 'paypal';
     const finalStep = bookingMobileMq.matches ? 5 : 4;
     showStepError(
       finalStep,
-      isMonei
-        ? 'El pago con Bizum no se ha completado o ha sido cancelado. Puedes intentarlo de nuevo o elegir otro método.'
-        : 'El pago con Redsys no se ha completado o ha sido cancelado. Puedes intentarlo de nuevo o elegir otro método.',
+      isPayPal
+        ? 'El pago con PayPal no se ha completado o ha sido cancelado. Puedes intentarlo de nuevo o elegir otro método.'
+        : isMonei
+          ? 'El pago con Bizum no se ha completado o ha sido cancelado. Puedes intentarlo de nuevo o elegir otro método.'
+          : 'El pago con Redsys no se ha completado o ha sido cancelado. Puedes intentarlo de nuevo o elegir otro método.',
     );
     openBookingModalIfMobile();
   } else {
