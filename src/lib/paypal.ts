@@ -74,6 +74,7 @@ export interface CreatePayPalOrderInput {
   amountEur: number;
   orderId: string;
   description: string;
+  customerEmail?: string;
   returnUrl: string;
   cancelUrl: string;
 }
@@ -90,6 +91,10 @@ export async function createPayPalOrder(
 ): Promise<PayPalCreateOrderResult> {
   const token = await getPayPalAccessToken(config);
   const baseUrl = PAYPAL_API_BASE[config.env];
+  const validEmail =
+    input.customerEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.customerEmail)
+      ? input.customerEmail.slice(0, 254)
+      : undefined;
 
   const payload = {
     intent: 'CAPTURE',
@@ -106,6 +111,7 @@ export async function createPayPalOrder(
     ],
     payment_source: {
       paypal: {
+        ...(validEmail ? { email_address: validEmail } : {}),
         experience_context: {
           brand_name: 'Pepa Fuentes · Tarot y Reiki',
           locale: 'es-ES',

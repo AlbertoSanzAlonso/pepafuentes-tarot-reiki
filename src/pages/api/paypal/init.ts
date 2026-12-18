@@ -16,6 +16,7 @@ export const POST: APIRoute = async ({ request }) => {
     const serviceId = typeof body?.serviceId === 'string' ? body.serviceId : '';
     const modality = body?.modality === 'presencial' ? 'presencial' : 'online';
     const name = typeof body?.name === 'string' ? body.name.trim() : '';
+    const email = typeof body?.email === 'string' ? body.email.trim() : '';
     const isInternational = Boolean(body?.isInternational);
 
     const service = SERVICES.find((s) => s.id === serviceId);
@@ -57,6 +58,7 @@ export const POST: APIRoute = async ({ request }) => {
       amountEur,
       orderId,
       description: `${itemName} - ${name}`,
+      customerEmail: email || undefined,
       returnUrl: `${base}/?pago=ok&provider=paypal&ref=${encodeURIComponent(orderId)}`,
       cancelUrl: `${base}/?pago=ko&provider=paypal&ref=${encodeURIComponent(orderId)}`,
     });
