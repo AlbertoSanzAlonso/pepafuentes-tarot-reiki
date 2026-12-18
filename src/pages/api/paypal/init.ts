@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { SERVICES, WORKSHOPS_2027 } from '../../../data/catalog';
+import { resolveSiteOrigin } from '../../../lib/bookingEmail';
 import { getEffectivePriceEur } from '../../../lib/geoPricing';
 import {
   createPayPalOrder,
@@ -9,7 +10,7 @@ import {
 
 export const prerender = false;
 
-export const POST: APIRoute = async ({ request, url }) => {
+export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.json();
     const serviceId = typeof body?.serviceId === 'string' ? body.serviceId : '';
@@ -50,18 +51,14 @@ export const POST: APIRoute = async ({ request, url }) => {
       );
     }
 
-    const origin =
-      import.meta.env.PUBLIC_SITE_URL ||
-      process.env.PUBLIC_SITE_URL ||
-      url.origin;
-    const base = origin.replace(/\/$/, '');
+    const base = resolveSiteOrigin(request);
 
     const order = await createPayPalOrder(config, {
       amountEur,
       orderId,
       description: `${itemName} - ${name}`,
-      returnUrl: `${base}/?pago=ok&provider=paypal&ref=${encodeURIComponent(orderId)}#reservar-formulario`,
-      cancelUrl: `${base}/?pago=ko&provider=paypal&ref=${encodeURIComponent(orderId)}#reservar-formulario`,
+      returnUrl: `${base}/?pago=ok&provider=paypal&ref=${encodeURIComponent(orderId)}`,
+      cancelUrl: `${base}/?pago=ko&provider=paypal&ref=${encodeURIComponent(orderId)}`,
     });
 
     return new Response(

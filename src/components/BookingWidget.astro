@@ -2391,6 +2391,8 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
       confirmationBox.classList.remove('hidden');
       if (bookingMobileMq.matches) {
         openBookingModal();
+      } else {
+        document.getElementById('reservar-formulario')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
       window.history.replaceState({}, '', `${window.location.pathname}#reservar-formulario`);
     })();
@@ -2407,7 +2409,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           ? 'El pago con Bizum no se ha completado o ha sido cancelado. Puedes intentarlo de nuevo o elegir otro método.'
           : 'El pago con Redsys no se ha completado o ha sido cancelado. Puedes intentarlo de nuevo o elegir otro método.',
     );
-    openBookingModalIfMobile();
+    if (bookingMobileMq.matches) {
+      openBookingModalIfMobile();
+    } else {
+      document.getElementById('reservar-formulario')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   } else {
     try {
       const savedRaw = localStorage.getItem('pepa_pending_paypal');
