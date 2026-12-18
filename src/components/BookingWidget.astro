@@ -1755,7 +1755,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
     const emailNote = document.getElementById('email-status-note');
     if (emailNote) {
-      emailNote.textContent = 'Enviando comprobante por correo...';
+      emailNote.textContent = data.requiresPaymentVerification
+        ? 'Enviando aviso de solicitud por correo...'
+        : 'Enviando comprobante por correo...';
       emailNote.classList.remove('hidden');
     }
 
@@ -1773,9 +1775,11 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
           // Ignore storage errors
         }
         if (emailNote) {
-          emailNote.textContent = data.isWorkshop
-            ? `Revisa tu correo (${data.email}): te hemos enviado el comprobante de tu inscripción al taller.`
-            : `Revisa tu correo (${data.email}): te hemos enviado el comprobante de tu reserva. Pepa se pondrá en contacto contigo para concretar día y hora.`;
+          emailNote.textContent = data.requiresPaymentVerification
+            ? `Revisa tu correo (${data.email}): te hemos enviado el aviso de solicitud pendiente. Recibirás el comprobante cuando Pepa confirme el pago.`
+            : data.isWorkshop
+              ? `Revisa tu correo (${data.email}): te hemos enviado el comprobante de tu inscripción al taller.`
+              : `Revisa tu correo (${data.email}): te hemos enviado el comprobante de tu reserva. Pepa se pondrá en contacto contigo para concretar día y hora.`;
         }
       } else if (emailNote) {
         emailNote.classList.add('hidden');
