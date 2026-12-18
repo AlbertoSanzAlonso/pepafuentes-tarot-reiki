@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { SERVICES, WORKSHOPS_2027 } from '../../../data/catalog';
+import { resolveSiteOrigin } from '../../../lib/bookingEmail';
 import {
   createRedsysPaymentParams,
   generateRedsysOrderId,
@@ -8,7 +9,7 @@ import {
 
 export const prerender = false;
 
-export const POST: APIRoute = async ({ request, url }) => {
+export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.json();
     const serviceId = typeof body?.serviceId === 'string' ? body.serviceId : '';
@@ -50,11 +51,7 @@ export const POST: APIRoute = async ({ request, url }) => {
       );
     }
 
-    const origin =
-      import.meta.env.PUBLIC_SITE_URL ||
-      process.env.PUBLIC_SITE_URL ||
-      url.origin;
-    const base = origin.replace(/\/$/, '');
+    const base = resolveSiteOrigin(request);
     const scheduleSuffix = date && time ? ` - ${date} ${time}` : ' - Día y hora por WhatsApp';
 
     const params = createRedsysPaymentParams(config, {
