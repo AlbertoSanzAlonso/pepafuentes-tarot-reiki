@@ -1788,12 +1788,16 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
   function setConfirmedBookingState(data: WhatsAppBookingPayload, options: { sendEmail: boolean }) {
     lastConfirmedBooking = data;
     lastReceiptUrl = null;
-    void buildCompressedReceiptUrl(data).then((url) => {
-      if (lastConfirmedBooking === data && url) {
-        lastReceiptUrl = url;
-      }
-    });
-    document.getElementById('download-receipt-btn')?.classList.remove('hidden');
+    if (!data.requiresPaymentVerification) {
+      void buildCompressedReceiptUrl(data).then((url) => {
+        if (lastConfirmedBooking === data && url) {
+          lastReceiptUrl = url;
+        }
+      });
+      document.getElementById('download-receipt-btn')?.classList.remove('hidden');
+    } else {
+      document.getElementById('download-receipt-btn')?.classList.add('hidden');
+    }
     if (options.sendEmail) {
       void sendBookingEmails(data);
     }

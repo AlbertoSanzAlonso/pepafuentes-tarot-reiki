@@ -190,7 +190,9 @@ function buildClientEmailHtml(
 
   const actionButtons = buildEmailActionButtons([
     { url: waPepaUrl, label: 'Escribir por WhatsApp', variant: 'primary' },
-    { url: receiptUrl, label: 'Comprobante', variant: 'secondary' },
+    ...(!isPendingPayment
+      ? [{ url: receiptUrl, label: 'Comprobante', variant: 'secondary' as const }]
+      : []),
     ...(!isPendingPayment && calendarUrl
       ? [{ url: calendarUrl, label: 'Añadir al calendario', variant: 'outline' as const }]
       : []),
