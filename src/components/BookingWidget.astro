@@ -823,7 +823,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <p class="font-serif text-3xl font-semibold text-verde">¡Reserva confirmada!</p>
+            <p id="confirmation-title" class="font-serif text-3xl font-semibold text-verde">¡Reserva confirmada!</p>
             <p class="text-sm text-verde/80 max-w-md mx-auto" id="confirmation-details"></p>
             <p class="text-xs text-cobre font-semibold" id="confirmation-ref"></p>
             <p class="text-xs text-verde/70 hidden" id="email-status-note"></p>
@@ -2182,14 +2182,13 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     pendingManualPayment = null;
     const methodText = type === 'bizum' ? 'Bizum' : 'transferencia bancaria';
 
+    const titleEl = document.getElementById('confirmation-title');
+    if (titleEl) titleEl.textContent = '¡Solicitud recibida!';
     document.getElementById('confirmation-details')!.textContent =
-      `Gracias, ${payload.name || ''}. Hemos registrado tu aviso de pago por ${methodText} (${payload.price} €). Tu reserva queda pendiente de que Pepa verifique la recepción del pago; en cuanto lo confirme recibirás un correo para concretar el día y la hora.`;
+      `Gracias, ${payload.name || ''}. Hemos registrado tu aviso de pago por ${methodText} (${payload.price} €). En breve Pepa verificará el pago, recibirás la confirmación en tu correo y se pondrá en contacto contigo.`;
     document.getElementById('confirmation-ref')!.textContent = `Referencia de reserva: ${payload.ref}`;
+    document.getElementById('whatsapp-cta-wrapper')?.classList.add('hidden');
 
-    showWhatsAppCta(
-      payload,
-      `Pulsa aquí para enviar tu justificante o aviso de ${methodText} por WhatsApp y acordar el día y la hora.`,
-    );
     setConfirmedBookingState(payload, { sendEmail: true });
 
     manualPaymentBox.classList.add('hidden');
@@ -2202,6 +2201,8 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     lastConfirmedBooking = null;
     lastReceiptUrl = null;
     pendingManualPayment = null;
+    const titleEl = document.getElementById('confirmation-title');
+    if (titleEl) titleEl.textContent = '¡Reserva confirmada!';
     try {
       localStorage.removeItem('pepa_pending_paypal');
     } catch {
