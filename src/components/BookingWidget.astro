@@ -1619,6 +1619,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     price?: number;
     paymentLabel: string;
     paymentStatusNote: string;
+    requiresPaymentVerification?: boolean;
     isWorkshop?: boolean;
     workshopTitle?: string;
     workshopDate?: string;
@@ -2013,8 +2014,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
         price: selectedService.price,
         paymentLabel,
         paymentStatusNote: isBizum
-          ? `Bizum enviado al 663 885 683 (${selectedService.price} EUR) · Ref ${ref}`
-          : `Transferencia bancaria (${selectedService.price} EUR) · Ref ${ref}`,
+          ? `Bizum enviado al 663 885 683 (${selectedService.price} EUR) · Pendiente de confirmar · Ref ${ref}`
+          : `Transferencia bancaria (${selectedService.price} EUR) · Pendiente de confirmar · Ref ${ref}`,
+        requiresPaymentVerification: true,
         isWorkshop: selectedService.isWorkshop,
         workshopTitle: selectedService.workshopTitle,
         workshopDate: selectedService.workshopDate,
@@ -2177,7 +2179,7 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
     const methodText = type === 'bizum' ? 'Bizum' : 'transferencia bancaria';
 
     document.getElementById('confirmation-details')!.textContent =
-      `Gracias, ${payload.name || ''}. Tu reserva de ${payload.serviceName || 'sesión'} (${payload.modality || 'online'}) por ${methodText} (${payload.price} €) ha quedado registrada. Pulsa el botón de WhatsApp para avisar a Pepa y acordar el día y la hora.`;
+      `Gracias, ${payload.name || ''}. Hemos registrado tu aviso de pago por ${methodText} (${payload.price} €). Tu reserva queda pendiente de que Pepa verifique la recepción del pago; en cuanto lo confirme recibirás un correo para concretar el día y la hora.`;
     document.getElementById('confirmation-ref')!.textContent = `Referencia de reserva: ${payload.ref}`;
 
     showWhatsAppCta(

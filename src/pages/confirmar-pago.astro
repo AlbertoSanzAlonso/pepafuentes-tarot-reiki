@@ -1,0 +1,305 @@
+---
+import { SERVICES, WORKSHOPS_2027 } from '../data/catalog';
+import { formatPhoneDigits, getModalityLabel } from '../lib/bookingEmail';
+import { decodeReceiptToken, verifyBookingToken } from '../lib/receiptToken';
+
+export const prerender = false;
+
+const url = Astro.url;
+const tokenParam = url.searchParams.get('d') || '';
+const sigParam = url.searchParams.get('sig') || '';
+
+const isValidSignature = verifyBookingToken(tokenParam, sigParam);
+const decoded = isValidSignature ? decodeReceiptToken(tokenParam) : null;
+
+const matchedService = decoded?.service
+  ? SERVICES.find((s) => s.id === decoded.service)
+  : undefined;
+const matchedWorkshop = decoded?.workshopId
+  ? WORKSHOPS_2027.find((w) => w.id === decoded.workshopId)
+  : undefined;
+const isWorkshop = Boolean(decoded?.workshopId || matchedWorkshop);
+const serviceName = isWorkshop
+  ? matchedWorkshop?.title || decoded?.service || 'Taller Pepa Fuentes'
+  : matchedService?.name || decoded?.service || 'Sesión Tarot / Reiki';
+
+const modalityLabel = getModalityLabel(decoded?.modality);
+const priceText = decoded?.price ? `${decoded.price} €` : 'Consultar';
+
+const waDigits = decoded?.phone ? formatPhoneDigits(decoded.phone) : '';
+const waClientUrl = waDigits
+  ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
+      `Hola ${decoded?.name || ''}, soy Pepa Fuentes. He recibido tu pago de ${serviceName} (${priceText}).`,
+    )}`
+  : 'https://wa.me/34663885683';
+
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+Astro.response.headers.set('Cache-Control', 'private, no-store, max-age=0');
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>
+      {decoded ? `Confirmar pago ${decoded.ref} · Pepa Fuentes` : 'Enlace no válido · Pepa Fuentes'}
+    </title>
+    <style>
+      @font-face {
+        font-family: 'Cormorant Garamond';
+        font-style: normal;
+        font-weight: 500 700;
+        font-display: swap;
+        src: url(/fonts/cormorant-garamond-normal-latin.woff2) format('woff2');
+      }
+      @font-face {
+        font-family: 'Plus Jakarta Sans';
+        font-style: normal;
+        font-weight: 400 700;
+        font-display: swap;
+        src: url(/fonts/plus-jakarta-sans-normal-latin.woff2) format('woff2');
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px 16px;
+        min-height: 100vh;
+        background: #f5ecd8;
+        color: #284231;
+        font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .card {
+        width: 100%;
+        max-width: 560px;
+        background: #ffffff;
+        border: 1px solid #e2d3b5;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 18px 45px rgba(40, 66, 49, 0.1);
+      }
+      .header {
+        background: #284231;
+        color: #f5ecd8;
+        padding: 26px 28px;
+        text-align: center;
+      }
+      .eyebrow {
+        margin: 0 0 6px;
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #c9a86a;
+      }
+      h1 {
+        margin: 0;
+        font-family: 'Cormorant Garamond', Georgia, serif;
+        font-size: 30px;
+        font-weight: 600;
+      }
+      .body {
+        padding: 26px 28px;
+      }
+      .summary {
+        background: #fbf5e8;
+        border: 1px solid #eadec6;
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 20px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 7px 0;
+        border-bottom: 1px solid #efe4cf;
+        font-size: 14px;
+      }
+      .row:last-child {
+        border-bottom: none;
+      }
+      .label {
+        color: #66756b;
+      }
+      .value {
+        font-weight: 600;
+        text-align: right;
+      }
+      .btn {
+        display: block;
+        width: 100%;
+        padding: 14px 18px;
+        border-radius: 999px;
+        border: none;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+      }
+      .btn-primary {
+        background: #284231;
+        color: #f5ecd8;
+      }
+      .btn-primary:hover:not(:disabled) {
+        background: #1f3326;
+      }
+      .btn-primary:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+      .btn-secondary {
+        margin-top: 10px;
+        background: #c47447;
+        color: #ffffff;
+      }
+      .btn-outline {
+        margin-top: 10px;
+        background: transparent;
+        color: #284231;
+        border: 1px solid #d5c4a3;
+      }
+      .status-box {
+        margin-top: 16px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.5;
+        display: none;
+      }
+      .status-ok {
+        background: #eef6f0;
+        border: 1px solid #b9d9c2;
+        color: #1f4b2c;
+      }
+      .status-err {
+        background: #fdf0ed;
+        border: 1px solid #e7b9ae;
+        color: #8c2f1d;
+      }
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="header">
+        <p class="eyebrow">Pepa Fuentes · Tarot &amp; Reiki</p>
+        <h1>{decoded ? 'Confirmar pago recibido' : 'Enlace no válido'}</h1>
+      </div>
+      <div class="body">
+        {
+          !decoded ? (
+            <p style="margin:0; font-size:14px; line-height:1.6;">
+              Este enlace de confirmación no es válido o está incompleto. Abre el enlace directamente desde el correo de notificación de la reserva.
+            </p>
+          ) : (
+            <>
+              <p style="margin:0 0 16px; font-size:14px; line-height:1.6;">
+                Comprueba en tu banco o Bizum que has recibido el ingreso de <strong>{priceText}</strong> y pulsa el botón para activar la reserva y enviar el correo de confirmación a <strong>{decoded.name}</strong>.
+              </p>
+              <div class="summary">
+                <div class="row">
+                  <span class="label">Referencia</span>
+                  <span class="value" style="color:#c47447;">{decoded.ref}</span>
+                </div>
+                <div class="row">
+                  <span class="label">Cliente</span>
+                  <span class="value">{decoded.name}</span>
+                </div>
+                <div class="row">
+                  <span class="label">Servicio</span>
+                  <span class="value">{serviceName}</span>
+                </div>
+                <div class="row">
+                  <span class="label">Modalidad</span>
+                  <span class="value">{modalityLabel}</span>
+                </div>
+                <div class="row">
+                  <span class="label">Método</span>
+                  <span class="value">{decoded.payment || 'Manual'}</span>
+                </div>
+                <div class="row">
+                  <span class="label">Importe</span>
+                  <span class="value">{priceText}</span>
+                </div>
+              </div>
+
+              <button
+                id="confirm-payment-btn"
+                type="button"
+                class="btn btn-primary"
+                data-d={tokenParam}
+                data-sig={sigParam}
+              >
+                Confirmar pago recibido y activar cita
+              </button>
+
+              <div id="status-ok" class="status-box status-ok">
+                <strong>¡Pago confirmado!</strong> Se ha enviado el correo de confirmación a{' '}
+                <strong>{decoded.email}</strong> y tu resumen con el botón para fijar la cita.
+              </div>
+              <div id="status-err" class="status-box status-err">
+                No se pudo confirmar el pago en este momento. Inténtalo de nuevo en unos segundos.
+              </div>
+
+              <a id="schedule-link" href="#" class="btn btn-secondary hidden">
+                Fijar día y hora de la cita ahora
+              </a>
+              <a href={waClientUrl} target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+                Escribir por WhatsApp a {decoded.name}
+              </a>
+            </>
+          )
+        }
+      </div>
+    </main>
+
+    <script>
+      const btn = document.getElementById('confirm-payment-btn') as HTMLButtonElement | null;
+      const okBox = document.getElementById('status-ok');
+      const errBox = document.getElementById('status-err');
+      const scheduleLink = document.getElementById('schedule-link') as HTMLAnchorElement | null;
+
+      btn?.addEventListener('click', async () => {
+        const d = btn.dataset.d || '';
+        const sig = btn.dataset.sig || '';
+        if (!d || !sig) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Confirmando pago y enviando correos...';
+        if (errBox) errBox.style.display = 'none';
+
+        try {
+          const res = await fetch('/api/confirm-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ d, sig }),
+          });
+          const data = await res.json();
+          if (res.ok && data?.sent) {
+            btn.classList.add('hidden');
+            if (okBox) okBox.style.display = 'block';
+            if (scheduleLink && data.scheduleUrl) {
+              scheduleLink.href = data.scheduleUrl;
+              scheduleLink.classList.remove('hidden');
+            }
+          } else {
+            throw new Error(data?.error || 'send_failed');
+          }
+        } catch {
+          btn.disabled = false;
+          btn.textContent = 'Confirmar pago recibido y activar cita';
+          if (errBox) errBox.style.display = 'block';
+        }
+      });
+    </script>
+  </body>
+</html>

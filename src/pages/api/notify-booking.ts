@@ -24,6 +24,7 @@ interface NotifyBookingBody {
   price?: number;
   paymentLabel?: string;
   paymentStatusNote?: string;
+  requiresPaymentVerification?: boolean;
   isWorkshop?: boolean;
   workshopTitle?: string;
   workshopDate?: string;
@@ -89,6 +90,7 @@ function buildOwnerEmailHtml(
   receiptUrl: string,
   calendarUrl: string,
   scheduleUrl: string,
+  confirmPaymentUrl: string,
   data: NormalizedBooking,
 ): string {
   const modalityLabel = getModalityLabel(data.modality);
@@ -102,23 +104,36 @@ function buildOwnerEmailHtml(
       )}`
     : `https://wa.me/34663885683`;
 
-  const eyebrow = data.isWorkshop ? 'Nueva inscripción a taller' : 'Nueva reserva · Pendiente de cita';
+  const isPendingPayment = Boolean(data.requiresPaymentVerification && confirmPaymentUrl);
+  const eyebrow = isPendingPayment
+    ? 'Pago pendiente de verificación'
+    : data.isWorkshop
+      ? 'Nueva inscripción a taller'
+      : 'Nueva reserva · Pendiente de cita';
   const headerTitle = data.isWorkshop ? data.workshopTitle || data.serviceName : data.serviceName;
-  const statusBanner = data.isWorkshop
-    ? `<strong>Estado:</strong> Plaza reservada para el taller (${escapeHtml(data.workshopDate || '')}${data.workshopHour ? ` · ${escapeHtml(data.workshopHour)}` : ''}).`
-    : `<strong>Estado:</strong> Pendiente de fijar día y hora. Puedes concretarlo con el cliente y pulsar <strong>Fijar cita</strong> para enviarle la confirmación.`;
+  const statusBanner = isPendingPayment
+    ? `<strong>Estado:</strong> El cliente indica que ha enviado el pago por <strong>${escapeHtml(data.paymentLabel || 'Bizum / Transferencia')}</strong> (${escapeHtml(priceText)}). Comprueba en tu banco o Bizum que lo has recibido y pulsa <strong>Confirmar pago recibido</strong> para activar la cita y avisar al cliente.`
+    : data.isWorkshop
+      ? `<strong>Estado:</strong> Plaza reservada para el taller (${escapeHtml(data.workshopDate || '')}${data.workshopHour ? ` · ${escapeHtml(data.workshopHour)}` : ''}).`
+      : `<strong>Estado:</strong> Pendiente de fijar día y hora. Puedes concretarlo con el cliente y pulsar <strong>Fijar cita</strong> para enviarle la confirmación.`;
 
-  const actionButtons = data.isWorkshop
+  const actionButtons = isPendingPayment
     ? buildEmailActionButtons([
-        { url: waClientUrl, label: `WhatsApp con ${data.name}`, variant: 'primary' },
-        { url: receiptUrl, label: 'Comprobante', variant: 'secondary' },
-        { url: calendarUrl, label: 'Añadir al calendario', variant: 'outline' },
-      ])
-    : buildEmailActionButtons([
-        { url: scheduleUrl, label: 'Fijar cita', variant: 'primary' },
+        { url: confirmPaymentUrl, label: 'Confirmar pago recibido', variant: 'primary' },
         { url: waClientUrl, label: `WhatsApp con ${data.name}`, variant: 'secondary' },
         { url: receiptUrl, label: 'Comprobante', variant: 'outline' },
-      ]);
+      ])
+    : data.isWorkshop
+      ? buildEmailActionButtons([
+          { url: waClientUrl, label: `WhatsApp con ${data.name}`, variant: 'primary' },
+          { url: receiptUrl, label: 'Comprobante', variant: 'secondary' },
+          { url: calendarUrl, label: 'Añadir al calendario', variant: 'outline' },
+        ])
+      : buildEmailActionButtons([
+          { url: scheduleUrl, label: 'Fijar cita', variant: 'primary' },
+          { url: waClientUrl, label: `WhatsApp con ${data.name}`, variant: 'secondary' },
+          { url: receiptUrl, label: 'Comprobante', variant: 'outline' },
+        ]);
 
   return `
     <div style="font-family: Georgia, serif; background:#F5ECD8; padding:28px 16px; color:#284231;">
@@ -166,20 +181,36 @@ function buildClientEmailHtml(
       : `Hola Pepa, soy ${data.name} y acabo de reservar ${data.serviceName} (${modalityLabel}). Quedo pendiente para concretar día y hora.`,
   )}`;
 
-  const introText = data.isWorkshop
-    ? `Hemos recibido correctamente tu inscripción al taller <strong>${escapeHtml(data.workshopTitle || data.serviceName)}</strong>. Aquí tienes el resumen con la fecha, hora y el enlace para guardarlo en tu calendario.`
-    : `Hemos recibido correctamente tu solicitud de reserva. Tu cita queda <strong>pendiente de concretar día y hora por WhatsApp</strong> con Pepa.`;
+  const isPendingPayment = Boolean(data.requiresPaymentVerification);
+  const introText = isPendingPayment
+    ? `Hemos recibido tu solicitud de reserva con pago por <strong>${escapeHtml(data.paymentLabel || 'Bizum / Transferencia')}</strong>. Tu reserva queda <strong>pendiente de que Pepa confirme la recepción del pago</strong>; en cuanto lo verifique recibirás el correo de confirmación para concretar el día y la hora.`
+    : data.isWorkshop
+      ? `Hemos recibido correctamente tu inscripción al taller <strong>${escapeHtml(data.workshopTitle || data.serviceName)}</strong>. Aquí tienes el resumen con la fecha, hora y el enlace para guardarlo en tu calendario.`
+      : `Hemos recibido correctamente tu solicitud de reserva. Tu cita queda <strong>pendiente de concretar día y hora por WhatsApp</strong> con Pepa.`;
 
   const actionButtons = buildEmailActionButtons([
     { url: waPepaUrl, label: 'Escribir por WhatsApp', variant: 'primary' },
     { url: receiptUrl, label: 'Comprobante', variant: 'secondary' },
-    ...(calendarUrl ? [{ url: calendarUrl, label: 'Añadir al calendario', variant: 'outline' as const }] : []),
+    ...(!isPendingPayment && calendarUrl
+      ? [{ url: calendarUrl, label: 'Añadir al calendario', variant: 'outline' as const }]
+      : []),
   ]);
+
+  const headerTitle = isPendingPayment
+    ? 'Pago pendiente de verificación'
+    : data.isWorkshop
+      ? 'Inscripción a taller confirmada'
+      : 'Comprobante de tu reserva';
+  const statusText = isPendingPayment
+    ? 'Pendiente de confirmar pago'
+    : data.isWorkshop
+      ? 'Plaza reservada'
+      : 'Pendiente de fijar día y hora';
 
   return `
     <div style="font-family: Georgia, serif; background:#F5ECD8; padding:28px 16px; color:#284231;">
       <div style="max-width:600px; margin:0 auto; background:#ffffff; border:1px solid #e2d3b5; border-radius:20px; overflow:hidden; box-shadow:0 12px 30px rgba(40,66,49,0.08);">
-        ${buildEmailHeader(siteOrigin, 'Pepa Fuentes · Tarot & Reiki', data.isWorkshop ? 'Inscripción a taller confirmada' : 'Comprobante de tu reserva')}
+        ${buildEmailHeader(siteOrigin, 'Pepa Fuentes · Tarot & Reiki', headerTitle)}
         <div style="padding:26px 28px; font-family:Arial,sans-serif; font-size:14px; line-height:1.6;">
           <p style="margin:0 0 12px;">Hola <strong>${escapeHtml(data.name)}</strong>,</p>
           <p style="margin:0 0 18px;">${introText}</p>
@@ -194,7 +225,7 @@ function buildClientEmailHtml(
               <tr><td style="padding:6px 0; color:#66756b; border-bottom:1px solid #efe4cf;">Modalidad</td><td style="padding:6px 0; border-bottom:1px solid #efe4cf;">${escapeHtml(modalityLabel)}</td></tr>
               <tr><td style="padding:6px 0; color:#66756b; border-bottom:1px solid #efe4cf;">Importe</td><td style="padding:6px 0; font-weight:700; border-bottom:1px solid #efe4cf;">${escapeHtml(priceText)}</td></tr>
               <tr><td style="padding:6px 0; color:#66756b; border-bottom:1px solid #efe4cf;">Método de pago</td><td style="padding:6px 0; border-bottom:1px solid #efe4cf;">${escapeHtml(data.paymentLabel || 'No especificado')}</td></tr>
-              <tr><td style="padding:6px 0; color:#66756b;">Estado</td><td style="padding:6px 0; font-weight:600;">${data.isWorkshop ? 'Plaza reservada' : 'Pendiente de fijar día y hora'}</td></tr>
+              <tr><td style="padding:6px 0; color:#66756b;">Estado</td><td style="padding:6px 0; font-weight:600;">${statusText}</td></tr>
             </table>
           </div>
           ${actionButtons}
@@ -234,31 +265,43 @@ export const POST: APIRoute = async ({ request }) => {
     const siteOrigin = resolveSiteOrigin(request);
     const normalized: NormalizedBooking = { ...body, ref, name, email, phone, serviceName };
     const token = buildBookingToken(normalized);
+    const signature = signBookingToken(token);
     const receiptUrl = `${siteOrigin}/comprobante?d=${token}`;
     const calendarUrl = buildCalendarUrl(siteOrigin, normalized);
     const scheduleUrl = !normalized.isWorkshop
-      ? `${siteOrigin}/fijar-cita?d=${encodeURIComponent(token)}&sig=${encodeURIComponent(signBookingToken(token))}`
+      ? `${siteOrigin}/fijar-cita?d=${encodeURIComponent(token)}&sig=${encodeURIComponent(signature)}`
+      : '';
+    const confirmPaymentUrl = normalized.requiresPaymentVerification
+      ? `${siteOrigin}/confirmar-pago?d=${encodeURIComponent(token)}&sig=${encodeURIComponent(signature)}`
       : '';
 
     const subjectLabel = normalized.isWorkshop
       ? normalized.workshopTitle || serviceName
       : serviceName;
 
+    const ownerSubject = normalized.requiresPaymentVerification
+      ? `[Confirmar pago · ${normalized.paymentLabel || 'Manual'}] ${subjectLabel} · ${name} (${ref})`
+      : normalized.isWorkshop
+        ? `[Taller] ${subjectLabel} · ${name} (${ref})`
+        : `[Pendiente de cita] ${subjectLabel} · ${name} (${ref})`;
+
+    const clientSubject = normalized.requiresPaymentVerification
+      ? `Reserva pendiente de confirmación de pago · ${subjectLabel} (${ref})`
+      : `Comprobante de tu reserva · ${subjectLabel} (${ref})`;
+
     const [ownerResult, clientResult] = await Promise.allSettled([
       smtp.transporter.sendMail({
         from: smtp.fromEmail,
         to: smtp.ownerEmail,
         replyTo: email,
-        subject: normalized.isWorkshop
-          ? `[Taller] ${subjectLabel} · ${name} (${ref})`
-          : `[Pendiente de cita] ${subjectLabel} · ${name} (${ref})`,
-        html: buildOwnerEmailHtml(siteOrigin, receiptUrl, calendarUrl, scheduleUrl, normalized),
+        subject: ownerSubject,
+        html: buildOwnerEmailHtml(siteOrigin, receiptUrl, calendarUrl, scheduleUrl, confirmPaymentUrl, normalized),
       }),
       smtp.transporter.sendMail({
         from: smtp.fromEmail,
         to: email,
         replyTo: smtp.ownerEmail,
-        subject: `Comprobante de tu reserva · ${subjectLabel} (${ref})`,
+        subject: clientSubject,
         html: buildClientEmailHtml(siteOrigin, receiptUrl, calendarUrl, normalized),
       }),
     ]);
