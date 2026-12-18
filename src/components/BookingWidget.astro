@@ -2193,6 +2193,9 @@ const initialDisplayPrice = initialLocalAmount || `${initialPriceEur} €`;
 
     manualPaymentBox.classList.add('hidden');
     confirmationBox.classList.remove('hidden');
+    if (!bookingMobileMq.matches) {
+      document.getElementById('reservar-formulario')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   });
 
   document.getElementById('new-booking-btn')?.addEventListener('click', () => {
