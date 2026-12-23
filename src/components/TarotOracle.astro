@@ -5,7 +5,7 @@
   <img
     src="/images/watermarks/watermark-oraculo.webp"
     srcset="/images/watermarks/watermark-oraculo-480w.webp 480w, /images/watermarks/watermark-oraculo-800w.webp 800w, /images/watermarks/watermark-oraculo.webp 1600w"
-    sizes="100vw"
+    sizes="(min-width: 768px) 100vw, 270px"
     width="1600"
     height="1250"
     loading="lazy"
@@ -56,7 +56,7 @@
                 <img
                   src="/images/marco-carta-400w.webp"
                   srcset="/images/marco-carta-400w.webp 400w, /images/marco-carta-640w.webp 640w, /images/marco-carta.webp 960w"
-                  sizes="(min-width: 640px) 230px, 220px"
+                  sizes="(min-width: 640px) 230px, 210px"
                   width="960"
                   height="1440"
                   loading="lazy"
@@ -92,9 +92,10 @@
             <div class="tarot-face tarot-face-back rounded-2xl bg-crema card-texture shadow-2xl overflow-hidden flex flex-col">
               <div class="w-full h-full relative overflow-hidden flex flex-col items-center justify-center px-[14%] py-[15%] text-center">
                 <img
-                  src="/images/cartas/la-estrella.webp"
+                  src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
                   width="380"
                   height="570"
+                  loading="lazy"
                   decoding="async"
                   fetchpriority="low"
                   alt=""
@@ -105,7 +106,7 @@
                 <img
                   src="/images/marco-carta-400w.webp"
                   srcset="/images/marco-carta-400w.webp 400w, /images/marco-carta-640w.webp 640w, /images/marco-carta.webp 960w"
-                  sizes="(min-width: 640px) 290px, 240px"
+                  sizes="(min-width: 640px) 290px, 220px"
                   width="960"
                   height="1440"
                   loading="lazy"
@@ -270,6 +271,19 @@
   }
 
   let currentDraw = shuffleDeck();
+  let cardsHydrated = false;
+
+  function hydrateDrawnCards() {
+    if (cardsHydrated) return;
+    cardsHydrated = true;
+    cards.forEach((card, idx) => {
+      const data = currentDraw[idx];
+      const watermark = card.querySelector('.oracle-watermark') as HTMLImageElement | null;
+      if (watermark && data) {
+        watermark.src = data.image;
+      }
+    });
+  }
 
   function applyFanPositions() {
     const total = fanCards.length;
@@ -294,7 +308,10 @@
       const data = currentDraw[idx];
       if (!data) return;
       const watermark = card.querySelector('.oracle-watermark') as HTMLImageElement | null;
-      if (watermark) watermark.src = data.image;
+      if (watermark) {
+        watermark.dataset.cardSrc = data.image;
+        if (cardsHydrated) watermark.src = data.image;
+      }
       card.querySelector('.oracle-roman')!.textContent = data.roman;
       card.querySelector('.oracle-title')!.textContent = data.title;
       card.querySelector('.oracle-message')!.textContent = data.message;
@@ -307,28 +324,10 @@
     actionsBox?.classList.add('hidden');
   }
 
-  function preloadDrawnCards() {
-    currentDraw.forEach((data) => {
-      const preload = new Image();
-      preload.src = data.image;
-    });
-  }
-
-  const oracleSection = document.getElementById('oraculo');
-  if (oracleSection && 'IntersectionObserver' in window) {
-    const preloadObserver = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          preloadDrawnCards();
-          preloadObserver.disconnect();
-        }
-      },
-      { rootMargin: '250px 0px' }
-    );
-    preloadObserver.observe(oracleSection);
-  } else {
-    preloadDrawnCards();
-  }
+  window.addEventListener('scroll', hydrateDrawnCards, { once: true, passive: true });
+  fanStage?.addEventListener('pointerenter', hydrateDrawnCards, { once: true, passive: true });
+  fanStage?.addEventListener('pointerdown', hydrateDrawnCards, { once: true, passive: true });
+  fanStage?.addEventListener('focusin', hydrateDrawnCards, { once: true });
 
   function cycleDeck(direction: 'left' | 'right') {
     if (hasPicked || isCycling) return;
@@ -369,6 +368,7 @@
 
   cards.forEach((card, pickedIdx) => {
     card.addEventListener('click', () => {
+      hydrateDrawnCards();
       if (hasPicked || justSwiped) return;
       hasPicked = true;
 

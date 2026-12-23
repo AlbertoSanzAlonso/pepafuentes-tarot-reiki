@@ -243,7 +243,7 @@ const structuredData = {
     as="image"
     href="/images/watermarks/watermark-1.webp"
     imagesrcset="/images/watermarks/watermark-1-480w.webp 480w, /images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
-    imagesizes="100vw"
+    imagesizes="(min-width: 768px) 100vw, 270px"
     fetchpriority="high"
   />
   <!-- Hero Section -->
@@ -257,7 +257,7 @@ const structuredData = {
       id="hero-watermark"
       src="/images/watermarks/watermark-1.webp"
       srcset="/images/watermarks/watermark-1-480w.webp 480w, /images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
-      sizes="100vw"
+      sizes="(min-width: 768px) 100vw, 270px"
       width="1600"
       height="1200"
       fetchpriority="high"
@@ -280,7 +280,7 @@ const structuredData = {
           id="hero-watermark-pepa"
           src="/images/watermarks/watermark-hero.webp"
           srcset="/images/watermarks/watermark-hero-480w.webp 480w, /images/watermarks/watermark-hero-800w.webp 800w, /images/watermarks/watermark-hero.webp 1600w"
-          sizes="(min-width: 1280px) 75vw, 79vw"
+          sizes="(min-width: 1280px) 75vw, (min-width: 1024px) 79vw, 100vw"
           width="1600"
           height="1067"
           fetchpriority="high"
@@ -427,10 +427,10 @@ const structuredData = {
       id="hero-scroll-cue"
       href="#oraculo"
       aria-label="Desplazarse hacia abajo"
-      class="group absolute bottom-4 sm:bottom-8 lg:bottom-14 left-1/2 -translate-x-1/2 z-30 inline-flex items-center justify-center p-2 text-dorado hover:text-dorado-light drop-shadow-[0_2px_6px_rgba(9,34,20,0.45)] transition-all duration-500 ease-out"
+      class="group absolute bottom-4 sm:bottom-8 lg:bottom-14 left-1/2 -translate-x-1/2 z-30 inline-flex items-center justify-center p-2 text-dorado hover:text-dorado-light transition-all duration-500 ease-out"
     >
       <svg
-        class="w-7 h-10 lg:w-9 lg:h-12 animate-scroll-cue"
+        class="w-7 h-10 lg:w-9 lg:h-12 animate-scroll-cue drop-shadow-[0_2px_6px_rgba(9,34,20,0.45)]"
         viewBox="0 0 24 32"
         fill="none"
         aria-hidden="true"
@@ -524,7 +524,7 @@ const structuredData = {
                     <img
                       src={`/images/watermarks/${wmName}.webp`}
                       srcset={`/images/watermarks/${wmName}-480w.webp 480w, /images/watermarks/${wmName}.webp 800w`}
-                      sizes="(min-width: 768px) 360px, 100vw"
+                      sizes="(min-width: 768px) 360px, 260px"
                       width="800"
                       height="1067"
                       loading="lazy"
@@ -537,7 +537,7 @@ const structuredData = {
                   <img
                     src="/images/marco-carta-400w.webp"
                     srcset="/images/marco-carta-400w.webp 400w, /images/marco-carta-640w.webp 640w, /images/marco-carta.webp 960w"
-                    sizes="(min-width: 1024px) 360px, (min-width: 768px) 390px, 92vw"
+                    sizes="(min-width: 1024px) 350px, (min-width: 768px) 365px, 360px"
                     width="960"
                     height="1440"
                     loading="lazy"
@@ -829,7 +829,7 @@ const structuredData = {
                     <img
                       src={`/images/watermarks/taller-${wmIdx}-480w.webp`}
                       srcset={`/images/watermarks/taller-${wmIdx}-480w.webp 480w, /images/watermarks/taller-${wmIdx}.webp 800w`}
-                      sizes="100vw"
+                      sizes="(min-width: 640px) 480px, 260px"
                       width="800"
                       height="1067"
                       loading="lazy"
@@ -967,7 +967,7 @@ const structuredData = {
       <img
         src="/images/watermarks/geometria-sagrada.webp"
         srcset="/images/watermarks/geometria-sagrada-400w.webp 400w, /images/watermarks/geometria-sagrada-640w.webp 640w, /images/watermarks/geometria-sagrada-800w.webp 800w, /images/watermarks/geometria-sagrada.webp 1200w"
-        sizes="(max-width: 768px) 320px, 560px"
+        sizes="(max-width: 768px) 220px, 500px"
         width="1200"
         height="1233"
         loading="lazy"
@@ -987,7 +987,7 @@ const structuredData = {
       <img
         src="/images/watermarks/cartas-sobre-mi.webp"
         srcset="/images/watermarks/cartas-sobre-mi-400w.webp 400w, /images/watermarks/cartas-sobre-mi-640w.webp 640w, /images/watermarks/cartas-sobre-mi-800w.webp 800w, /images/watermarks/cartas-sobre-mi.webp 1200w"
-        sizes="(max-width: 768px) 360px, 620px"
+        sizes="(max-width: 768px) 220px, 540px"
         width="1200"
         height="1176"
         loading="lazy"
@@ -1838,7 +1838,7 @@ const structuredData = {
   });
 </script>
 
-{!queryCountry && countryPricing.isSpain && (
+{!queryCountry && !vercelCountry && !isCrawler && countryPricing.isSpain && (
   <script is:inline>
     (function () {
       try {
