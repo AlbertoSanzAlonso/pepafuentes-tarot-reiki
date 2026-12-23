@@ -243,7 +243,7 @@ const structuredData = {
     as="image"
     href="/images/watermarks/watermark-1.webp"
     imagesrcset="/images/watermarks/watermark-1-480w.webp 480w, /images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
-    imagesizes="(min-width: 768px) 100vw, 270px"
+    imagesizes="100vw"
     fetchpriority="high"
   />
   <!-- Hero Section -->
@@ -257,7 +257,7 @@ const structuredData = {
       id="hero-watermark"
       src="/images/watermarks/watermark-1.webp"
       srcset="/images/watermarks/watermark-1-480w.webp 480w, /images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
-      sizes="(min-width: 768px) 100vw, 270px"
+      sizes="100vw"
       width="1600"
       height="1200"
       fetchpriority="high"
@@ -957,7 +957,7 @@ const structuredData = {
       <rect width="100%" height="100%" fill="url(#flower-of-life)" />
     </svg>
     <div
-      class="absolute -top-24 -left-24 sm:-top-32 sm:-left-32 lg:-top-40 lg:-left-40 z-[1] w-80 sm:w-[420px] lg:w-[560px] pointer-events-none select-none"
+      class="absolute -top-24 -left-24 sm:-top-32 sm:-left-32 lg:-top-40 lg:-left-40 z-[1] w-80 sm:w-[420px] lg:w-[560px] aspect-[1200/1233] pointer-events-none select-none"
       aria-hidden="true"
     >
       <div
@@ -967,17 +967,17 @@ const structuredData = {
       <img
         src="/images/watermarks/geometria-sagrada.webp"
         srcset="/images/watermarks/geometria-sagrada-400w.webp 400w, /images/watermarks/geometria-sagrada-640w.webp 640w, /images/watermarks/geometria-sagrada-800w.webp 800w, /images/watermarks/geometria-sagrada.webp 1200w"
-        sizes="(max-width: 768px) 220px, 500px"
+        sizes="(max-width: 768px) 320px, 560px"
         width="1200"
         height="1233"
         loading="lazy"
         decoding="async"
         alt=""
-        class="relative w-full h-auto opacity-[0.18]"
+        class="relative w-full h-full object-contain opacity-[0.18]"
       />
     </div>
     <div
-      class="absolute -bottom-36 -right-24 sm:-bottom-48 sm:-right-32 lg:-bottom-56 lg:-right-40 z-[1] w-80 sm:w-[440px] lg:w-[620px] -scale-x-100 pointer-events-none select-none"
+      class="absolute -bottom-36 -right-24 sm:-bottom-48 sm:-right-32 lg:-bottom-56 lg:-right-40 z-[1] w-80 sm:w-[440px] lg:w-[620px] aspect-[1200/1176] -scale-x-100 pointer-events-none select-none"
       aria-hidden="true"
     >
       <div
@@ -987,13 +987,13 @@ const structuredData = {
       <img
         src="/images/watermarks/cartas-sobre-mi.webp"
         srcset="/images/watermarks/cartas-sobre-mi-400w.webp 400w, /images/watermarks/cartas-sobre-mi-640w.webp 640w, /images/watermarks/cartas-sobre-mi-800w.webp 800w, /images/watermarks/cartas-sobre-mi.webp 1200w"
-        sizes="(max-width: 768px) 220px, 540px"
+        sizes="(max-width: 768px) 360px, 620px"
         width="1200"
         height="1176"
         loading="lazy"
         decoding="async"
         alt=""
-        class="relative w-full h-auto opacity-[0.22]"
+        class="relative w-full h-full object-contain opacity-[0.22]"
       />
     </div>
     <div class="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">

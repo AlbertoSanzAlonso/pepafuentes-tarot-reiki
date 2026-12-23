@@ -5,7 +5,7 @@
   <img
     src="/images/watermarks/watermark-oraculo.webp"
     srcset="/images/watermarks/watermark-oraculo-480w.webp 480w, /images/watermarks/watermark-oraculo-800w.webp 800w, /images/watermarks/watermark-oraculo.webp 1600w"
-    sizes="(min-width: 768px) 100vw, 270px"
+    sizes="100vw"
     width="1600"
     height="1250"
     loading="lazy"
@@ -95,7 +95,6 @@
                   src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
                   width="380"
                   height="570"
-                  loading="lazy"
                   decoding="async"
                   fetchpriority="low"
                   alt=""
@@ -324,9 +323,9 @@
     actionsBox?.classList.add('hidden');
   }
 
-  window.addEventListener('scroll', hydrateDrawnCards, { once: true, passive: true });
   fanStage?.addEventListener('pointerenter', hydrateDrawnCards, { once: true, passive: true });
   fanStage?.addEventListener('pointerdown', hydrateDrawnCards, { once: true, passive: true });
+  fanStage?.addEventListener('touchstart', hydrateDrawnCards, { once: true, passive: true });
   fanStage?.addEventListener('focusin', hydrateDrawnCards, { once: true });
 
   function cycleDeck(direction: 'left' | 'right') {
