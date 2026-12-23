@@ -45,7 +45,7 @@ export const GET: APIRoute = async ({ site }) => {
       priority: '1.0',
       images: [
         {
-          loc: `${siteOrigin}/images/pepa-sobre-mi.webp`,
+          loc: `${siteOrigin}/images/pepa-fuentes-sobre-mi.webp`,
           title: 'Pepa Fuentes · Tarot y Reiki en Alhaurín de la Torre (Málaga)',
         },
         {
