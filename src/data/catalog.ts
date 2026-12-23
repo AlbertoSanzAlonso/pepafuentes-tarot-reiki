@@ -87,24 +87,6 @@ export const SERVICES: Service[] = [
       'Antelación mínima de 24 horas',
     ],
   },
-  {
-    id: 'test',
-    name: 'Test · Prueba de pago',
-    subtitle: 'Servicio simbólico para pruebas de pasarela',
-    durationMinutes: 1,
-    price: 0.01,
-    modalities: ['online', 'presencial'],
-    minAdvanceHoursOnline: 0,
-    minAdvanceHoursPresencial: 0,
-    requiresBirthDate: false,
-    badge: 'Pruebas',
-    description:
-      'Servicio de prueba con importe simbólico de 0,01 € para verificar el flujo de reserva y pago.',
-    highlights: [
-      'Importe simbólico: 0,01 €',
-      'Disponible online y presencial para pruebas',
-    ],
-  },
 ];
 
 export const WORKSHOPS_2027: Workshop[] = [

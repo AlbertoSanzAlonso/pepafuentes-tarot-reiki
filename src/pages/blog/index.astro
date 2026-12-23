@@ -1,0 +1,303 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { BLOG_CATEGORIES, getPostSlug, getPublishedPosts } from '../../lib/blog';
+
+const posts = await getPublishedPosts();
+const useFeaturedSplit = posts.length >= 3;
+const featuredPost = useFeaturedSplit ? (posts.find((p) => p.data.featured) ?? posts[0]) : null;
+const remainingPosts = featuredPost ? posts.filter((p) => p.id !== featuredPost.id) : posts;
+const activeCategories = BLOG_CATEGORIES.filter((cat) => posts.some((p) => p.data.category === cat));
+
+const siteOrigin = (Astro.site ?? new URL('https://www.pepafuentestarotyreiki.com')).toString().replace(/\/$/, '');
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Inicio',
+          item: `${siteOrigin}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Blog',
+          item: `${siteOrigin}/blog`,
+        },
+      ],
+    },
+    {
+      '@type': 'Blog',
+      '@id': `${siteOrigin}/blog#blog`,
+      url: `${siteOrigin}/blog`,
+      name: 'Blog de Tarot, Reiki y Acompañamiento Consciente · Pepa Fuentes',
+      description:
+        'Artículos, reflexiones y guías prácticas sobre lecturas de Tarot consciente, sesiones de Reiki y bienestar energético por Pepa Fuentes.',
+      inLanguage: 'es-ES',
+      author: {
+        '@type': 'Person',
+        name: 'Pepa Fuentes',
+        url: `${siteOrigin}/#sobre-mi`,
+      },
+      blogPost: posts.map((post) => ({
+        '@type': 'BlogPosting',
+        headline: post.data.title,
+        description: post.data.description,
+        datePublished: post.data.pubDate.toISOString(),
+        url: `${siteOrigin}/blog/${getPostSlug(post)}`,
+        image: post.data.image ? `${siteOrigin}${post.data.image}` : `${siteOrigin}/images/logo-pepa-fuentes.webp`,
+      })),
+    },
+  ],
+};
+---
+
+<Layout
+  title="Blog de Tarot, Reiki y Consciencia · Pepa Fuentes"
+  description="Artículos y reflexiones de Pepa Fuentes sobre Tarot consciente, Reiki, equilibrio energético y preparación para tus sesiones online o presenciales."
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(structuredData)} />
+
+  <!-- Fixed centered subtle brand watermark -->
+  <div
+    aria-hidden="true"
+    class="fixed inset-0 z-0 flex items-center justify-center pointer-events-none select-none overflow-hidden"
+  >
+    <img
+      src="/images/logo-pepa-fuentes.webp"
+      srcset="/images/logo-pepa-fuentes-256w.webp 256w, /images/logo-pepa-fuentes.webp 640w"
+      sizes="(min-width: 1024px) 520px, (min-width: 640px) 420px, 288px"
+      width="640"
+      height="640"
+      decoding="async"
+      alt=""
+      class="w-72 h-72 sm:w-[420px] sm:h-[420px] lg:w-[520px] lg:h-[520px] object-contain opacity-[0.14]"
+    />
+  </div>
+
+  <!-- Atmospheric Blog Hero -->
+  <section class="candle-glow relative z-10 overflow-hidden text-crema pt-20 pb-36 sm:pt-28 sm:pb-44 lg:pt-36 lg:pb-56">
+    <div
+      class="hero-legal-fade-mask absolute inset-0 bg-verde pointer-events-none select-none overflow-hidden"
+      aria-hidden="true"
+    >
+      <img
+        id="blog-hero-watermark"
+        src="/images/watermarks/watermark-1.webp"
+        srcset="/images/watermarks/watermark-1-480w.webp 480w, /images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
+        sizes="100vw"
+        width="1600"
+        height="1200"
+        fetchpriority="high"
+        decoding="sync"
+        alt=""
+        style="opacity: 0; transition: opacity 350ms ease-out;"
+        onload="this.style.opacity='0.12'"
+        class="absolute inset-0 w-full h-full object-cover object-top mix-blend-luminosity"
+      />
+      <script is:inline>
+        (function () {
+          var img = document.getElementById('blog-hero-watermark');
+          if (img && img.complete) img.style.opacity = '0.12';
+        })();
+      </script>
+      <div class="absolute inset-0 opacity-10">
+        <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-dorado blur-3xl"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-cobre blur-3xl"></div>
+      </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 relative z-10 text-center space-y-5">
+      <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-crema/10 border border-dorado/30 text-dorado text-xs font-semibold tracking-[0.18em] uppercase">
+        ✦ Lecturas y Reflexiones ✦
+      </span>
+
+      <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold leading-tight text-crema">
+        Blog de Tarot, Reiki y Consciencia
+      </h1>
+
+      <p class="text-base sm:text-lg text-crema/85 font-serif italic max-w-2xl mx-auto leading-relaxed">
+        “Un rincón de calma para escuchar el lenguaje de los símbolos, reconciliarte con lo que el cuerpo siente y caminar con mayor claridad.”
+      </p>
+
+      <!-- Category Filter Pills -->
+      <div
+        role="group"
+        aria-label="Filtrar artículos por temática"
+        class="pt-3 flex flex-wrap items-center justify-center gap-2.5"
+      >
+        <button
+          type="button"
+          data-blog-filter="all"
+          aria-pressed="true"
+          class="blog-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-dorado text-verde border border-dorado transition-all duration-300 cursor-pointer shadow-sm"
+        >
+          Todos ({posts.length})
+        </button>
+        {activeCategories.map((category) => {
+          const count = posts.filter((p) => p.data.category === category).length;
+          return (
+            <button
+              type="button"
+              data-blog-filter={category}
+              aria-pressed="false"
+              class="blog-filter-btn px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-dorado/15 hover:bg-dorado text-dorado hover:text-verde border border-dorado/40 transition-all duration-300 cursor-pointer"
+            >
+              {category} ({count})
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Articles Listing -->
+  <section class="relative z-10 pb-20 sm:pb-28 -mt-8 sm:-mt-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+      <div class="flex items-center justify-between text-xs sm:text-sm text-verde/75">
+        <a href="/" class="inline-flex items-center gap-1.5 font-semibold text-cobre hover:text-verde transition-colors">
+          <span aria-hidden="true">←</span> Volver al inicio
+        </a>
+        <span id="blog-results-count">{posts.length} {posts.length === 1 ? 'artículo' : 'artículos'}</span>
+      </div>
+
+      {posts.length > 0 ? (
+        <div class="space-y-10" id="blog-posts-container">
+          {featuredPost && (
+            <div data-blog-item data-category={featuredPost.data.category} class="reveal">
+              <BlogCard post={featuredPost} featured={true} />
+            </div>
+          )}
+
+          {remainingPosts.length > 0 && (
+            <div
+              class:list={[
+                'grid grid-cols-1 md:grid-cols-2 gap-8',
+                remainingPosts.length >= 3 ? 'lg:grid-cols-3' : 'max-w-4xl mx-auto',
+              ]}
+              id="blog-secondary-grid"
+            >
+              {remainingPosts.map((post) => (
+                <div data-blog-item data-category={post.data.category} class="reveal flex">
+                  <BlogCard post={post} />
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div
+            id="blog-empty-filter"
+            hidden
+            class="hidden max-w-lg mx-auto text-center card-texture rounded-2xl p-8 border border-cobre/25 shadow-sm"
+          >
+            <p class="font-serif text-2xl font-semibold text-verde mb-2">
+              Pronto habrá nuevos artículos en esta categoría
+            </p>
+            <p class="text-sm text-verde/80 mb-5">
+              Mientras tanto, puedes explorar el resto de lecturas publicadas en el blog.
+            </p>
+            <button
+              type="button"
+              id="blog-reset-filter"
+              class="inline-flex items-center justify-center bg-verde hover:bg-verde-light text-crema text-xs font-semibold px-6 py-2.5 rounded-full transition-colors cursor-pointer"
+            >
+              Ver todos los artículos
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div class="max-w-lg mx-auto text-center card-texture rounded-2xl p-8 border border-cobre/25">
+          <p class="font-serif text-2xl font-semibold text-verde">Próximamente nuevos artículos</p>
+        </div>
+      )}
+
+      <!-- Bottom Editorial CTA -->
+      <div class="reveal pt-6">
+        <div class="candle-glow relative overflow-hidden rounded-3xl bg-verde text-crema p-8 sm:p-12 border border-dorado/45 shadow-xl">
+          <div class="absolute inset-0 flower-of-life-pattern opacity-[0.06] pointer-events-none" aria-hidden="true"></div>
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div class="max-w-2xl space-y-2.5">
+              <span class="text-xs font-semibold tracking-[0.22em] uppercase text-dorado">
+                Acompañamiento Personalizado
+              </span>
+              <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-crema leading-tight">
+                ¿Quieres mirar tu momento en una sesión individual?
+              </h2>
+              <p class="text-sm sm:text-base text-crema/85 leading-relaxed">
+                Realizo consultas de Tarot online por videollamada y presenciales en Alhaurín de la Torre, además de sesiones presenciales de Reiki de 75 minutos.
+              </p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+              <a
+                href="/#reservar-formulario"
+                class="inline-flex items-center justify-center bg-dorado hover:bg-dorado-light text-verde font-bold text-sm px-7 py-3.5 rounded-full transition-all duration-300 shadow-md hover:-translate-y-0.5"
+              >
+                Reservar sesión
+              </a>
+              <a
+                href="/#servicios"
+                class="inline-flex items-center justify-center border border-crema/35 hover:border-dorado text-crema hover:bg-crema/10 font-semibold text-sm px-6 py-3.5 rounded-full transition-all duration-300"
+              >
+                Ver servicios
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const filterButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.blog-filter-btn'));
+    const blogItems = Array.from(document.querySelectorAll<HTMLElement>('[data-blog-item]'));
+    const countLabel = document.getElementById('blog-results-count');
+    const emptyState = document.getElementById('blog-empty-filter');
+    const resetBtn = document.getElementById('blog-reset-filter');
+
+    function applyCategoryFilter(selected: string) {
+      let visibleCount = 0;
+
+      blogItems.forEach((item) => {
+        const matches = selected === 'all' || item.dataset.category === selected;
+        item.classList.toggle('hidden', !matches);
+        if (matches) visibleCount += 1;
+      });
+
+      filterButtons.forEach((btn) => {
+        const isActive = btn.dataset.blogFilter === selected;
+        btn.setAttribute('aria-pressed', String(isActive));
+        btn.classList.toggle('bg-dorado', isActive);
+        btn.classList.toggle('text-verde', isActive);
+        btn.classList.toggle('border-dorado', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+
+        btn.classList.toggle('bg-dorado/15', !isActive);
+        btn.classList.toggle('text-dorado', !isActive);
+        btn.classList.toggle('border-dorado/40', !isActive);
+      });
+
+      if (countLabel) {
+        countLabel.textContent = `${visibleCount} ${visibleCount === 1 ? 'artículo' : 'artículos'}`;
+      }
+
+      if (emptyState) {
+        const isEmpty = visibleCount === 0;
+        emptyState.hidden = !isEmpty;
+        emptyState.classList.toggle('hidden', !isEmpty);
+      }
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyCategoryFilter(btn.dataset.blogFilter || 'all');
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => applyCategoryFilter('all'));
+  </script>
+</Layout>

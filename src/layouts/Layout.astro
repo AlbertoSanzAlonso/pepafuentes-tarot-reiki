@@ -10,6 +10,11 @@ interface Props {
   isInternational?: boolean;
   countryName?: string;
   localSchedule?: LocalScheduleInfo;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogImageAlt?: string;
 }
 
 const {
@@ -17,6 +22,11 @@ const {
   countryName = 'España',
   localSchedule,
   noindex = false,
+  ogType = 'website',
+  ogImage = '/images/logo-pepa-fuentes.webp',
+  ogImageWidth = 640,
+  ogImageHeight = 640,
+  ogImageAlt = 'Pepa Fuentes · Tarot y Reiki',
   title = isInternational
     ? 'Pepa Fuentes · Tarot Online | Consultas por Videollamada'
     : 'Pepa Fuentes · Tarot Online, Reiki y Talleres en Málaga',
@@ -26,8 +36,11 @@ const {
 } = Astro.props;
 
 const siteOrigin = Astro.site ?? new URL('https://www.pepafuentestarotyreiki.com');
-const canonicalURL = new URL(Astro.url.pathname, siteOrigin);
-const ogImageURL = new URL('/images/logo-pepa-fuentes.webp', siteOrigin);
+const cleanPathname =
+  Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\/+$/, '');
+const canonicalURL = new URL(cleanPathname, siteOrigin);
+const ogImageURL = new URL(ogImage, siteOrigin);
+const isBlogRoute = cleanPathname === '/blog' || cleanPathname.startsWith('/blog/');
 ---
 
 <!doctype html>
@@ -44,17 +57,17 @@ const ogImageURL = new URL('/images/logo-pepa-fuentes.webp', siteOrigin);
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
     <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt" />
     <link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:site_name" content="Pepa Fuentes · Tarot y Reiki" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalURL.toString()} />
     <meta property="og:image" content={ogImageURL.toString()} />
-    <meta property="og:image:width" content="640" />
-    <meta property="og:image:height" content="640" />
-    <meta property="og:image:alt" content="Pepa Fuentes · Tarot y Reiki" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image:width" content={String(ogImageWidth)} />
+    <meta property="og:image:height" content={String(ogImageHeight)} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content={ogType === 'article' ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageURL.toString()} />
@@ -136,13 +149,20 @@ const ogImageURL = new URL('/images/logo-pepa-fuentes.webp', siteOrigin);
           />
         </a>
 
-        <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-crema/90">
+        <nav class="hidden lg:flex items-center gap-6 xl:gap-7 text-sm font-medium text-crema/90">
           <a href="/#servicios" class="nav-link-glow hover:text-dorado transition-colors duration-300">Servicios</a>
           <a href="/#reservar" class="nav-link-glow hover:text-dorado transition-colors duration-300">Reservar</a>
           {!isInternational && (
             <a href="/#talleres" class="nav-link-glow hover:text-dorado transition-colors duration-300">Talleres 2027</a>
           )}
           <a href="/#sobre-mi" class="nav-link-glow hover:text-dorado transition-colors duration-300">Sobre mí</a>
+          <a
+            href="/blog"
+            aria-current={isBlogRoute ? 'page' : undefined}
+            class:list={['nav-link-glow hover:text-dorado transition-colors duration-300', isBlogRoute && 'text-dorado']}
+          >
+            Blog
+          </a>
           <a href="/#faq" class="nav-link-glow hover:text-dorado transition-colors duration-300">Preguntas</a>
         </nav>
 
@@ -234,6 +254,20 @@ const ogImageURL = new URL('/images/logo-pepa-fuentes.webp', siteOrigin);
                   aria-hidden="true"
                 ></span>
                 <span>Sobre mí</span>
+              </a>
+              <a
+                href="/blog"
+                aria-current={isBlogRoute ? 'page' : undefined}
+                class:list={[
+                  'mobile-nav-link group flex items-center gap-3 py-2.5 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado hover:translate-x-1.5 transition-all duration-300',
+                  isBlogRoute && 'text-dorado bg-crema/5',
+                ]}
+              >
+                <svg class="w-5 h-5 text-dorado shrink-0 transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z" />
+                  <path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z" />
+                </svg>
+                <span>Blog</span>
               </a>
               <a href="/#faq" class="mobile-nav-link group flex items-center gap-3 py-2.5 px-3 rounded-lg hover:bg-crema/10 hover:text-dorado hover:translate-x-1.5 transition-all duration-300">
                 <span class="w-5 h-5 flex items-center justify-center text-dorado text-base shrink-0 transition-transform duration-300 group-hover:scale-110" aria-hidden="true">✦</span>
@@ -444,6 +478,7 @@ const ogImageURL = new URL('/images/logo-pepa-fuentes.webp', siteOrigin);
             {!isInternational && (
               <a href="/#talleres" class="hover:text-dorado transition-colors">Talleres 2027</a>
             )}
+            <a href="/blog" class="hover:text-dorado transition-colors">Blog</a>
             <a href="/#faq" class="hover:text-dorado transition-colors">FAQ</a>
             <span class="text-dorado/40" aria-hidden="true">·</span>
             <a href="/aviso-legal" class="hover:text-dorado transition-colors">Aviso Legal</a>

@@ -395,6 +395,15 @@
   background: rgba(184, 107, 43, 0.45);
 }
 
+/* Hide horizontal scrollbar on touch carousels while keeping swipe active */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Transparent text fade mask on mobile Sobre mí so background pattern isn't covered */
 @media (max-width: 1023px) {
   .sobre-mi-fade-mask {
@@ -945,6 +954,155 @@
     transition: none;
   }
 }
+
+/* Editorial prose styling for Blog articles */
+.blog-prose {
+  color: rgba(15, 53, 33, 0.88);
+  font-size: 1rem;
+  line-height: 1.82;
+}
+
+@media (min-width: 640px) {
+  .blog-prose {
+    font-size: 1.0625rem;
+  }
+}
+
+.blog-prose > * + * {
+  margin-top: 1.35rem;
+}
+
+.blog-prose > p:first-of-type::first-letter {
+  font-family: var(--font-serif);
+  float: left;
+  font-size: 3.7rem;
+  line-height: 0.84;
+  padding-right: 0.6rem;
+  padding-top: 0.2rem;
+  color: var(--color-cobre);
+  font-weight: 600;
+}
+
+.blog-prose h2 {
+  font-family: var(--font-serif);
+  color: var(--color-verde);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 600;
+  margin-top: 2.4rem;
+  margin-bottom: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .blog-prose h2 {
+    font-size: 2.05rem;
+  }
+}
+
+.blog-prose h3 {
+  font-family: var(--font-serif);
+  color: var(--color-verde);
+  font-size: 1.35rem;
+  line-height: 1.28;
+  font-weight: 600;
+  margin-top: 1.85rem;
+  margin-bottom: 0.55rem;
+}
+
+.blog-prose strong {
+  color: var(--color-verde);
+  font-weight: 600;
+}
+
+.blog-prose em {
+  font-style: italic;
+}
+
+.blog-prose a {
+  color: var(--color-cobre);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(228, 169, 51, 0.7);
+  text-underline-offset: 3px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.blog-prose a:hover {
+  color: var(--color-verde);
+  text-decoration-color: var(--color-verde);
+}
+
+.blog-prose blockquote {
+  margin-top: 1.85rem;
+  margin-bottom: 1.85rem;
+  padding: 1.2rem 1.4rem;
+  border-left: 3px solid var(--color-dorado);
+  background-color: rgba(242, 229, 201, 0.48);
+  border-radius: 0 0.9rem 0.9rem 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.28rem;
+  line-height: 1.5;
+  color: var(--color-verde);
+}
+
+.blog-prose blockquote p {
+  margin: 0;
+}
+
+.blog-prose ul,
+.blog-prose ol {
+  margin-top: 1.2rem;
+  margin-bottom: 1.2rem;
+  padding-left: 0;
+  list-style: none;
+}
+
+.blog-prose ul li,
+.blog-prose ol li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+
+.blog-prose ul li + li,
+.blog-prose ol li + li {
+  margin-top: 0.65rem;
+}
+
+.blog-prose ul li::before {
+  content: "✦";
+  position: absolute;
+  left: 0.15rem;
+  top: 0.05rem;
+  color: var(--color-dorado);
+  font-size: 0.85rem;
+}
+
+.blog-prose ol {
+  counter-reset: blog-counter;
+}
+
+.blog-prose ol li {
+  counter-increment: blog-counter;
+}
+
+.blog-prose ol li::before {
+  content: counter(blog-counter) ".";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--color-cobre);
+  font-weight: 700;
+}
+
+.blog-prose hr {
+  border: 0;
+  height: 1px;
+  margin: 2.25rem auto;
+  max-width: 10rem;
+  background: linear-gradient(90deg, transparent, rgba(228, 169, 51, 0.75), transparent);
+}
+
 
 
 

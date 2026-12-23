@@ -1,0 +1,392 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import { formatBlogDate, getPostSlug, getPublishedPosts, type BlogPost } from '../../lib/blog';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => {
+    const slug = getPostSlug(post);
+    const relatedPosts = posts.filter((p) => p.id !== post.id).slice(0, 2);
+    return {
+      params: { slug },
+      props: { post, relatedPosts },
+    };
+  });
+}
+
+interface Props {
+  post: BlogPost;
+  relatedPosts: BlogPost[];
+}
+
+const { post, relatedPosts } = Astro.props;
+const { Content } = await render(post);
+
+const slug = getPostSlug(post);
+const formattedDate = formatBlogDate(post.data.pubDate);
+const formattedUpdatedDate = post.data.updatedDate ? formatBlogDate(post.data.updatedDate) : null;
+
+const siteOrigin = (Astro.site ?? new URL('https://www.pepafuentestarotyreiki.com')).toString().replace(/\/$/, '');
+const articleUrl = `${siteOrigin}/blog/${slug}`;
+const articleImage = post.data.image ? `${siteOrigin}${post.data.image}` : `${siteOrigin}/images/logo-pepa-fuentes.webp`;
+const isEditorialPhoto = Boolean(post.data.image?.startsWith('/images/blog/'));
+const photoBase = isEditorialPhoto ? post.data.image!.replace(/\.webp$/i, '') : null;
+const photoSrcset = photoBase
+  ? `${photoBase}-480w.webp 480w, ${photoBase}-640w.webp 640w, ${post.data.image} ${post.data.imageWidth ?? 915}w`
+  : undefined;
+const waConsultText = encodeURIComponent(
+  `Hola Pepa, acabo de leer tu artículo "${post.data.title}" y me gustaría consultar sobre una sesión.`
+);
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Inicio',
+          item: `${siteOrigin}/`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Blog',
+          item: `${siteOrigin}/blog`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: post.data.title,
+          item: articleUrl,
+        },
+      ],
+    },
+    {
+      '@type': 'BlogPosting',
+      '@id': `${articleUrl}#article`,
+      mainEntityOfPage: articleUrl,
+      headline: post.data.title,
+      description: post.data.description,
+      image: [articleImage],
+      datePublished: post.data.pubDate.toISOString(),
+      dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+      articleSection: post.data.category,
+      inLanguage: 'es-ES',
+      author: {
+        '@type': 'Person',
+        name: 'Pepa Fuentes',
+        jobTitle: 'Tarotista y Maestra de Reiki',
+        url: `${siteOrigin}/#sobre-mi`,
+        image: `${siteOrigin}/images/pepa-sobre-mi.webp`,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Pepa Fuentes · Tarot y Reiki',
+        url: `${siteOrigin}/`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${siteOrigin}/images/logo-pepa-fuentes.webp`,
+        },
+      },
+    },
+  ],
+};
+---
+
+<Layout
+  title={`${post.data.title} · Pepa Fuentes`}
+  description={post.data.description}
+  ogType="article"
+  ogImage={post.data.image}
+  ogImageWidth={post.data.imageWidth}
+  ogImageHeight={post.data.imageHeight}
+  ogImageAlt={post.data.imageAlt || post.data.title}
+>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(structuredData)} />
+
+  <!-- Fixed centered subtle brand watermark -->
+  <div
+    aria-hidden="true"
+    class="fixed inset-0 z-0 flex items-center justify-center pointer-events-none select-none overflow-hidden"
+  >
+    <img
+      src="/images/logo-pepa-fuentes.webp"
+      srcset="/images/logo-pepa-fuentes-256w.webp 256w, /images/logo-pepa-fuentes.webp 640w"
+      sizes="(min-width: 1024px) 520px, (min-width: 640px) 420px, 288px"
+      width="640"
+      height="640"
+      decoding="async"
+      alt=""
+      class="w-72 h-72 sm:w-[420px] sm:h-[420px] lg:w-[520px] lg:h-[520px] object-contain opacity-[0.14]"
+    />
+  </div>
+
+  <!-- Article Atmospheric Hero -->
+  <section class="candle-glow relative z-10 overflow-hidden text-crema pt-16 pb-36 sm:pt-24 sm:pb-44 lg:pt-32 lg:pb-56">
+    <div
+      class="hero-legal-fade-mask absolute inset-0 bg-verde pointer-events-none select-none overflow-hidden"
+      aria-hidden="true"
+    >
+      <img
+        id="post-hero-watermark"
+        src="/images/watermarks/watermark-1.webp"
+        srcset="/images/watermarks/watermark-1-480w.webp 480w, /images/watermarks/watermark-1-800w.webp 800w, /images/watermarks/watermark-1.webp 1600w"
+        sizes="100vw"
+        width="1600"
+        height="1200"
+        fetchpriority="high"
+        decoding="sync"
+        alt=""
+        style="opacity: 0; transition: opacity 350ms ease-out;"
+        onload="this.style.opacity='0.12'"
+        class="absolute inset-0 w-full h-full object-cover object-top mix-blend-luminosity"
+      />
+      <script is:inline>
+        (function () {
+          var img = document.getElementById('post-hero-watermark');
+          if (img && img.complete) img.style.opacity = '0.12';
+        })();
+      </script>
+      <div class="absolute inset-0 opacity-10">
+        <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-dorado blur-3xl"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-cobre blur-3xl"></div>
+      </div>
+    </div>
+
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 relative z-10 text-center space-y-5">
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-crema/10 border border-dorado/35 text-dorado text-xs font-semibold tracking-[0.18em] uppercase">
+          {post.data.category}
+        </span>
+        {post.data.arcana && (
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-verde-dark/60 border border-crema/20 text-crema/85 text-xs font-medium tracking-[0.14em] uppercase">
+            ✦ {post.data.arcana}
+          </span>
+        )}
+      </div>
+
+      <h1 class="font-serif text-3xl sm:text-5xl lg:text-[3.35rem] font-semibold leading-[1.12] text-crema">
+        {post.data.title}
+      </h1>
+
+      <p class="text-base sm:text-lg text-crema/85 font-serif italic max-w-2xl mx-auto leading-relaxed">
+        {post.data.description}
+      </p>
+
+      <div class="pt-2 flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm text-crema/80">
+        <div class="inline-flex items-center gap-2.5">
+          <img
+            src="/images/pepa-sobre-mi-480w.webp"
+            alt="Pepa Fuentes"
+            width="36"
+            height="36"
+            decoding="async"
+            class="w-8 h-8 rounded-full object-cover object-[50%_28%] border border-dorado/60"
+          />
+          <span class="font-medium text-crema">Pepa Fuentes</span>
+        </div>
+        <span aria-hidden="true" class="text-dorado/60">·</span>
+        <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
+        <span aria-hidden="true" class="text-dorado/60">·</span>
+        <span>{post.data.readingTime}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Article Reading Container -->
+  <section class="relative z-10 pb-20 sm:pb-28 -mt-10 sm:-mt-14">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 space-y-10">
+      <!-- Top Breadcrumb & Share Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+        <a
+          href="/blog"
+          class="inline-flex items-center gap-1.5 font-semibold text-cobre hover:text-verde transition-colors"
+        >
+          <span aria-hidden="true">←</span> Volver al Blog
+        </a>
+        <button
+          type="button"
+          id="share-article-btn"
+          data-share-title={post.data.title}
+          data-share-text={post.data.description}
+          data-share-url={articleUrl}
+          aria-label="Compartir artículo"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-crema border border-cobre/25 hover:border-dorado text-verde hover:text-cobre font-semibold transition-all duration-300 shadow-xs cursor-pointer"
+        >
+          <svg
+            class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cobre shrink-0"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="18" cy="5" r="3" />
+            <circle cx="6" cy="12" r="3" />
+            <circle cx="18" cy="19" r="3" />
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+          </svg>
+          <span id="share-article-label">Compartir</span>
+        </button>
+      </div>
+
+      <!-- Artisanal Paper Article Card -->
+      <article class="card-texture !bg-[#FCF7EB]/92 border border-cobre/25 rounded-3xl p-6 sm:p-10 lg:p-14 shadow-md relative">
+        <span class="absolute top-3.5 left-3.5 w-3.5 h-3.5 border-t border-l border-dorado/80 pointer-events-none"></span>
+        <span class="absolute top-3.5 right-3.5 w-3.5 h-3.5 border-t border-r border-dorado/80 pointer-events-none"></span>
+        <span class="absolute bottom-3.5 left-3.5 w-3.5 h-3.5 border-b border-l border-dorado/80 pointer-events-none"></span>
+        <span class="absolute bottom-3.5 right-3.5 w-3.5 h-3.5 border-b border-r border-dorado/80 pointer-events-none"></span>
+
+        {post.data.image && (
+          <figure class="mb-9 pb-8 border-b border-cobre/15 flex flex-col items-center text-center">
+            <div
+              class:list={[
+                'relative rounded-2xl p-1.5 bg-verde border border-dorado/55 shadow-lg',
+                isEditorialPhoto ? 'w-full max-w-[420px]' : '',
+              ]}
+            >
+              <img
+                src={post.data.image}
+                srcset={photoSrcset}
+                sizes={isEditorialPhoto ? '(max-width: 640px) 92vw, 420px' : undefined}
+                alt={post.data.imageAlt || post.data.title}
+                width={post.data.imageWidth ?? 260}
+                height={post.data.imageHeight ?? 390}
+                decoding="async"
+                class:list={[
+                  'rounded-xl',
+                  isEditorialPhoto ? 'w-full h-auto object-cover' : 'h-44 sm:h-52 w-auto object-contain',
+                ]}
+              />
+            </div>
+            {post.data.arcana && (
+              <figcaption class="mt-3 text-[11px] font-semibold tracking-[0.2em] uppercase text-cobre">
+                ✦ {post.data.arcana} ✦
+              </figcaption>
+            )}
+          </figure>
+        )}
+
+        <div class="blog-prose">
+          <Content />
+        </div>
+
+        {formattedUpdatedDate && (
+          <p class="mt-8 pt-4 border-t border-cobre/15 text-xs text-verde/60 italic">
+            Última actualización: {formattedUpdatedDate}
+          </p>
+        )}
+      </article>
+
+      <!-- Author Signature & Session CTA -->
+      <div class="candle-glow relative overflow-hidden rounded-3xl bg-verde text-crema p-7 sm:p-9 border border-dorado/45 shadow-xl">
+        <div class="absolute inset-0 flower-of-life-pattern opacity-[0.06] pointer-events-none" aria-hidden="true"></div>
+        <div class="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
+          <img
+            src="/images/pepa-sobre-mi-480w.webp"
+            alt="Pepa Fuentes · Tarot y Reiki"
+            width="96"
+            height="96"
+            loading="lazy"
+            decoding="async"
+            class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover object-[50%_28%] border-2 border-dorado/65 shadow-md shrink-0"
+          />
+          <div class="space-y-3 flex-1">
+            <div>
+              <span class="text-[11px] font-semibold tracking-[0.2em] uppercase text-dorado">
+                Sobre la autora
+              </span>
+              <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-crema">
+                Pepa Fuentes
+              </h2>
+            </div>
+            <p class="text-sm text-crema/85 leading-relaxed">
+              Tarotista y Maestra de Reiki en Alhaurín de la Torre (Málaga). Si lo que acabas de leer resuena con el momento que estás atravesando, podemos mirarlo juntas en una consulta online o presencial.
+            </p>
+            <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-3">
+              <a
+                href="/#reservar-formulario"
+                class="inline-flex items-center justify-center bg-dorado hover:bg-dorado-light text-verde font-bold text-xs sm:text-sm px-6 py-3 rounded-full transition-all duration-300 shadow-sm hover:-translate-y-0.5"
+              >
+                Reservar sesión ahora
+              </a>
+              <a
+                href={`https://wa.me/34663885683?text=${waConsultText}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center border border-crema/35 hover:border-dorado text-crema hover:bg-crema/10 font-semibold text-xs sm:text-sm px-5 py-3 rounded-full transition-all duration-300"
+              >
+                Preguntar por WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Articles -->
+    {relatedPosts.length > 0 && (
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <span class="text-xs font-semibold tracking-[0.22em] uppercase text-cobre">
+              Sigue leyendo
+            </span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-verde mt-1">
+              Otros artículos del Blog
+            </h2>
+          </div>
+          <a
+            href="/blog"
+            class="inline-flex items-center gap-1.5 text-sm font-semibold text-cobre hover:text-verde transition-colors"
+          >
+            <span>Ver todos los artículos</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class:list={['grid grid-cols-1 gap-8', relatedPosts.length > 1 ? 'md:grid-cols-2' : 'max-w-4xl mx-auto']}>
+          {relatedPosts.map((related) => (
+            <BlogCard post={related} featured={relatedPosts.length === 1} />
+          ))}
+        </div>
+      </div>
+    )}
+  </section>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById('share-article-btn');
+      var label = document.getElementById('share-article-label');
+      if (!btn || !label) return;
+
+      btn.addEventListener('click', function () {
+        var title = btn.getAttribute('data-share-title') || document.title;
+        var text = btn.getAttribute('data-share-text') || '';
+        var url = window.location.href || btn.getAttribute('data-share-url') || '';
+
+        if (navigator.share) {
+          navigator.share({ title: title, text: text, url: url }).catch(function () {});
+          return;
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () {
+            label.textContent = '¡Enlace copiado!';
+            setTimeout(function () {
+              label.textContent = 'Compartir';
+            }, 2000);
+          });
+        }
+      });
+    })();
+  </script>
+</Layout>

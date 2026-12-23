@@ -1,0 +1,156 @@
+---
+import { formatBlogDate, getPostSlug, type BlogPost } from '../lib/blog';
+
+interface Props {
+  post: BlogPost;
+  featured?: boolean;
+}
+
+const { post, featured = false } = Astro.props;
+const slug = getPostSlug(post);
+const formattedDate = formatBlogDate(post.data.pubDate);
+const isEditorialPhoto = Boolean(post.data.image?.startsWith('/images/blog/'));
+const photoBase = isEditorialPhoto ? post.data.image!.replace(/\.webp$/i, '') : null;
+const photoSrcset = photoBase
+  ? `${photoBase}-480w.webp 480w, ${photoBase}-640w.webp 640w, ${post.data.image} ${post.data.imageWidth ?? 915}w`
+  : undefined;
+---
+
+<article
+  data-blog-card
+  data-blog-category={post.data.category}
+  data-blog-featured={featured ? 'true' : 'false'}
+  class:list={[
+    'foil-card group relative rounded-2xl border border-cobre/25 card-texture shadow-sm hover:-translate-y-1 hover:border-dorado hover:shadow-[0_20px_40px_-14px_rgba(15,53,33,0.22)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden w-full',
+    featured ? 'flex flex-col lg:grid lg:grid-cols-12' : 'flex flex-col justify-between',
+  ]}
+>
+  <!-- Artisanal corner accents -->
+  <span class="absolute top-2.5 left-2.5 w-2.5 h-2.5 border-t border-l border-dorado/75 pointer-events-none z-20"></span>
+  <span class="absolute top-2.5 right-2.5 w-2.5 h-2.5 border-t border-r border-dorado/75 pointer-events-none z-20"></span>
+  <span class="absolute bottom-2.5 left-2.5 w-2.5 h-2.5 border-b border-l border-dorado/75 pointer-events-none z-20"></span>
+  <span class="absolute bottom-2.5 right-2.5 w-2.5 h-2.5 border-b border-r border-dorado/75 pointer-events-none z-20"></span>
+
+  <!-- Visual header -->
+  <a
+    href={`/blog/${slug}`}
+    tabindex="-1"
+    aria-hidden="true"
+    class:list={[
+      'relative overflow-hidden bg-verde flex items-center justify-center select-none',
+      featured
+        ? 'aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:col-span-5 min-h-[280px]'
+        : isEditorialPhoto
+          ? 'aspect-[4/5]'
+          : 'aspect-[16/10]',
+    ]}
+  >
+    {isEditorialPhoto && post.data.image ? (
+      <>
+        <img
+          src={post.data.image}
+          srcset={photoSrcset}
+          sizes={featured ? '(min-width: 1024px) 380px, (min-width: 640px) 600px, 100vw' : '(min-width: 768px) 440px, 100vw'}
+          alt={post.data.imageAlt || post.data.title}
+          width={post.data.imageWidth ?? 915}
+          height={post.data.imageHeight ?? 1330}
+          loading="lazy"
+          decoding="async"
+          class="absolute inset-0 w-full h-full object-cover object-[50%_42%] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+        />
+        <div
+          class="absolute inset-0 bg-gradient-to-t from-verde-dark/70 via-transparent to-verde-dark/35 pointer-events-none"
+        ></div>
+      </>
+    ) : (
+      <>
+        <div class="absolute inset-0 flower-of-life-pattern opacity-[0.09] pointer-events-none"></div>
+        <div
+          class="absolute inset-0 pointer-events-none"
+          style="background: radial-gradient(circle at 50% 50%, rgba(228, 169, 51, 0.22) 0%, rgba(15, 53, 33, 0) 70%);"
+        ></div>
+        {post.data.image ? (
+          <div class="relative z-10 py-5 px-4 flex flex-col items-center">
+            <div class="relative rounded-xl p-1 bg-verde-dark/75 border border-dorado/45 shadow-xl">
+              <img
+                src={post.data.image}
+                alt={post.data.imageAlt || post.data.title}
+                width="240"
+                height="360"
+                loading="lazy"
+                decoding="async"
+                class:list={[
+                  'w-auto object-contain rounded-lg transition-transform duration-700 ease-out group-hover:scale-105',
+                  featured ? 'h-36 sm:h-44 lg:h-48' : 'h-28 sm:h-32',
+                ]}
+              />
+            </div>
+          </div>
+        ) : (
+          <span class="relative z-10 text-dorado text-4xl font-serif">✦</span>
+        )}
+      </>
+    )}
+
+    <div class="absolute top-4 left-4 z-10 flex flex-wrap items-center gap-2">
+      <span class="px-3 py-1 rounded-full bg-verde-dark/85 backdrop-blur-sm border border-dorado/45 text-dorado text-[10px] font-semibold tracking-[0.16em] uppercase">
+        {post.data.category}
+      </span>
+      {featured && (
+        <span class="px-2.5 py-1 rounded-full bg-dorado text-verde text-[10px] font-bold tracking-[0.14em] uppercase">
+          Destacado
+        </span>
+      )}
+    </div>
+
+    {post.data.arcana && (
+      <span class="absolute bottom-3 right-4 z-10 text-[10px] font-semibold tracking-[0.18em] uppercase text-crema/75">
+        {post.data.arcana}
+      </span>
+    )}
+  </a>
+
+  <!-- Editorial content -->
+  <div
+    class:list={[
+      'relative z-10 flex-1 flex flex-col justify-between',
+      featured ? 'p-6 sm:p-8 lg:p-10 lg:col-span-7' : 'p-6 sm:p-7',
+    ]}
+  >
+    <div>
+      <div class="flex flex-wrap items-center gap-2 text-xs text-cobre font-medium mb-2.5">
+        <time datetime={post.data.pubDate.toISOString()}>{formattedDate}</time>
+        <span aria-hidden="true" class="text-cobre/45">·</span>
+        <span>{post.data.readingTime}</span>
+      </div>
+
+      <h3
+        class:list={[
+          'font-serif font-semibold text-verde group-hover:text-cobre transition-colors duration-300 leading-snug mb-3',
+          featured ? 'text-2xl sm:text-3xl lg:text-4xl' : 'text-2xl',
+        ]}
+      >
+        <a href={`/blog/${slug}`} class="focus:outline-none">
+          <span class="absolute inset-0 z-10" aria-hidden="true"></span>
+          {post.data.title}
+        </a>
+      </h3>
+
+      <p
+        class:list={[
+          'text-verde/80 leading-relaxed',
+          featured ? 'text-sm sm:text-base line-clamp-4' : 'text-sm line-clamp-3',
+        ]}
+      >
+        {post.data.description}
+      </p>
+    </div>
+
+    <div class="mt-6 pt-4 border-t border-cobre/15 flex items-center justify-between text-xs font-semibold tracking-[0.14em] uppercase text-cobre group-hover:text-verde transition-colors">
+      <span>Leer artículo</span>
+      <span class="inline-flex items-center gap-1 text-dorado group-hover:translate-x-1 transition-transform duration-300" aria-hidden="true">
+        ✦ →
+      </span>
+    </div>
+  </div>
+</article>

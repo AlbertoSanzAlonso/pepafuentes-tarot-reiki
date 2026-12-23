@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /comprobante
+Disallow: /confirmar-pago
+Disallow: /fijar-cita
 Disallow: /api/
 
 Sitemap: https://www.pepafuentestarotyreiki.com/sitemap.xml
