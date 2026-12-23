@@ -3,7 +3,8 @@
   "host": {
     "displayName": "Pepa Fuentes · Tarot y Reiki",
     "identifier": "did:web:www.pepafuentestarotyreiki.com",
-    "documentationUrl": "https://www.pepafuentestarotyreiki.com/llms.txt"
+    "documentationUrl": "https://www.pepafuentestarotyreiki.com/llms.txt",
+    "logoUrl": "https://www.pepafuentestarotyreiki.com/images/logo-pepa-fuentes-email.png"
   },
   "entries": [
     {
@@ -12,6 +13,11 @@
       "type": "text/plain",
       "url": "https://www.pepafuentestarotyreiki.com/llms.txt",
       "description": "Resumen estructurado de consultas de Tarot (online y presencial), sesiones de Reiki, talleres mensuales 2027, artículos del blog, tarifas, horarios y contacto.",
+      "representativeQueries": [
+        "tarifas y duración de consultas de tarot y sesiones de reiki de Pepa Fuentes",
+        "talleres mensuales 2027 de tarot y reiki en Alhaurín de la Torre",
+        "artículos del blog de Pepa Fuentes sobre la historia del Reiki y el camino del Tarot"
+      ],
       "version": "1.1.0",
       "updatedAt": "2026-12-23T00:00:00Z",
       "tags": ["tarot", "reiki", "blog", "alhaurin-de-la-torre", "reservas", "talleres"]
@@ -22,6 +28,11 @@
       "type": "application/a2a-agent-card+json",
       "url": "https://www.pepafuentestarotyreiki.com/.well-known/agent.json",
       "description": "Descriptor de capacidades e información pública de Pepa Fuentes · Tarot y Reiki según el formato A2A Agent Card.",
+      "representativeQueries": [
+        "qué servicios y habilidades ofrece Pepa Fuentes Tarot y Reiki",
+        "información pública y contacto de Pepa Fuentes en Málaga y online",
+        "cómo reservar una consulta de tarot online o presencial con Pepa Fuentes"
+      ],
       "version": "1.1.0",
       "updatedAt": "2026-12-23T00:00:00Z",
       "tags": ["a2a", "tarot", "reiki", "blog"]
@@ -32,6 +43,10 @@
       "type": "application/mcp-server-card+json",
       "url": "https://www.pepafuentestarotyreiki.com/.well-known/mcp/server-card.json",
       "description": "Tarjeta de servidor MCP de Pepa Fuentes · Tarot y Reiki con referencia a la documentación pública.",
+      "representativeQueries": [
+        "metadatos y capacidades MCP del dominio pepafuentestarotyreiki.com",
+        "documentación pública asociada al servidor MCP de Pepa Fuentes"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-23T00:00:00Z",
       "tags": ["mcp", "tarot", "reiki"]
@@ -41,7 +56,11 @@
       "displayName": "Pepa Fuentes · API Catalog (RFC 9727)",
       "type": "application/linkset+json",
       "url": "https://www.pepafuentestarotyreiki.com/.well-known/api-catalog",
-      "description": "Índice de enlaces de documentación y recursos legibles por máquina.",
+      "description": "Índice de enlaces de documentación y recursos legibles por máquina según RFC 9727.",
+      "representativeQueries": [
+        "índice de recursos legibles por máquina y linkset de pepafuentestarotyreiki.com",
+        "enlaces de documentación técnica y descriptores de agentes del dominio"
+      ],
       "version": "1.0.0",
       "updatedAt": "2026-12-23T00:00:00Z",
       "tags": ["api-catalog", "linkset"]
