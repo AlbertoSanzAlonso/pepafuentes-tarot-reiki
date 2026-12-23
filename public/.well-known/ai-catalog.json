@@ -11,10 +11,10 @@
       "displayName": "Pepa Fuentes · Información para LLMs",
       "type": "text/plain",
       "url": "https://www.pepafuentestarotyreiki.com/llms.txt",
-      "description": "Resumen estructurado de consultas de Tarot (online y presencial), sesiones de Reiki, talleres mensuales 2027, tarifas, horarios y contacto.",
-      "version": "1.0.0",
-      "updatedAt": "2026-12-17T00:00:00Z",
-      "tags": ["tarot", "reiki", "alhaurin-de-la-torre", "reservas", "talleres"]
+      "description": "Resumen estructurado de consultas de Tarot (online y presencial), sesiones de Reiki, talleres mensuales 2027, artículos del blog, tarifas, horarios y contacto.",
+      "version": "1.1.0",
+      "updatedAt": "2026-12-23T00:00:00Z",
+      "tags": ["tarot", "reiki", "blog", "alhaurin-de-la-torre", "reservas", "talleres"]
     },
     {
       "identifier": "urn:air:www.pepafuentestarotyreiki.com:agent:card",
@@ -22,9 +22,9 @@
       "type": "application/a2a-agent-card+json",
       "url": "https://www.pepafuentestarotyreiki.com/.well-known/agent.json",
       "description": "Descriptor de capacidades e información pública de Pepa Fuentes · Tarot y Reiki según el formato A2A Agent Card.",
-      "version": "1.0.0",
-      "updatedAt": "2026-12-17T00:00:00Z",
-      "tags": ["a2a", "tarot", "reiki"]
+      "version": "1.1.0",
+      "updatedAt": "2026-12-23T00:00:00Z",
+      "tags": ["a2a", "tarot", "reiki", "blog"]
     },
     {
       "identifier": "urn:air:www.pepafuentestarotyreiki.com:mcp:server-card",
@@ -33,7 +33,7 @@
       "url": "https://www.pepafuentestarotyreiki.com/.well-known/mcp/server-card.json",
       "description": "Tarjeta de servidor MCP de Pepa Fuentes · Tarot y Reiki con referencia a la documentación pública.",
       "version": "1.0.0",
-      "updatedAt": "2026-12-17T00:00:00Z",
+      "updatedAt": "2026-12-23T00:00:00Z",
       "tags": ["mcp", "tarot", "reiki"]
     },
     {
@@ -43,7 +43,7 @@
       "url": "https://www.pepafuentestarotyreiki.com/.well-known/api-catalog",
       "description": "Índice de enlaces de documentación y recursos legibles por máquina.",
       "version": "1.0.0",
-      "updatedAt": "2026-12-17T00:00:00Z",
+      "updatedAt": "2026-12-23T00:00:00Z",
       "tags": ["api-catalog", "linkset"]
     }
   ]

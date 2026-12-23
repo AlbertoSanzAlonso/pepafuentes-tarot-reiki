@@ -1,8 +1,8 @@
 {
   "name": "Pepa Fuentes · Tarot y Reiki",
-  "description": "Consultas individuales de Tarot (online y presenciales), sesiones presenciales de Reiki y talleres mensuales 2027 en Alhaurín de la Torre, Málaga.",
+  "description": "Consultas individuales de Tarot (online y presenciales), sesiones presenciales de Reiki, talleres mensuales 2027 y blog de Tarot y Reiki en Alhaurín de la Torre, Málaga.",
   "url": "https://www.pepafuentestarotyreiki.com/",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "documentationUrl": "https://www.pepafuentestarotyreiki.com/llms.txt",
   "provider": {
     "organization": "Pepa Fuentes · Tarot y Reiki",
@@ -27,6 +27,12 @@
       "name": "Ciclo Talleres Mensuales 2027",
       "description": "Fechas, temáticas (El Viaje de los 6 Arcanos), ubicación en Alhaurín de la Torre y plazas de los talleres mensuales de 2027.",
       "tags": ["talleres", "2027", "alhaurin-de-la-torre"]
+    },
+    {
+      "id": "blog-tarot-reiki",
+      "name": "Blog de Tarot, Reiki y Consciencia",
+      "description": "Artículos escritos por Pepa Fuentes sobre La historia del Reiki (chakras y Ho'oponopono) y El camino del Tarot (Tarot de Marsella y los 22 arcanos mayores).",
+      "tags": ["blog", "tarot-de-marsella", "reiki", "chakras", "hooponopono"]
     }
   ]
 }
